@@ -62,6 +62,16 @@ async def check(b,url,out,w,h):
      return ['1.5','1.50','１．５０'].every(v=>{const s={fields:['400',v]};score(row,s);return s.passed;}) &&
       ['1.499','1.51','1,5','1.5abc','15',''].every(v=>{const s={fields:['400',v]};score(row,s);return !s.passed;});
    }""")
+  if i>0:
+   prefix_field=p.locator(".prefixed-field")
+   await expect(prefix_field).to_contain_text("比例尺為")
+   await expect(prefix_field.locator(".field-prefix")).to_have_text("1：")
+   field=prefix_field.get_by_role("textbox",name="比例尺 1 比多少")
+   await expect(field).to_have_value("")
+   await p.locator("#lesson").screenshot(path=out/f"{w}-prefix-{i+1}.png")
+   await field.fill("1:200")
+   await p.get_by_role("button",name="檢查答案").tap()
+   await expect(p.locator(".result.err")).to_contain_text("空格只要填數字。")
   for k,x in enumerate(wrong): await p.locator(f'[data-field="{k}"]').fill(str(x))
   await p.get_by_role("button",name="檢查答案").tap()
   await expect(p.locator(".result.err")).not_to_be_empty()

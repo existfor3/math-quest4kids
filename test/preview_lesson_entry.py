@@ -109,6 +109,18 @@ async def check(args):
                     await lesson.locator('[data-field="1"]').fill("4")
                     await lesson.get_by_role("button",name="檢查答案").tap()
                     await expect(lesson.locator(".result.ok")).to_contain_text("實際 1 公尺畫成圖上 1 公分")
+                if i=="md":
+                    await tiers.get_by_role("button",name="進階").tap()
+                    await lesson.locator('[data-visual-target="2"] .visual-target-shape').tap()
+                    await lesson.get_by_role("button",name="檢查答案").tap()
+                    await lesson.get_by_role("button",name="下一步").tap()
+                    await expect(lesson.locator("#step-title")).to_have_text("把每盒補到 4 塊")
+                    await expect(lesson.locator(".diagram-text-fallback")).not_to_have_attribute("open","")
+                    await expect(lesson.locator(".diagram-text-fallback [data-mark]").first).to_be_hidden()
+                    await lesson.locator('[data-visual-target="10"] .visual-target-shape').tap()
+                    await lesson.locator('[data-visual-target="11"] .visual-target-shape').tap()
+                    await lesson.get_by_role("button",name="檢查答案").tap()
+                    await expect(lesson.locator(".result.ok")).not_to_be_empty()
             else:
                 await expect(lesson.locator("#equality-tiers")).to_be_hidden()
             await expect(lesson.get_by_role("link",name="返回遊戲地圖")).to_have_attribute("href","../")

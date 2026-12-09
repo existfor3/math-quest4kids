@@ -36,7 +36,7 @@ async def test(b,url,out,w,h):
    if row.get("context"):
     await expect(p.locator(".question-context strong")).to_have_text([r[1] for r in row["context"]])
    if row.get("scene"):
-    assert await p.locator("svg[role=img]").count()==1,(id,j)
+    assert await p.locator("svg[role=img],svg[role=group]").count()==1,(id,j)
    if root in WAVE and root!=id and j==0:
     await p.locator("#lesson").screenshot(path=out/f"{w}-{id}.png")
    if k=="read":await a.tap();n+=1;new+=(root in WAVE and root!=id);continue
@@ -61,11 +61,15 @@ async def test(b,url,out,w,h):
     for _ in range(t["total"]//t["capacity"]):await p.locator('[data-act=pack]').tap()
    elif k in ("bundle","countMarks","diagramPick","shade"):
     seq=t["answer"] if k=="diagramPick" else t["target"] if k=="shade" else range(t["target"])
-    for x in seq:await p.locator(f'[data-mark="{x}"]').tap()
+    for x in seq:
+     if k=="diagramPick":
+      await p.locator(f'[data-visual-target="{x}"] .visual-target-shape').tap()
+     else:
+      await p.locator(f'[data-mark="{x}"]').tap()
    else: raise AssertionError((id,k))
    await a.tap(); await expect(p.locator(".result.ok")).to_have_text(row["good"])
    if row.get("reveal"):
-    assert await p.locator("svg[role=img]").count()==1,(id,j,"missing reveal")
+    assert await p.locator("svg[role=img],svg[role=group]").count()==1,(id,j,"missing reveal")
    if root in WAVE and root!=id and j==len(l["steps"])-1:
     await p.locator("#lesson").screenshot(path=out/f"{w}-{id}-last.png")
    await a.tap();n+=1;new+=(root in WAVE and root!=id)
