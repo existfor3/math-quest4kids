@@ -1,11 +1,12 @@
 import asyncio
+from pathlib import Path
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required'])
         page=await b.new_page(viewport={'width':390,'height':844})
         errs=[]; page.on('pageerror',lambda e:errs.append(str(e)))
-        await page.goto('file:///home/claude/trial/index.html'); await page.wait_for_timeout(500)
+        await page.goto((Path(__file__).resolve().parents[1] / 'trial/index.html').as_uri()); await page.wait_for_timeout(500)
         await page.click('[data-tab=reg]'); await page.select_option('#f-gender','boy'); await page.fill('#f-name','小明'); await page.fill('#f-pw','abcd'); await page.fill('#f-pin','1234')
         await page.click('[data-act=register]'); await page.wait_for_timeout(400)
         await page.click('[data-pet=shiba]'); await page.wait_for_timeout(500)
@@ -22,5 +23,5 @@ async def main():
         print('hair items', await page.evaluate("[...document.querySelectorAll('.item')].map(e=>e.innerText.split('\\n')[0]).join(',')"))
         await page.screenshot(path='/tmp/sm.png')
         await b.close()
-    print(errs[:5])
+    assert not errs, errs
 asyncio.run(main())
