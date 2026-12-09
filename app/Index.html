@@ -159,6 +159,8 @@ label{font-size:15px}
 .house .door{position:absolute;left:51.5%;top:35%;width:5%;height:9%;border:0;background:transparent;cursor:pointer}
 .house .enter{position:absolute;right:10px;bottom:10px;min-height:40px;font-size:15px}
 .house .lift{filter:drop-shadow(0 10px 6px rgba(0,0,0,.28));cursor:grabbing}
+.house.yard .stage{isolation:isolate}
+.house.yard .drag.lift{filter:none;z-index:1001!important;will-change:transform}
 table{border-collapse:collapse;width:100%}
 td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;font-size:16px;font-weight:400}
 .muted{color:#6B7A99;font-size:15px}
@@ -808,9 +810,9 @@ var SPOT = {
   bed: [24, 86, 30], desk: [75, 81, 19], shelf: [88, 74, 11], lamp: [60, 76, 6.5], plant: [11, 77, 8.5], rug: [50, 99, 40],
   // 小島（island-home 場景，草地是一個橢圓）
   telescope: [90, 92, 9], slide: [74, 99, 17], beanbag: [60, 99, 12], fishbowl: [33, 99, 7], toybox: [16, 99, 11],
-  // 後排放高的物品，前排放低的物品，中間各留一個可點到的區塊。
-  'yard-treehouse': [13, 65, 14], 'yard-balloon': [87, 65, 11], 'yard-pond': [50, 85, 14], 'yard-campfire': [87, 85, 9], 'yard-seesaw': [68.5, 85, 13],
-  'yard-flowers': [13, 85, 12], 'yard-mailbox': [31.5, 85, 9], 'yard-bench': [68.5, 65, 13], 'yard-swing': [50, 65, 14], 'yard-pethouse': [31.5, 65, 12]
+  // 保留草地座標，按物件相對量體調整展示寬度；同一排仍留足點選間距。
+  'yard-treehouse': [13, 65, 18], 'yard-balloon': [87, 65, 12], 'yard-pond': [50, 85, 15.5], 'yard-campfire': [87, 85, 9], 'yard-seesaw': [68.5, 85, 16],
+  'yard-flowers': [13, 85, 10.5], 'yard-mailbox': [31.5, 85, 8], 'yard-bench': [68.5, 65, 17], 'yard-swing': [50, 65, 17.5], 'yard-pethouse': [31.5, 65, 15.5]
 };
 var AREA = {
   room: { bg: 'room-1', doll: [47, 93, 21], pet: [64, 94, 12], zoom: false },
@@ -865,14 +867,27 @@ function yardLawnHTML() {
     '<path d="M12 71l1-1.2 1 1m27-12 1-1.4 1.3 1m34 14 1-1 1.3 1m-16 1 1-1.3 1.3 1m-42 4 1-1.2 1.3 1m20 11 1-1.3 1.3 1m34 2 1-1 1.3 1" fill="none" stroke="#81b650" stroke-width=".6" stroke-linecap="round"/>' +
     '</svg>';
 }
-function saveYardHouse(items, after) {
+function saveYardHouse(items, after, dragStage) {
   if (view.houseSaving) return;
   var ownerView = view;
   ownerView.houseSaving = true;
   return call('setHouse', { house: items }).then(function (st) {
     ownerView.houseSaving = false; S = st;
-    if (view === ownerView) { if (after) after(); render(); }
-  }).catch(function (error) { ownerView.houseSaving = false; if (view === ownerView) render(); fail(error); });
+    if (view === ownerView) {
+      if (after) after();
+      if (!dragStage || !dragStage.isConnected) render();
+    }
+  }).catch(function (error) {
+    if (!dragStage) { ownerView.houseSaving = false; if (view === ownerView) render(); return fail(error); }
+    // 回應中斷不代表一定沒存到：只查最新位置，不重送這次寫入。
+    function finishFailure(st) {
+      ownerView.houseSaving = false;
+      if (st) S = st;
+      if (view === ownerView) { render(); fail(error); }
+    }
+    if (view !== ownerView) { ownerView.houseSaving = false; return; }
+    return call('state').then(finishFailure, function () { finishFailure(); });
+  });
 }
 function houseHTML(who, mine, area) {
   var A = AREA[area], items = houseItems(who).filter(function (it) { return it.area === area; });
@@ -904,50 +919,72 @@ function houseHTML(who, mine, area) {
   }
   return t;
 }
-function bindHouseDrag(area) {
-  var stage = $('#stage'); if (!stage) return;
+function bindYardDrag(stage) {
   var cur = null;
+  function depth(el, y) { el.style.zIndex = Math.round(y * 10); }
+  stage.querySelectorAll('.fur,.dollslot').forEach(function (el) { depth(el, 100 - parseFloat(el.style.bottom)); });
+
+  function target(c, x, y) {
+    return clampSpot('yard', c.x + (x - c.sx) / c.wpx * 100, c.y + (y - c.sy) / c.hpx * 100, c.w);
+  }
+  function sample(c, e) {
+    var samples = e.getCoalescedEvents && e.getCoalescedEvents();
+    var last = samples && samples.length ? samples[samples.length - 1] : e;
+    c.lastX = last.clientX; c.lastY = last.clientY;
+    if (c.moving || Math.abs(c.lastX - c.sx) + Math.abs(c.lastY - c.sy) < 4) return;
+    c.moving = true;
+    c.el.classList.add('lift');
+  }
   stage.addEventListener('pointerdown', function (e) {
-    var el = e.target.closest('.drag'); if (!el || (area === 'yard' && view.houseSaving)) return;
-    e.preventDefault(); el.setPointerCapture(e.pointerId);
-    cur = { el: el, id: el.dataset.fid, r: stage.getBoundingClientRect(), w: parseFloat(el.style.width), sx: e.clientX, sy: e.clientY };
-    if (area === 'yard') {
-      var at = houseItems(S).filter(function (it) { return it.id === cur.id; })[0];
-      cur.dx = at.x - (e.clientX - cur.r.left) / cur.r.width * 100;
-      cur.dy = at.y - (e.clientY - cur.r.top) / cur.r.height * 100;
-    }
-    el.classList.add('lift');
+    var el = e.target.closest('.drag'); if (!el || cur || e.button !== 0 || view.houseSaving) return;
+    var at = houseItems(S).filter(function (it) { return it.id === el.dataset.fid; })[0];
+    var box = stage.getBoundingClientRect();
+    if (!at || !box.width || !box.height) return;
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    cur = { el: el, id: at.id, x: at.x, y: at.y, w: at.w, wpx: box.width, hpx: box.height,
+      px: stage.clientWidth, py: stage.clientHeight, sx: e.clientX, sy: e.clientY, pointer: e.pointerId, raf: null };
   });
   stage.addEventListener('pointermove', function (e) {
-    if (!cur) return;
-    if (Math.abs(e.clientX - cur.sx) + Math.abs(e.clientY - cur.sy) < 4 && cur.x == null) return;
-    var x = (e.clientX - cur.r.left) / cur.r.width * 100, y = (e.clientY - cur.r.top) / cur.r.height * 100 + 2;
-    if (area === 'yard') { x += cur.dx; y += cur.dy - 2; }
-    var p = clampSpot(area, x, y, cur.w); cur.x = p[0]; cur.y = p[1];
-    cur.el.style.left = (p[0] - cur.w / 2) + '%'; cur.el.style.bottom = (100 - p[1]) + '%';
+    var c = cur; if (!c || c.pointer !== e.pointerId) return;
+    sample(c, e);
+    if (!c.moving || c.raf != null) return;
+    c.raf = requestAnimationFrame(function () {
+      c.raf = null;
+      if (cur !== c || !stage.isConnected) return;
+      var at = target(c, c.lastX, c.lastY);
+      c.el.style.transform = 'translate3d(' + ((at[0] - c.x) * c.px / 100) + 'px,' + ((at[1] - c.y) * c.py / 100) + 'px,0)';
+    });
   });
-  var end = function () {
-    if (!cur) return;
-    var c = cur; cur = null; c.el.classList.remove('lift');
-    if (c.x == null) return;
-    var items = houseItems(S).map(function (it) { return { id: it.id, x: it.id === c.id ? Math.round(c.x * 10) / 10 : it.x, y: it.id === c.id ? Math.round(c.y * 10) / 10 : it.y }; });
-    if (area === 'yard') return saveYardHouse(items);
-    S.house = items; render();
-    call('setHouse', { house: items }).then(function (st) { S = st; }).catch(fail);
-  };
-  stage.addEventListener('pointerup', end);
-  stage.addEventListener('pointercancel', function () {
-    if (area === 'yard') { if (cur) { cur = null; render(); } } else end();
-  });
-  if (area === 'yard') stage.addEventListener('keydown', function (e) {
+  function finish(e, drop) {
+    var c = cur; if (!c || c.pointer !== e.pointerId) return;
+    if (drop) sample(c, e);
+    cur = null;
+    if (c.raf != null) cancelAnimationFrame(c.raf);
+    if (c.el.hasPointerCapture(e.pointerId)) c.el.releasePointerCapture(e.pointerId);
+    c.el.classList.remove('lift');
+    c.el.style.transform = '';
+    if (!drop || !c.moving || !stage.isConnected) return;
+    var at = target(c, c.lastX, c.lastY);
+    if (Math.abs(at[0] - c.x) < 0.001 && Math.abs(at[1] - c.y) < 0.001) return;
+    c.el.style.left = (at[0] - c.w / 2) + '%';
+    c.el.style.bottom = (100 - at[1]) + '%';
+    depth(c.el, at[1]);
+    var items = houseItems(S).map(function (it) { return { id: it.id, x: it.id === c.id ? at[0] : it.x, y: it.id === c.id ? at[1] : it.y }; });
+    return saveYardHouse(items, null, stage);
+  }
+  stage.addEventListener('pointerup', function (e) { finish(e, true); });
+  stage.addEventListener('pointercancel', function (e) { finish(e, false); });
+  stage.addEventListener('lostpointercapture', function (e) { finish(e, false); });
+  stage.addEventListener('keydown', function (e) {
     var dir = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
     var el = e.target.closest('.drag');
-    if (!dir || !el || view.houseSaving) return;
+    if (!dir || !el || cur || view.houseSaving) return;
     e.preventDefault();
     var id = el.dataset.fid;
     var items = houseItems(S).map(function (it) {
       if (it.id !== id) return { id: it.id, x: it.x, y: it.y };
-      var at = clampSpot(area, it.x + dir[0], it.y + dir[1], it.w);
+      var at = clampSpot('yard', it.x + dir[0], it.y + dir[1], it.w);
       return { id: it.id, x: Math.round(at[0] * 10) / 10, y: Math.round(at[1] * 10) / 10 };
     });
     var result = saveYardHouse(items);
@@ -956,6 +993,34 @@ function bindHouseDrag(area) {
       if (moved) moved.focus({ preventScroll: true });
     });
   });
+}
+function bindHouseDrag(area) {
+  var stage = $('#stage'); if (!stage) return;
+  if (area === 'yard') return bindYardDrag(stage);
+  var cur = null;
+  stage.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest('.drag'); if (!el) return;
+    e.preventDefault(); el.setPointerCapture(e.pointerId);
+    cur = { el: el, id: el.dataset.fid, r: stage.getBoundingClientRect(), w: parseFloat(el.style.width), sx: e.clientX, sy: e.clientY };
+    el.classList.add('lift');
+  });
+  stage.addEventListener('pointermove', function (e) {
+    if (!cur) return;
+    if (Math.abs(e.clientX - cur.sx) + Math.abs(e.clientY - cur.sy) < 4 && cur.x == null) return;
+    var x = (e.clientX - cur.r.left) / cur.r.width * 100, y = (e.clientY - cur.r.top) / cur.r.height * 100 + 2;
+    var p = clampSpot(area, x, y, cur.w); cur.x = p[0]; cur.y = p[1];
+    cur.el.style.left = (p[0] - cur.w / 2) + '%'; cur.el.style.bottom = (100 - p[1]) + '%';
+  });
+  var end = function () {
+    if (!cur) return;
+    var c = cur; cur = null; c.el.classList.remove('lift');
+    if (c.x == null) return;
+    var items = houseItems(S).map(function (it) { return { id: it.id, x: it.id === c.id ? Math.round(c.x * 10) / 10 : it.x, y: it.id === c.id ? Math.round(c.y * 10) / 10 : it.y }; });
+    S.house = items; render();
+    call('setHouse', { house: items }).then(function (st) { S = st; }).catch(fail);
+  };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
 }
 
 /* ============ 答題流程 ============ */
