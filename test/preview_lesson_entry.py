@@ -40,7 +40,7 @@ async def check(args):
             assert href=="lessons/#"+alias.get(i,i),(i,href)
         # Check the actual click/navigation for the two historically aliased IDs.
         clicked=[]
-        for i,heading in [("eq","等號島"),("f2","等值分數島"),("dv","除法餘數島")]:
+        for i,heading in [("eq","等號島"),("f2","等值分數島"),("dv","除法餘數島"),("pv","位值島"),("ar","面積周長島"),("pr","比例尺島")]:
             await page.evaluate("id=>go('levels',{concept:id})",i)
             async with page.expect_popup() as info:
                 await entry.tap()
@@ -50,7 +50,7 @@ async def check(args):
             assert lesson.url.endswith("#"+alias.get(i,i))
             await expect(lesson.locator(".track")).to_contain_text(heading)
             assert await lesson.evaluate("lessons.filter(l=>!tierDrafts.has(l.id)).length") == 23
-            assert await lesson.evaluate("lessons.length") == 27
+            assert await lesson.evaluate("lessons.length === 23 + tierDrafts.size")
             if i=="eq":
                 tiers=lesson.locator("#equality-tiers")
                 await expect(tiers.locator("button")).to_have_text(["基礎","進階","挑戰"])
@@ -95,6 +95,13 @@ async def check(args):
                 await lesson.locator('[data-field="1"]').fill("3")
                 await lesson.get_by_role("button",name="檢查答案").tap()
                 await expect(lesson.locator(".result.ok")).to_contain_text("最少 4 桌")
+            elif i in ("pv","ar","pr"):
+                tiers=lesson.locator("#equality-tiers")
+                await expect(tiers.locator("button")).to_have_text(["基礎","進階","挑戰"])
+                for tier,label in [("advanced","進階"),("challenge","挑戰")]:
+                    await tiers.get_by_role("button",name=label).tap()
+                    assert lesson.url.endswith("#"+i+"-"+tier)
+                    await expect(lesson.locator(".track")).to_contain_text(label)
             else:
                 await expect(lesson.locator("#equality-tiers")).to_be_hidden()
             await expect(lesson.get_by_role("link",name="返回遊戲地圖")).to_have_attribute("href","../")
