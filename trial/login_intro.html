@@ -22,9 +22,9 @@ body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
 .trial-adventurer{position:absolute;width:clamp(63px,17vw,148px);aspect-ratio:2/3;left:1vw;top:clamp(6px,2.8vh,18px);transform:rotate(-2deg)}
 .trial-adventurer::before{content:"";position:absolute;isolation:isolate;inset:81% 16% 10%;transform:rotate(-2deg);background:radial-gradient(ellipse,#527f9a3b 7%,#527f9a12 50%,transparent 73%)}
 .trial-adventurer img{inset:0;width:100%;height:auto}
-.trial-adventurer-girl{width:clamp(57px,15.5vw,134px);left:auto;right:2vw;top:clamp(3px,1.3vh,11px);transform:rotate(2deg)}
+.trial-adventurer-girl{width:clamp(57px,15.5vw,134px);left:auto;right:1vw;top:clamp(21px,3.8vh,29px);transform:rotate(2deg)}
 .trial-login-pet{width:clamp(39px,10.3vw,105px);left:11vw;top:clamp(31px,6.3vh,42px);transform:rotate(3deg)}
-.trial-login-pet.trial-login-fox{width:clamp(37px,9.8vw,98px);left:auto;right:12vw;top:clamp(25px,4.6vh,34px);transform:rotate(-3deg)}
+.trial-login-pet.trial-login-fox{width:clamp(37px,9.8vw,98px);left:auto;right:19.5vw;top:clamp(24px,4.2vh,33px);transform:rotate(-3deg)}
 .trial-login-heading{position:relative;white-space:nowrap}
 .trial-login-heading::before{content:"";position:absolute;z-index:-1;inset:-12px -15px;background:radial-gradient(ellipse,#fff6dbe0 16%,#fff9e276 54%,transparent 76%);pointer-events:none}
 .trial-login-hero h1{font-family:'Arial Rounded MT Bold','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-size:clamp(46px,15vw,70px);font-weight:900;line-height:1.1;letter-spacing:.025em;margin:0 0 8px;color:#503e37}
@@ -87,7 +87,7 @@ body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
   91%{transform:translate3d(.5vw,.6vh,0) scale(1,.97) rotate(4deg)}
   100%{transform:rotate(2deg);opacity:1}}
 @keyframes trial-full-fox{
-  0%,44%{transform:translate3d(12vw,8vh,0) scale(.62) rotate(19deg);opacity:0}
+  0%,44%{transform:translate3d(-1vw,8vh,0) scale(.62) rotate(19deg);opacity:0}
   57%{transform:translate3d(-2.5vw,-2vh,0) scale(1.11) rotate(-18deg);opacity:1}
   64%{transform:translate3d(-1vw,2vh,0) scale(1.07,.87) rotate(3deg)}
   73%{transform:translate3d(0,.5vh,0) scale(1) rotate(-6deg)}
@@ -102,8 +102,11 @@ body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
  .trial-island-sky{width:clamp(150px,18vw,235px);right:11vw;top:1vh}
  .trial-adventurer{left:13vw;top:15vh}
  .trial-login-pet{left:calc(13vw + 99px);top:22vh}
- .trial-adventurer-girl{left:auto;right:14vw;top:13vh}
- .trial-login-pet.trial-login-fox{left:auto;right:calc(14vw + 89px);top:19vh}
+ .trial-adventurer-girl{left:auto;right:3.5vw;top:26vh}
+ .trial-login-pet.trial-login-fox{left:auto;right:calc(3.5vw + clamp(91px,14vw,138px));top:33vh}
+}
+@media (min-width:700px) and (max-width:920px){
+ .trial-login-pet.trial-login-fox{right:3vw;top:15vh}
 }
 @media(prefers-reduced-motion:reduce){
  .trial-login-hero.is-playing .trial-login-scene>*{animation:none}
@@ -118,42 +121,65 @@ body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
   var shown = false;
   var loginMusic = null;
   var musicObserver = null;
+  var musicViewOpen = false;
+  var musicAttempt = null;
+  var musicMuted = false;
+  var muteKey = 'mq_intro_music_muted';
+  try { musicMuted = localStorage.getItem(muteKey) === '1'; } catch (e) {}
   function updateLoginMusicButton() {
     var button = document.querySelector('.trial-login-music');
     if (!button) return;
-    var playing = !!(loginMusic && !loginMusic.paused);
-    button.setAttribute('aria-pressed', String(playing));
-    button.querySelector('.trial-login-music-label').textContent = playing ? '關閉音樂' : '開啟音樂';
+    button.setAttribute('aria-pressed', String(musicMuted));
+    button.querySelector('.trial-login-music-label').textContent = musicMuted ? '取消靜音' : '靜音';
   }
   function pauseLoginMusic(reset) {
     if (!loginMusic) return;
     loginMusic.pause();
     if (reset && loginMusic.readyState) loginMusic.currentTime = 0;
-    updateLoginMusicButton();
   }
-  function toggleLoginMusic() {
-    if (loginMusic && !loginMusic.paused) {
-      pauseLoginMusic(false);
-      return;
-    }
+  function tryLoginMusic(fromGesture) {
+    if (!musicViewOpen || musicMuted || document.hidden) return;
+    if (musicAttempt && (!fromGesture || musicAttempt.fromGesture)) return;
     if (!loginMusic) {
       loginMusic = new Audio('audio/island-overture.mp3');
       loginMusic.preload = 'none';
       loginMusic.loop = true;
       loginMusic.volume = .40;
-      loginMusic.addEventListener('playing', updateLoginMusicButton);
-      loginMusic.addEventListener('pause', updateLoginMusicButton);
     }
-    Promise.resolve(loginMusic.play()).then(updateLoginMusicButton).catch(function () {
-      updateLoginMusicButton();
-      if (typeof toast === 'function') toast('音樂沒有播出，可以再按一次試試。', 2500);
-    });
+    if (!loginMusic.paused) return;
+    var attempt = { fromGesture: fromGesture };
+    musicAttempt = attempt;
+    try {
+      Promise.resolve(loginMusic.play()).then(function () {
+        if (!musicViewOpen || musicMuted || document.hidden) pauseLoginMusic(false);
+      }).catch(function () {
+        /* Browsers may require a trusted interaction. Do not block login. */
+      }).then(function () {
+        if (musicAttempt === attempt) musicAttempt = null;
+      });
+    } catch (e) {
+      if (musicAttempt === attempt) musicAttempt = null;
+    }
   }
+  function toggleLoginMusic() {
+    musicMuted = !musicMuted;
+    try { localStorage.setItem(muteKey, musicMuted ? '1' : '0'); } catch (e) {}
+    if (musicMuted) pauseLoginMusic(false);
+    else tryLoginMusic(true);
+    updateLoginMusicButton();
+  }
+  function musicFromGesture(event) {
+    if (!musicViewOpen || !event.isTrusted || (event.target instanceof Element && event.target.closest('.trial-login-music'))) return;
+    if (event.type === 'keydown' && (event.altKey || event.metaKey || event.ctrlKey)) return;
+    tryLoginMusic(true);
+  }
+  document.addEventListener('click', musicFromGesture, true);
+  document.addEventListener('keydown', musicFromGesture, true);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) pauseLoginMusic(false);
   });
   window.addEventListener('pagehide', function () { pauseLoginMusic(false); });
-  var KEY = 'mq_trial_login_intro_v4';
+  var KEY = 'mq_trial_login_intro_v5';
   window.TRIAL_LOGIN_HERO = function () {
     return '<section class="trial-login-hero" aria-labelledby="trial-login-title">' +
       '<div class="trial-login-scene" aria-hidden="true">' +
@@ -166,7 +192,7 @@ body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
       '<div class="trial-adventurer trial-adventurer-girl"><img src="v2/hairb_tails.webp" alt=""><img src="v2/base_girl.webp" alt=""><img src="v2/outfit_girl_sailor.webp" alt=""><img src="v2/hair_tails.webp" alt=""></div>' +
       '<img class="trial-login-pet trial-login-fox" src="v1/fox-3-kid.webp" alt="">' +
       '</div><button type="button" class="trial-login-skip">略過動畫</button>' +
-      '<div class="trial-login-heading"><h1 id="trial-login-title" aria-label="星算群島"><span class="trial-login-logo-part trial-login-logo-star" aria-hidden="true">星</span><span class="trial-login-logo-part trial-login-logo-math" aria-hidden="true">算</span><span class="trial-login-logo-part trial-login-logo-isles" aria-hidden="true">群島</span></h1><p class="trial-login-eyebrow">天地海的數學冒險</p><button type="button" class="trial-login-music" aria-pressed="false"><span aria-hidden="true">♫</span><span class="trial-login-music-label">開啟音樂</span></button></div>' +
+      '<div class="trial-login-heading"><h1 id="trial-login-title" aria-label="星算群島"><span class="trial-login-logo-part trial-login-logo-star" aria-hidden="true">星</span><span class="trial-login-logo-part trial-login-logo-math" aria-hidden="true">算</span><span class="trial-login-logo-part trial-login-logo-isles" aria-hidden="true">群島</span></h1><p class="trial-login-eyebrow">天地海的數學冒險</p><button type="button" class="trial-login-music" aria-pressed="false"><span aria-hidden="true">♫</span><span class="trial-login-music-label">靜音</span></button></div>' +
       '</section>';
   };
   window.TRIAL_LOGIN_INTRO = function () {
@@ -174,11 +200,14 @@ body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
     if (!hero) return;
     hero.querySelector('.trial-login-music').addEventListener('click', toggleLoginMusic);
     updateLoginMusicButton();
+    if (!musicViewOpen) { musicViewOpen = true; tryLoginMusic(false); }
     if (!musicObserver) {
       var appRoot = document.getElementById('app');
       if (appRoot) {
         musicObserver = new MutationObserver(function () {
-          if (!appRoot.querySelector('.trial-login-hero')) pauseLoginMusic(true);
+          if (!appRoot.querySelector('.trial-login-hero')) {
+            musicViewOpen = false; musicAttempt = null; pauseLoginMusic(true);
+          }
         });
         musicObserver.observe(appRoot, { childList: true, subtree: true });
       }

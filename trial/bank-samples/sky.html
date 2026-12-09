@@ -149,3 +149,16 @@ $('ratio-form').onsubmit=e=>{e.preventDefault();
 .r-pay,.tray .pay{background:#a7cee1;border-color:#587c91}
 #ratio-panels .flow button{font-size:13px;padding-inline:6px}
 </style></html>
+
+<script>
+(function () {
+  function matchTrialSampleHash() {
+    var ref = window.location.hash.slice(1);
+    if (['factor','fraction','ratio'].indexOf(ref) < 0) return;
+    var target = document.querySelector('button[data-view="' + ref + '"]');
+    if (target && target.getAttribute('aria-pressed') !== 'true') target.click();
+  }
+  window.addEventListener('hashchange', matchTrialSampleHash);
+  matchTrialSampleHash();
+})();
+</script>

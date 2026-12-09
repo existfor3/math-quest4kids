@@ -48,6 +48,7 @@ jobs:
           python3 test/preview_yard_feedback.py --url http://127.0.0.1:7389/ --output "$RUNNER_TEMP/mq-mobile"
           python3 test/preview_yard_drag.py --url http://127.0.0.1:7389/ --output "$RUNNER_TEMP/mq-mobile"
           python3 test/preview_lesson_entry.py --url http://127.0.0.1:7389/ --output "$RUNNER_TEMP/mq-mobile"
+          python3 test/preview_beta_routes.py
       - name: Retain mobile screenshots and test report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -65,6 +66,7 @@ jobs:
           cp -r trial/lessons _site/
           cp -r trial/bank-samples _site/
           cp -r trial/audio _site/
+          cp -r trial/beta _site/
           touch _site/.nojekyll
           printf '%s\n' "$GITHUB_SHA" > _site/version.txt
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3

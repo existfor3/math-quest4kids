@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星算群島｜23 島 Beta 入口</title>
+<style>
+:root{color-scheme:light;--ink:#243451;--sub:#4b5c72;--line:#a9bfd1;--wash:#edf6fb;font:16px/1.55 system-ui,sans-serif;color:var(--ink);background:#eaf4fb}*{box-sizing:border-box}body{margin:0}main{max-width:860px;margin:auto;padding:clamp(12px,4vw,28px)}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,6vw,40px);line-height:1.2}h2{font-size:22px}h3{font-size:20px}.title{background:#fffdf5;border:1px solid #9bb7cf;border-radius:18px;padding:clamp(14px,4vw,24px);box-shadow:0 3px 0 #d1e0ea}.overline{color:#375270;font-size:14px;font-weight:700;letter-spacing:.06em}.intro{margin-top:8px;color:var(--sub)}.counts,.nav,.links{display:flex;gap:8px;flex-wrap:wrap}.counts{margin:12px 0}.counts b{border:1px solid #afc2d1;border-radius:999px;padding:4px 9px;background:#edf6fd;font-size:14px}.navigation,.panel,.preview{margin-top:16px}.tab{flex:1 1 82px;min-width:0}.tab,.action{background:#fff;border:1px solid #52708e;color:var(--ink);font:inherit;font-weight:650;min-height:44px;border-radius:9px;padding:6px 10px}.tab{cursor:pointer}.tab[aria-pressed="true"]{background:#1e476c;color:#fff}.action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}.action.primary{background:#eff7fd}.action.light{border-color:#7293ad;font-size:14px}.action:hover,.tab:hover{border-color:#183f60}.action:focus-visible,.tab:focus-visible{outline:3px solid #245e95;outline-offset:3px}.island-grid{display:grid;gap:12px;margin-top:10px}.card,.preview{background:white;border:1px solid var(--line);border-radius:14px;padding:14px}.card-head,.stage-head{display:flex;justify-content:space-between;gap:5px 8px;flex-wrap:wrap;align-items:center}.card-head{margin-bottom:8px}.stage{display:grid;gap:5px;border-top:1px solid #d9e4eb;padding:9px 0}.stage p{overflow-wrap:anywhere}.state{font-size:12px;line-height:1.3;font-weight:700;border-radius:999px;padding:4px 8px;display:inline-flex;align-items:center;background:#e4f1e4;color:#285443;border:1px solid #9bc49a}.state.pending{background:#f4eee4;border-color:#cdb896;color:#694e31}.panel-normal{color:var(--sub);margin-top:5px}.sample-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.sample-list a{flex:1 1 135px}.error{border:1px solid #ae6859;padding:10px;background:#fff8f4;border-radius:8px}.wrap-target{overflow-wrap:anywhere}.footer{margin-top:16px;color:var(--sub);font-size:14px}@media(min-width:740px){.island-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}[hidden]{display:none!important}
+</style></head>
+<body><main>
+<header class="title">
+<p class="overline">學習地圖｜Beta 審閱稿</p><h1>星算群島・23 島入口</h1>
+<p class="intro">從天地海任一區開始看。每座島先列基礎、進階、挑戰要學什麼，能玩的內容才有試玩按鈕。</p>
+<div class="counts" aria-label="現有內容"><b>23 座觀念島</b><b>97 個既有關卡</b><b>39 堂試玩教學</b><b>8 島已齊三階教學</b></div>
+<p class="intro">現有遊戲標的「看懂／辨別／遷移」是關卡用途，和這份大綱的「基礎／進階／挑戰」不同。目標欄是新版規劃；可試玩按鈕開啟既有教學，內容不一定與新目標完全相同。</p>
+<div class="links" style="margin-top:10px"><a class="action primary" href="../?test-accounts=1">進入全開試玩地圖</a><a class="action" href="../lessons/">開啟試玩教學</a></div>
+</header>
+<nav class="navigation nav" aria-label="天地海區域">
+<button class="tab" type="button" aria-pressed="true" data-zone="earth">地・青草（7）</button>
+<button class="tab" type="button" aria-pressed="false" data-zone="sea">海・珊瑚（8）</button>
+<button class="tab" type="button" aria-pressed="false" data-zone="sky">天・雲端（8）</button>
+</nav>
+<details class="panel"><summary>看五條學習順序</summary>
+<ol><li>數與十進位：點數與位值 → 大數、小數 → 估算乘除。</li>
+<li>運算：等量成組 → 除法餘數 → 因數倍數 → 比率與速度。</li>
+<li>整體與單位：等分 → 等值 → 找共同單位 → 分數乘除。</li>
+<li>空間與量感：測量與圖形 → 垂直與周長面積 → 底高、體積和縮放。</li>
+<li>資料與關係：分類 → 圖表與規律 → 用文字或符號表示數量關係。</li></ol>
+<p>這是建議的學習順序，Beta 不會按這些順序鎖關。</p></details>
+<p id="load-state" class="panel-normal" role="status">正在取得島嶼大綱…</p>
+<section id="zone-panel" class="panel" aria-labelledby="zone-title" hidden><h2 id="zone-title"></h2><div id="island-grid" class="island-grid"></div></section>
+<section class="preview" aria-labelledby="samples-title"><h2 id="samples-title">六道互動樣板</h2><p class="panel-normal">可直接試操作。樣板不算新主線關卡，也不記正式遊戲進度。</p><div class="sample-list">
+<a class="action light" href="../bank-samples/#fraction">分數數線</a>
+<a class="action light" href="../bank-samples/#altitude">三角形外部高</a>
+<a class="action light" href="../bank-samples/#remainder">除法餘數</a>
+<a class="action light" href="../bank-samples/sky.html#factor">因數試排</a>
+<a class="action light" href="../bank-samples/sky.html#fraction">異分母加法</a>
+<a class="action light" href="../bank-samples/sky.html#ratio">折扣入門</a>
+</div></section>
+<footer class="footer">正式版不變。後續新增階段、跨區任務與冠冕不列入這份 Beta 的可玩統計。</footer>
+</main>
+<script>
+(function(){
+const zoneInfo={earth:{title:'地｜青草大陸',count:7},sea:{title:'海｜珊瑚海',count:8},sky:{title:'天｜雲端浮島',count:8}};
+const expectedIds=['pv','as','eq','md','ms','sh','st','bn','dv','fr','dc','op','ag','ar','gr','fm','f2','mx','rt','vl','sp','al','pr'];
+const originalName={'al':'用符號代表數','pr':'正比和比例尺'};
+const tierRoots=new Set(['eq','dv','pv','ar','pr','md','fr','sp']);
+const stageLabels=['基礎','進階','挑戰'];
+const byId=x=>document.getElementById(x);
+const buttons=[...document.querySelectorAll('[data-zone]')];
+let islands=[];
+function node(tag,text,cls){const el=document.createElement(tag);if(text!==null)el.textContent=text;if(cls)el.className=cls;return el}
+function makeLink(text,href,cls){const el=node('a',text,cls);el.href=href;return el}
+function labelLesson(id,i){const root=id==='eq'?'balance':id==='f2'?'eq':id;return root+(['','-advanced','-challenge'][i]);}
+function validate(data){const map=new Map(Array.isArray(data)?data.map(x=>[x?.id,x]):[]);
+ if(map.size!==23||data.length!==23||expectedIds.some((id,i)=>{
+  const a=map.get(id),expected=i<7?'earth':i<15?'sea':'sky';
+  return !a||a.zone!==expected||typeof a.name!=='string'||!a.name.trim()||
+    !Array.isArray(a.stages)||a.stages.length!==3||a.stages.some((t,j)=>t.label!==stageLabels[j]||typeof t.goal!=='string'||!t.goal.trim());
+ }))throw Error('island catalog mismatch');
+ return expectedIds.map(x=>map.get(x));
+}
+function show(zone){
+ const region=zoneInfo[zone];if(!region)return;
+ for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.zone===zone));
+ if(!islands.length)return;
+ byId('zone-title').textContent=region.title+'｜'+region.count+' 島';
+ const grid=byId('island-grid');grid.replaceChildren();
+ for(const a of islands.filter(x=>x.zone===zone)){
+  const card=node('article',null,'card');card.dataset.island=a.id;card.setAttribute('aria-labelledby','island-'+a.id);
+  const head=node('div',null,'card-head');const h=node('h3',a.name,'wrap-target');h.id='island-'+a.id;
+  head.append(h,makeLink('開啟既有關卡','../?test-accounts=1&island='+encodeURIComponent(a.id),'action light'));card.append(head);
+  if(originalName[a.id]&&a.name!==originalName[a.id])card.append(node('p','遊戲地圖上的名稱：'+originalName[a.id],'panel-normal'));
+  for(let i=0;i<3;i++){
+   const tier=a.stages[i],play=i===0||tierRoots.has(a.id);
+   const box=node('div',null,'stage');box.dataset.tier=tier.label;box.dataset.playable=String(play);
+   const row=node('div',null,'stage-head');row.append(node('strong',tier.label),node('span',play?'可試玩教學':'納入大綱，尚未實作',play?'state':'state pending'));
+   const goal=node('p',tier.goal);box.append(row,goal);
+   if(play)box.append(makeLink('開啟'+tier.label+'教學','../lessons/#'+encodeURIComponent(labelLesson(a.id,i)),'action light'));
+   card.append(box);
+  }
+  grid.append(card);
+ }
+ byId('zone-panel').hidden=false;
+ byId('load-state').hidden=true;
+}
+for(const b of buttons)b.addEventListener('click',()=>show(b.dataset.zone));
+fetch('islands.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(data=>{islands=validate(data);show(buttons.find(b=>b.getAttribute('aria-pressed')==='true').dataset.zone);}).catch(()=>{
+ const p=byId('load-state');p.textContent='島嶼大綱暫時無法載入。上方試玩地圖和教學仍可直接開啟。';p.className='panel-normal error';
+});
+})();
+</script></body></html>

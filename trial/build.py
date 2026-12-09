@@ -137,6 +137,23 @@ html = patch_once(html, "var tab = view.tab || 'login';\n    var t = '<div class
 html = patch_once(html, "'<div class=\"card col\">';\n    if (tab === 'login')",
                   "'<div class=\"card col trial-login-form\">';\n    if (tab === 'login')")
 
+# Preview-only navigation. A route is only acted on after authenticated fixture state.
+html = patch_once(html, 'function go(name, extra) {', '''function enterTrialMap_() {
+  if (!S.pet) return go('pet');
+  if (S.previewUnlimited === true) {
+    var params = new URLSearchParams(window.location.search);
+    var requested = params.get('test-accounts') === '1' && params.get('island');
+    var island = requested && C.concepts.find(function (c) { return c.open && c.id === requested; });
+    if (island) { MAPPOS.land = island.land; MAPPOS.focus = island.id; return go('levels', { concept: island.id }); }
+  }
+  return go('map');
+}
+function go(name, extra) {''')
+assert html.count("go(S.pet ? 'map' : 'pet');") == 2
+html = html.replace("go(S.pet ? 'map' : 'pet');", 'enterTrialMap_();')
+html = patch_once(html, "call('choosePet', { pet: d.pet }).then(function (st) { S = st; go('map'); })",
+                  "call('choosePet', { pet: d.pet }).then(function (st) { S = st; enterTrialMap_(); })")
+
 backend = '<script>\n' + mock + '\n</script>\n<script>\n' + content + '\n' + code + '\n</script>\n' + shim
 html = html.replace('<base target="_top">\n', '')
 html = html.replace('<title>', '<title>', 1)
