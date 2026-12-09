@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>星算群島｜天區操作試題</title>
 <style>
 :root{font:16px/1.55 system-ui,sans-serif;color:#253451;background:#eef6fc}*{box-sizing:border-box}body{margin:0}main{max-width:560px;margin:auto;padding:12px}h1{font-size:23px;margin:0}h2{font-size:20px;margin:0}p{margin:7px 0}section{background:white;border:1px solid #a4bbd0;border-radius:14px;margin:12px 0;padding:12px}button,select,input{font:inherit;min-height:44px;border:1px solid #54708d;background:white;color:inherit;border-radius:8px;padding:5px 10px}button{cursor:pointer}button[aria-pressed=true]{background:#1e4e74;color:white}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #14588e;outline-offset:2px}input{max-width:100%;width:100%}.flow{display:flex;flex-wrap:wrap;align-items:end;gap:6px}.flow>label{flex:1 1 100px}.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.options button{min-width:0}form>button,section>div>button{margin-top:7px}.result{font-weight:650;color:#1e4e74;min-height:1.55em}.array,.overflow{display:grid;gap:2px;margin:5px 0;overflow:auto}.array{border:1px solid #859ab0;padding:4px;border-radius:6px}.overflow{display:flex;flex-wrap:wrap}.block{display:block;width:10px;height:10px;background:#e8b355;border:1px solid #775732;border-radius:1px}svg{width:100%;height:auto;display:block}svg text{font:600 14px system-ui,sans-serif;fill:#253451}.compact{margin:5px 0}.hint{font-size:14px}.watch{margin:4px 0}.tray{display:grid;grid-template-columns:repeat(10,1fr);gap:1px;max-width:120px}.unit{aspect-ratio:1;background:#f0f4f9;border:1px solid #d1d9e2}.unit.mark{background:#8ebdd5;border-color:#4d7890}.count-row{display:flex;align-items:start;gap:8px}.count-row>div{min-width:0;flex:1}.answer-stack{display:grid;gap:7px}.sr{width:1px;height:1px;position:absolute;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
-</style>
+#factor .factor-stage{border:1px solid #859ab0;padding:5px 8px;border-radius:10px;margin:5px 0 8px;background:#f6fafd}#factor .stage-label{font-size:14px;font-weight:650;margin:0 0 3px}#factor .factor-array{display:grid;gap:2px;min-height:42px;max-height:110px;overflow:auto;align-content:start;padding:2px}#factor .factor-row{display:flex;align-items:center;gap:3px;min-height:10px;width:max-content}#factor .factor-array .block,#factor .factor-left .block{width:10px;height:10px}#factor .factor-left{display:flex;align-items:center;gap:4px;min-height:21px;padding:2px 0;flex-wrap:wrap}#factor .factor-left-label{font-size:13px}#factor .factor-list{min-height:1.55em}#factor .options button{line-height:1.15;padding:5px 3px;font-weight:650}#factor .options button small{display:block;font-size:10px;line-height:1;color:inherit}</style>
 <main><header><h1>星算群島｜天區操作試題</h1><p>獨立試作，不記遊戲進度。</p></header>
 <nav class="flow" aria-label="選題"><button type="button" aria-pressed="true" data-view="factor">因數</button><button type="button" aria-pressed="false" data-view="fraction">異分母</button><button type="button" aria-pressed="false" data-view="ratio">比與百分率</button></nav>
 <div id="canvas"></div>
@@ -16,15 +16,34 @@ function buttonSet(el,choices,update){for(const [k,label] of choices){const b=do
 function exactDecimal(s){const m=norm(s).match(/^(\d+)(?:\.(\d+))?$/);if(!m)return null;const d=m[2]||'';if(d.length>18||m[1].length>18)return null;return [BigInt(m[1]+d),10n**BigInt(d.length)]}
 function quotient(s){const f=norm(s).split('/');if(f.length!==2)return exactDecimal(s);const a=exactDecimal(f[0]),b=exactDecimal(f[1]);return a&&b&&b[0]?[a[0]*b[1],a[1]*b[0]]:null}
 function cmp(p,a,b){return p!==null&&p[0]*BigInt(b)===p[1]*BigInt(a)}
-mount('factor',`<h2 id="factor-title">每排可以放幾個？</h2><p>18 個積木要全部排完。每排放一樣多，不能剩。每排可以放幾個？選出所有可行的數。</p><p class="hint">可以只排 1 排，也可以每排 1 個。</p><div id="factor-picks" class="options" role="group" aria-label="每排積木數"></div><button type="button" id="factor-submit">確認所有排法</button><p id="factor-status" class="result" role="status"></p>
-<details><summary>需要的話，試排積木</summary><div class="flow"><label>每排個數 <select id="trial-count"></select></label><button type="button" id="trial-go">試排</button></div><p id="factor-arr-status" role="status">還沒開始排。</p><div id="factor-arr" class="array" aria-hidden="true"></div><div id="factor-over" class="overflow" aria-hidden="true"></div></details>`);
-const allowed=[1,2,3,4,5,6,8,9,18], answers=[1,2,3,6,9,18], picks=new Set;
-buttonSet($('factor-picks'),allowed.map(a=>['f-'+a,a+' 個']),(b,id)=>{const v=Number(id.slice(2));if(picks.has(v))picks.delete(v);else picks.add(v);b.setAttribute('aria-pressed',String(picks.has(v)));result('factor-status','');});
-$('trial-count').innerHTML=allowed.map(a=>'<option>'+a+'</option>').join('');
+mount('factor',`<h2 id="factor-title">每排可以放幾個？</h2><p>點一個數，試試每排放這麼多，18 個積木能不能排完。</p>
+<div class="factor-stage"><p id="factor-stage-label" class="stage-label">還沒排：18 個積木</p><div id="factor-arr" class="factor-array" aria-hidden="true"></div>
+<div id="factor-left" class="factor-left" hidden><span class="factor-left-label">排不進去：</span><span id="factor-over" class="factor-row" aria-hidden="true"></span></div></div>
+<div id="factor-picks" class="options" role="group" aria-label="試排每排積木數"></div>
+<p id="factor-status" class="result" role="status"></p><p id="factor-list" class="factor-list" aria-live="polite">找到的排法：還沒找到（0／6）</p>`);
+const allowed=[1,2,3,4,5,6,8,9,18], found=new Set;
 const blocks=n=>Array(n).fill('<i class="block"></i>').join('');
-function factorRow(n){const each=$('factor-arr'),remain=$('factor-over');const full=n?Math.floor(18/n):0,left=n?18%n:0;each.style.gridTemplateColumns='repeat('+(n||7)+',10px)';each.innerHTML=blocks(n?full*n:18);remain.innerHTML=blocks(left);if(n)result('factor-arr-status','每排 '+n+' 個，排滿 '+full+' 排，還剩 '+left+' 個。');}
-$('trial-go').onclick=()=>factorRow(Number($('trial-count').value));factorRow();
-$('factor-submit').onclick=()=>{const invalid=[...picks].find(a=>!answers.includes(a));result('factor-status',invalid?'每排 '+invalid+' 個不能剛好排完。試試看會剩多少。':picks.size===answers.length?'答對了，這六個數都是 18 的因數。':'還沒選齊。也可以想想只排一排，或每排只放一個。');};
+function factorRow(n){
+ const each=$('factor-arr'),remain=$('factor-over');
+ const full=n?Math.floor(18/n):0,left=n?18%n:0;
+ const row=k=>'<div class="factor-row">'+blocks(k)+'</div>';
+ each.innerHTML=n?Array(full).fill(row(n)).join(''):row(7)+row(7)+row(4);
+ each.scrollTop=0;remain.innerHTML=blocks(left);$('factor-left').hidden=!left;
+ if(n)result('factor-stage-label','每排 '+n+' 個，共 '+full+' 排'+(left?'，剩 '+left+' 個':'，沒有剩下'));
+ return {full,left};
+}
+const pickGroup=$('factor-picks');
+buttonSet(pickGroup,allowed.map(a=>['f-'+a,a+' 個']),(btn,id)=>{
+ const n=Number(id.slice(2)),{full,left}=factorRow(n);
+ for(const b of pickGroup.children)b.setAttribute('aria-pressed',String(b===btn));
+ if(left){result('factor-status','排滿 '+full+' 排，還剩 '+left+' 個。這個數先不記。');return;}
+ const again=found.has(n);found.add(n);
+ if(!again){const note=document.createElement('small');note.textContent='✓ 已找到';btn.append(note);btn.setAttribute('aria-label','每排 '+n+' 個，已找到');}
+ result('factor-list','找到的排法（每排幾個）：'+[...found].sort((a,b)=>a-b).join('、')+'（'+found.size+'／6）');
+ result('factor-status',found.size===6?'六種排法都找到了！':again?'這種排法已經記下，不再重算。':'剛好排完！記下每排 '+n+' 個。');
+});
+for(const b of pickGroup.children)b.setAttribute('aria-label','每排 '+b.id.slice(2)+' 個');
+factorRow();
 
 mount('fraction',`<h2 id="fraction-title">一共倒了幾杯？</h2><p>用同一個量杯量果汁。先倒 1/2 杯，再倒 1/3 杯。一共倒了幾杯？用分數填，不必約成最簡。</p>
 <svg id="cup-scene" viewBox="0 0 300 156" role="img" aria-labelledby="cup-desc"><desc id="cup-desc">三條相同長度的量尺，左端 0、右端 1 杯。第一條標出二分之一杯，第二條標出三分之一杯；合計條尚未填。</desc><text x="43" y="16" text-anchor="middle">0</text><text x="270" y="16" text-anchor="end">1 杯</text>
