@@ -120,7 +120,9 @@ async def main(args):
 
         await tap(".nav [data-go=dress]")
         await view("dress")
+        await tap("[data-dress-tab=head]")
         await tap("[data-look=head][data-val=bow]")
+        await tap("[data-dress-tab=face]")
         await tap("[data-look=face][data-val=wink]")
         await shot("07-dress")
         await tap("[data-act=saveLook]")

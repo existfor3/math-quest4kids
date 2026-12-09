@@ -35,7 +35,7 @@ jobs:
           node -e "new Function(require('fs').readFileSync('app/Content.gs','utf8')+require('fs').readFileSync('app/Code.gs','utf8'))"
       - name: Check review calendar across time zones
         run: node test/review-calendar.cjs
-      - name: Run focused Preview 01 mobile smoke
+      - name: Run mobile smoke and full-inventory checks
         run: |
           set -euo pipefail
           python3 -m pip install 'playwright==1.62.0'
@@ -44,6 +44,7 @@ jobs:
           trap 'kill "$!" 2>/dev/null || true' EXIT
           curl --fail --max-time 8 --retry 5 --retry-connrefused http://127.0.0.1:7389/ -o /dev/null
           python3 test/preview_quick.py --url http://127.0.0.1:7389/ --output "$RUNNER_TEMP/mq-mobile"
+          python3 test/preview_inventory.py --url http://127.0.0.1:7389/ --output "$RUNNER_TEMP/mq-mobile"
       - name: Retain mobile screenshots and test report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

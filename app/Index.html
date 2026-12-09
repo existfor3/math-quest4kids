@@ -104,8 +104,38 @@ label{font-size:15px}
 .item .pic.pic-hair{height:134px}
 .item .pic img{max-width:112px;max-height:96px;object-fit:contain}
 .item .pic .doll img{max-width:none;max-height:none}
+
+/* wardrobe */
+.wardrobe-preview{display:flex;align-items:center;justify-content:center;gap:16px;padding:4px 12px;margin:0 0 10px;background:#fff}
+.wardrobe-preview .doll{flex:none}
+.wardrobe-preview .muted{margin:4px 0;line-height:1.4}
+.wardrobe-tabs{position:sticky;top:68px;z-index:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:4px 0 8px;background:var(--bg)}
+.wardrobe-tabs button{border:2px solid var(--line);border-radius:999px;background:#fff;min-height:44px;padding:4px 0;font-size:15px;cursor:pointer}
+.wardrobe-tabs button[aria-pressed=true]{color:#fff;background:var(--ink);border-color:var(--ink)}
+.wardrobe-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.wardrobe-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:5px 3px 8px;border:2px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 3px 0 var(--shadow);font-size:15px;line-height:1.25;cursor:pointer;scroll-margin:126px 0 150px}
+.wardrobe-tile[aria-pressed=true]{border-color:var(--ink);background:#EDF5FF;box-shadow:0 3px 0 #AFC5E3}
+.wardrobe-tile[aria-pressed=true]::after{content:"✓";position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;line-height:18px}
+.wardrobe-thumb{height:90px;width:100%;display:grid;place-items:center}
+.wardrobe-thumb>img{width:66px;height:70px;max-width:100%;object-fit:contain}
+.wardrobe-thumb>svg{width:64px;height:32px;max-width:100%}
+.wardrobe-none{font-size:28px;color:#6B7A99}
+.wardrobe-face{display:block;position:relative;overflow:hidden;width:min(76px,100%);height:74px}
+.wardrobe-face .doll{position:absolute;left:50%;top:-18px;transform:translateX(-50%)}
+.wardrobe-help{margin:10px 0}
 .pill{min-height:42px;padding:6px 14px;border-radius:999px;font-size:16px;cursor:pointer;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 var(--shadow)}
 .pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.house-picker{margin-top:14px}
+.house-picker-filters{display:flex;flex-wrap:wrap;gap:8px}
+.house-picker-filters .pill{min-height:44px}
+.house-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.house-picker-item{display:grid;grid-template-rows:54px auto auto;justify-items:center;align-items:start;gap:4px;min-width:0;padding:7px 4px;border:2px solid var(--line);border-radius:15px;background:#fff;color:var(--ink);cursor:pointer;text-align:center}
+.house-picker-item img{width:100%;height:54px;min-width:0;object-fit:contain}
+.house-picker-item-name{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.house-picker-status{font-size:12px;font-weight:700;border-radius:99px;padding:1px 5px;background:#EFF5FC}
+.house-picker-item[aria-pressed=true]{background:#EBF6FF;border-color:#245799}
+.house-picker-item[aria-pressed=true] .house-picker-status{background:#245799;color:white}
+.house-picker button:focus-visible,.house-area-tabs button:focus-visible{outline:3px solid #245799;outline-offset:2px}
 .house{position:relative;border-radius:26px;overflow:hidden;border:2px solid var(--line);box-shadow:0 6px 0 var(--shadow);aspect-ratio:1120/871;background:#fff}
 .house .stage{position:absolute;inset:0}
 .house .stage.zoom{inset:auto;left:-22%;top:-16%;width:144%;height:144%}
@@ -632,24 +662,47 @@ var VIEWS = {
 
   dress: function () {
     var L = view.look || (view.look = JSON.parse(JSON.stringify(S.look)));
-    function pills(label, key, list) {
-      return '<div class="row"><span style="width:44px">' + label + '</span>' + list.map(function (x) { return '<button class="pill' + (String(L[key]) === String(x[0]) ? ' on' : '') + '" data-look="' + key + '" data-val="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
-    }
+    var tab = view.tab || 'hair';
+    var tabs = [['hair', '髮型'], ['outfit', '衣服'], ['head', '頭飾'], ['back', '背飾'], ['face', '表情'], ['skin', '膚色']];
     function owned(slot, none) {
       var l = none ? [['none', none]] : [];
       C.catalog.filter(function (c) { return c.slot === slot && S.owned.indexOf(c.id) >= 0; }).forEach(function (c) { l.push([c.id, c.name]); });
       return l;
     }
-    var t = topBar('換裝', 'map') + '<div class="row" style="align-items:flex-start">' +
-      '<div class="card" style="padding:6px">' + dollHTML(L, 260) + '</div><div class="col" style="flex:1;min-width:260px">' +
-      pills('髮型', 'hair', HAIRS[L.gender].concat(C.catalog.filter(function (c) { return c.slot === 'hair' && c.gender === L.gender && S.owned.indexOf(c.id) >= 0; }).map(function (c) { return [c.hair, c.name]; }))) +
-      pills('膚色', 'skin', [[0, '自然'], [1, '小麥']]) +
-      pills('表情', 'face', [['smile', '微笑'], ['laugh', '大笑'], ['wink', '眨眼']]) +
-      pills('衣服', 'outfit', owned('outfit')) +
-      pills('頭飾', 'head', owned('head', '不戴')) +
-      pills('背飾', 'back', owned('back', '不背')) +
-      '<p class="muted">想要更多衣服和飾品？去商城看看。</p></div></div>' +
-      '<div class="savebar"><button class="btn main" data-act="saveLook" style="width:100%">儲存</button></div>';
+    var choices = {
+      hair: function () {
+        return HAIRS[L.gender].concat(C.catalog.filter(function (c) { return c.slot === 'hair' && c.gender === L.gender && S.owned.indexOf(c.id) >= 0; }).map(function (c) { return [c.hair, c.name]; }));
+      },
+      outfit: function () { return owned('outfit'); },
+      head: function () { return owned('head', '不戴'); },
+      back: function () { return owned('back', '不背'); },
+      face: function () { return [['smile', '微笑'], ['laugh', '大笑'], ['wink', '眨眼']]; },
+      skin: function () { return [[0, '自然'], [1, '小麥']]; }
+    };
+    function thumbnail(value) {
+      if (tab === 'head' || tab === 'back') {
+        if (value === 'none') return '<span class="wardrobe-none">×</span>';
+        var item = itemOf(value);
+        if (item && item.svg === 'halo') return HALO;
+        return item && item.img ? '<img src="' + img(item.img) + '" alt="">' : '';
+      }
+      var look = { gender: L.gender, hair: L.hair, outfit: L.outfit, skin: L.skin, face: L.face };
+      look[tab] = value;
+      if (tab === 'face' || tab === 'skin') return '<div class="wardrobe-face">' + dollHTML(look, 104) + '</div>';
+      return dollHTML(look, 64);
+    }
+    var t = topBar('換裝', 'map') + '<div class="card wardrobe-preview">' + dollHTML(L, 108) +
+      '<div><h2>試穿預覽</h2><p class="muted">點圖試穿，再按儲存。</p></div></div>' +
+      '<div class="wardrobe-tabs" role="group" aria-label="換裝分類">';
+    t += tabs.map(function (x) {
+      return '<button data-dress-tab="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + x[1] + '</button>';
+    }).join('') + '</div><div class="wardrobe-options" role="group" aria-label="換裝選項">';
+    t += choices[tab]().map(function (x) {
+      return '<button class="wardrobe-tile" data-look="' + tab + '" data-val="' + esc(x[0]) + '" aria-pressed="' + (String(L[tab]) === String(x[0])) + '">' +
+        '<div class="wardrobe-thumb" aria-hidden="true">' + thumbnail(x[0]) + '</div><span>' + esc(x[1]) + '</span></button>';
+    }).join('') + '</div>';
+    if ((tab === 'head' || tab === 'back') && choices[tab]().length === 1) t += '<p class="muted center wardrobe-help">還沒有' + (tab === 'head' ? '頭飾' : '背飾') + '，可以到商城看看。</p>';
+    t += '<div class="savebar"><button class="btn main" data-act="saveLook" style="width:100%">儲存</button></div>';
     return t + navBar('dress');
   },
 
@@ -657,7 +710,7 @@ var VIEWS = {
     var who = view.friend || { nickname: S.nickname, look: S.look, pet: S.pet, petStage: S.petStage, house: S.house, music: S.music };
     var mine = !view.friend, area = view.area || 'yard';
     var t = topBar(mine ? '我的小屋' : esc(who.nickname) + ' 的小屋', mine ? 'map' : 'friends');
-    t += '<div class="tabs" style="margin-bottom:10px"><button data-area="yard" class="' + (area === 'yard' ? 'on' : '') + '">小島</button><button data-area="room" class="' + (area === 'room' ? 'on' : '') + '">屋子裡</button></div>';
+    t += '<div class="tabs house-area-tabs" role="group" aria-label="小屋區域" style="margin-bottom:10px"><button data-area="yard" aria-pressed="' + (area === 'yard') + '" class="' + (area === 'yard' ? 'on' : '') + '">小島</button><button data-area="room" aria-pressed="' + (area === 'room') + '" class="' + (area === 'room' ? 'on' : '') + '">屋子裡</button></div>';
     t += houseHTML(who, mine, area);
     var playing = SND.tracks[who.music] ? who.music : 'cozy';
     t += '<div class="row" style="justify-content:space-between;margin-top:8px"><span class="muted">♫ ' + esc(SND.tracks[playing].name) + '</span><button class="pill' + (SND.music ? ' on' : '') + '" data-act="music">🎵 音樂：' + (SND.music ? '開' : '關') + '</button></div>';
@@ -669,12 +722,7 @@ var VIEWS = {
     }
     view.after = function () { var sl = $('.dollslot'); if (sl) sl.innerHTML = dollHTML(who.look, Math.max(40, sl.offsetWidth)); if (mine) bindHouseDrag(area); var jb = $('#jbcard'); if (jb && view.jbScroll) { view.jbScroll = false; jb.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
     if (mine) {
-      var slot = area === 'room' ? 'home' : 'yard';
-      var furn = C.catalog.filter(function (c) { return c.slot === slot && S.owned.indexOf(c.id) >= 0; });
-      t += '<div class="card col" style="margin-top:14px"><h2>' + (area === 'room' ? '擺家具' : '佈置小島') + '</h2>' + (furn.length ? '<div class="row">' + furn.map(function (c) {
-        var on = houseItems(S).some(function (it) { return it.id === c.id; });
-        return '<button class="pill' + (on ? ' on' : '') + '" data-furn="' + c.id + '">' + esc(c.name) + '</button>';
-      }).join('') + '</div><p class="muted">按名字可以放上去或收起來；放上去以後，按住就能拖到別的位置。</p>' : '<p class="muted">還沒有' + (area === 'room' ? '家具' : '庭院小物') + '。闖關拿金幣，去商城買吧！</p>') + '</div>';
+      t += housePickerHTML(area);
       if (area === 'room') t += '<div class="card row" style="margin-top:12px;opacity:.6"><span style="flex:1">擴建第二個房間</span><span class="muted">即將開放</span></div>';
     } else {
       t += '<div class="row" style="justify-content:center;margin-top:14px"><button class="btn gold" data-like="' + who.id + '" ' + (who.likedToday ? 'disabled' : '') + '>👍 ' + (who.likedToday ? '今天按過讚了' : '按讚') + '</button></div>';
@@ -767,6 +815,28 @@ function houseItems(who) {
     if (!d) return null;
     return { id: id, area: areaOf(id), x: typeof h === 'object' && h.x != null ? h.x : d[0], y: typeof h === 'object' && h.y != null ? h.y : d[1], w: d[2] };
   }).filter(Boolean);
+}
+function housePickerHTML(area) {
+  var slot = area === 'room' ? 'home' : 'yard';
+  var title = area === 'room' ? '擺家具' : '佈置小島';
+  var placed = houseItems(S);
+  var filter = view.houseFilter === 'placed' ? 'placed' : 'all';
+  var owned = C.catalog.filter(function (c) { return c.slot === slot && S.owned.indexOf(c.id) >= 0; });
+  function isPlaced(c) { return placed.some(function (it) { return it.id === c.id; }); }
+  var shown = filter === 'placed' ? owned.filter(isPlaced) : owned;
+  var t = '<section class="card col house-picker" aria-labelledby="house-picker-title"><h2 id="house-picker-title">' + title + '</h2>';
+  t += '<div class="house-picker-filters" role="group" aria-label="物品篩選">' + [['all', '全部'], ['placed', '已擺放']].map(function (f) {
+    var on = f[0] === filter;
+    return '<button class="pill' + (on ? ' on' : '') + '" data-house-filter="' + f[0] + '" aria-pressed="' + on + '">' + f[1] + '</button>';
+  }).join('') + '</div>';
+  if (!owned.length) return t + '<p class="muted">還沒有' + (slot === 'home' ? '家具' : '庭院小物') + '。闖關拿金幣，去商城買吧！</p></section>';
+  if (!shown.length) return t + '<p class="muted">這裡還沒有擺放物品。到「全部」選一件吧！</p></section>';
+  return t + '<div class="house-picker-grid">' + shown.map(function (c) {
+    var on = isPlaced(c);
+    return '<button class="house-picker-item" data-furn="' + c.id + '" aria-pressed="' + on + '"><img src="' + img(c.img) +
+      '" alt="" loading="lazy" width="64" height="54"><span class="house-picker-item-name">' + esc(c.name) +
+      '</span><span class="house-picker-status" aria-hidden="true">' + (on ? '✓ 已擺放' : '可擺放') + '</span></button>';
+  }).join('') + '</div><p class="muted">點一下擺放或收起；在小屋裡按住物品，就能拖曳移動。</p></section>';
 }
 function houseHTML(who, mine, area) {
   var A = AREA[area], items = houseItems(who).filter(function (it) { return it.area === area; });
@@ -1055,7 +1125,17 @@ document.addEventListener('click', function (e) {
   if (d.opt == null && !d.buy && d.act !== 'hint' && d.act !== 'sfx') SND.fx('tap');
   if (d.go) { if (d.go === 'review') return startReview(); if (d.go === 'levels') return go('levels', { concept: d.concept || 'eq' }); return go(d.go); }
   if (d.tab) { view.tab = d.tab; return render(); }
-  if (d.area) { view.area = d.area; return render(); }
+  if (d.area) {
+    view.area = d.area; view.houseFilter = 'all'; render();
+    var areaTab = $('.house-area-tabs [data-area="' + d.area + '"]');
+    if (e.detail === 0 && areaTab) areaTab.focus();
+    return;
+  }
+  if (d.houseFilter && view.name === 'house' && !view.friend) {
+    view.houseFilter = d.houseFilter; render();
+    if (e.detail === 0) $('[data-house-filter="' + d.houseFilter + '"]').focus();
+    return;
+  }
   if (d.land) { view.land = Number(d.land); MAPPOS.land = view.land; MAPPOS.focus = null; window.scrollTo(0, 0); return render(); }
   if (d.island) { var c = C.concepts.filter(function (x) { return x.id === d.island; })[0]; if (!c.open) return toast(c.name + '島還在蓋，先去其他島吧！'); MAPPOS.land = c.land; MAPPOS.focus = c.id; return go('levels', { concept: c.id }); }
   if (d.level) return startLevel(d.level);
@@ -1066,16 +1146,35 @@ document.addEventListener('click', function (e) {
   }
   if (d.pet) return call('choosePet', { pet: d.pet }).then(function (st) { S = st; go('map'); }).catch(fail);
   if (d.buy) { var it = itemOf(d.buy); return call('buy', { itemId: d.buy }).then(function (st) { S = st; SND.fx('buy'); toast('買到「' + it.name + '」了！'); render(); }).catch(fail); }
+  if (d.dressTab && view.name === 'dress') {
+    view.tab = d.dressTab;
+    render();
+    $('.wardrobe-tabs [aria-pressed="true"]').focus({ preventScroll: true });
+    return;
+  }
   if (d.look) {
     var L = view.look, v = d.val; if (d.look === 'skin') v = Number(v);
     L[d.look] = v; if (d.look === 'gender') L.hair = HAIRS[v][0][0];
-    return render();
+    render();
+    $('.wardrobe-tile[aria-pressed="true"]').focus({ preventScroll: true });
+    return;
   }
   if (d.furn) {
+    if (view.houseSaving || view.friend) return;
+    var picker = view, restoreFocus = e.detail === 0;
     var h = houseItems(S).map(function (it) { return { id: it.id, x: it.x, y: it.y }; });
     var j = h.map(function (it) { return it.id; }).indexOf(d.furn);
     if (j >= 0) h.splice(j, 1); else h.push({ id: d.furn });
-    S.house = h; render(); return call('setHouse', { house: h }).then(function (st) { S = st; }).catch(fail);
+    picker.houseSaving = true;
+    return call('setHouse', { house: h }).then(function (st) {
+      picker.houseSaving = false; S = st;
+      if (view !== picker) return;
+      render();
+      if (restoreFocus) {
+        var nextFocus = $('[data-furn="' + d.furn + '"]') || $('[data-house-filter="placed"]');
+        if (nextFocus) nextFocus.focus();
+      }
+    }).catch(function (error) { picker.houseSaving = false; fail(error); });
   }
   if (d.preview) { SND.preview(d.preview); return toast('試聽「' + SND.tracks[d.preview].name + '」10 秒'); }
   if (d.music) {
