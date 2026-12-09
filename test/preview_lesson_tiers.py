@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 from playwright.async_api import async_playwright,expect
 
-WAVE={"pv","ar","pr"}
+WAVE={"md","fr","sp"}
 async def test(b,url,out,w,h):
  p=await b.new_page(viewport={"width":w,"height":h},is_mobile=True,has_touch=True)
  p.set_default_timeout(5500);errors=[];p.on("pageerror",lambda e:errors.append(str(e)))

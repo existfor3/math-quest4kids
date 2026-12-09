@@ -40,7 +40,7 @@ async def check(args):
             assert href=="lessons/#"+alias.get(i,i),(i,href)
         # Check the actual click/navigation for the two historically aliased IDs.
         clicked=[]
-        for i,heading in [("eq","等號島"),("f2","等值分數島"),("dv","除法餘數島"),("pv","位值島"),("ar","面積周長島"),("pr","比例尺島")]:
+        for i,heading in [("eq","等號島"),("f2","等值分數島"),("dv","除法餘數島"),("pv","位值島"),("ar","面積周長島"),("pr","比例尺島"),("md","一樣多的幾份"),("fr","分數島"),("sp","同樣一秒")]:
             await page.evaluate("id=>go('levels',{concept:id})",i)
             async with page.expect_popup() as info:
                 await entry.tap()
@@ -95,7 +95,7 @@ async def check(args):
                 await lesson.locator('[data-field="1"]').fill("3")
                 await lesson.get_by_role("button",name="檢查答案").tap()
                 await expect(lesson.locator(".result.ok")).to_contain_text("最少 4 桌")
-            elif i in ("pv","ar","pr"):
+            elif i in ("pv","ar","pr","md","fr","sp"):
                 tiers=lesson.locator("#equality-tiers")
                 await expect(tiers.locator("button")).to_have_text(["基礎","進階","挑戰"])
                 for tier,label in [("advanced","進階"),("challenge","挑戰")]:
@@ -103,12 +103,12 @@ async def check(args):
                     assert lesson.url.endswith("#"+i+"-"+tier)
                     await expect(lesson.locator(".track")).to_contain_text(label)
                 if i=="pr":
-                    await expect(lesson.locator("#step-title")).to_have_text("照 1：100 畫，圖上多長？")
+                    await expect(lesson.locator("#step-title")).to_have_text("圖上各有多長？")
                     await expect(lesson.locator(".question-context strong")).to_have_text("1：100")
                     await lesson.locator('[data-field="0"]').fill("12")
                     await lesson.locator('[data-field="1"]').fill("4")
                     await lesson.get_by_role("button",name="檢查答案").tap()
-                    await expect(lesson.locator(".result.ok")).to_contain_text("入口甲到終點是 12 公分")
+                    await expect(lesson.locator(".result.ok")).to_contain_text("實際 1 公尺畫成圖上 1 公分")
             else:
                 await expect(lesson.locator("#equality-tiers")).to_be_hidden()
             await expect(lesson.get_by_role("link",name="返回遊戲地圖")).to_have_attribute("href","../")

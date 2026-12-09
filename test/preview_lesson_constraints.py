@@ -12,10 +12,10 @@ async def check(b,url,out,w,h):
  await p.goto(url+"#pr-challenge")
  assert p.url.endswith("#pr-challenge")
  scenarios=[
-  ("照 1：100 畫，圖上多長？",[12,4],[4,1],["只用這個比例尺","1：100"]),
-  ("入口甲到終點剛好畫 6 公分",[200,2],[300,4.0/3],["圖上：入口甲到終點","剛好 6 公分"]),
-  ("用入口甲到入口乙定比例尺",[100,12],[200,6],["圖上：入口甲到入口乙","剛好 2 公分"]),
-  ("入口甲到終點剛好畫 4 公分",[400,"１．５０"],[400,1],["圖上：入口甲到終點","剛好 4 公分"])
+  ("圖上各有多長？",[12,4],[4,1],["只用這個比例尺","1：100"]),
+  ("從全長求比例尺",[200,2],[300,4.0/3],["圖上：入口甲到終點","剛好 6 公分"]),
+  ("改用入口間距",[100,12],[200,6],["圖上：入口甲到入口乙","剛好 2 公分"]),
+  ("換一段路",[400,"１．５０"],[400,1],["圖上：入口甲到終點","剛好 4 公分"])
  ]
  # Compute independently from the metrical premises.
  assert (1200/100,400/100)==(12,4)
@@ -40,8 +40,9 @@ async def check(b,url,out,w,h):
   assert route["full"]["x1"]==route["near"]["x1"]==route["a"]
   assert route["full"]["x2"]==route["end"] and route["near"]["x2"]==route["b"]
   assert route["full"]["y"]!=route["near"]["y"] and route["full"]["ticks"]==route["near"]["ticks"]==2
-  assert "入口甲 → 終點" in route["full"]["text"] and "入口甲 → 入口乙" in route["near"]["text"]
   expect_pair=[(12,4),(12,4),(12,2),(16,6)][i]
+  assert route["full"]["text"]==f"{expect_pair[0]} 公尺"
+  assert route["near"]["text"]==f"{expect_pair[1]} 公尺"
   assert abs((route["b"]-route["a"])/(route["end"]-route["a"])-expect_pair[1]/expect_pair[0])<1e-6
   await expect(p.locator(".route-paper")).to_have_count(0)
   if i==0:
@@ -55,7 +56,7 @@ async def check(b,url,out,w,h):
    assert "6 公分" not in await p.locator("#lesson").inner_text()
   if i==3:
    await expect(p.locator('[data-field="1"]')).to_have_attribute("inputmode","decimal")
-   await expect(p.locator(".question-prompt")).to_contain_text("可填小數")
+   await expect(p.locator(".question-prompt")).to_contain_text("可以填小數")
    assert await p.evaluate("""() => {
      const row=lessons.find(l=>l.id==='pr-challenge').steps.at(-1);
      return ['1.5','1.50','１．５０'].every(v=>{const s={fields:['400',v]};score(row,s);return s.passed;}) &&
