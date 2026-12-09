@@ -108,7 +108,7 @@ async def check(args):
                     await lesson.locator('[data-field="0"]').fill("12")
                     await lesson.locator('[data-field="1"]').fill("4")
                     await lesson.get_by_role("button",name="檢查答案").tap()
-                    await expect(lesson.locator(".result.ok")).to_contain_text("整段畫 12 公分")
+                    await expect(lesson.locator(".result.ok")).to_contain_text("入口甲到終點是 12 公分")
             else:
                 await expect(lesson.locator("#equality-tiers")).to_be_hidden()
             await expect(lesson.get_by_role("link",name="返回遊戲地圖")).to_have_attribute("href","../")

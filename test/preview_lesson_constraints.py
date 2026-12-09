@@ -13,9 +13,9 @@ async def check(b,url,out,w,h):
  assert p.url.endswith("#pr-challenge")
  scenarios=[
   ("照 1：100 畫，圖上多長？",[12,4],[4,1],["只用這個比例尺","1：100"]),
-  ("整段要剛好畫 6 公分",[200,2],[300,4.0/3],["圖上整段","剛好 6 公分"]),
-  ("先用兩入口的距離定比例尺",[100,12],[200,6],["圖上兩入口間","剛好 2 公分"]),
-  ("整段剛好 4 公分",[400,"１．５０"],[400,1],["圖上整段","剛好 4 公分"])
+  ("入口甲到終點剛好畫 6 公分",[200,2],[300,4.0/3],["圖上：入口甲到終點","剛好 6 公分"]),
+  ("用入口甲到入口乙定比例尺",[100,12],[200,6],["圖上：入口甲到入口乙","剛好 2 公分"]),
+  ("入口甲到終點剛好畫 4 公分",[400,"１．５０"],[400,1],["圖上：入口甲到終點","剛好 4 公分"])
  ]
  # Compute independently from the metrical premises.
  assert (1200/100,400/100)==(12,4)
@@ -27,12 +27,35 @@ async def check(b,url,out,w,h):
   await expect(p.locator(".question-context small")).to_have_text([context[0]])
   await expect(p.locator(".question-context strong")).to_have_text([context[1]])
   assert await p.locator("#lesson").get_by_text("至多").count()==0
+  route=await p.locator(".route-diagram svg").evaluate("""svg => {
+    const at=(id)=>Number(svg.querySelector('[data-route-point="'+id+'"]').getAttribute('cx'));
+    const bracket=(id)=>{
+      const g=svg.querySelector('[data-route-measure="'+id+'"]');
+      const line=g.querySelector('[data-measure-span]');
+      return {x1:Number(line.getAttribute('x1')),x2:Number(line.getAttribute('x2')), y:Number(line.getAttribute('y1')),ticks:g.querySelectorAll('line').length-1,text:g.querySelector('text').textContent};
+    };
+    return {a:at('a'),b:at('b'),end:at('end'),full:bracket('full'),near:bracket('near')};
+  }""")
+  assert route["a"]<route["b"]<route["end"]
+  assert route["full"]["x1"]==route["near"]["x1"]==route["a"]
+  assert route["full"]["x2"]==route["end"] and route["near"]["x2"]==route["b"]
+  assert route["full"]["y"]!=route["near"]["y"] and route["full"]["ticks"]==route["near"]["ticks"]==2
+  assert "入口甲 → 終點" in route["full"]["text"] and "入口甲 → 入口乙" in route["near"]["text"]
+  expect_pair=[(12,4),(12,4),(12,2),(16,6)][i]
+  assert abs((route["b"]-route["a"])/(route["end"]-route["a"])-expect_pair[1]/expect_pair[0])<1e-6
+  await expect(p.locator(".route-paper")).to_have_count(0)
+  if i==0:
+   fs=p.locator(".fields label")
+   xy=[await x.bounding_box() for x in await fs.all()]
+   assert xy[0]["y"]<xy[1]["y"], "route answer fields should be stacked"
+   await expect(fs).to_have_text(["入口甲到終點（公分）","入口甲到入口乙（公分）"])
+   await p.locator("#lesson").screenshot(path=out/f"{w}-before-start.png")
   if i==0:
    await expect(p.locator(".question-context strong")).to_have_text(["1：100"])
    assert "6 公分" not in await p.locator("#lesson").inner_text()
   if i==3:
    await expect(p.locator('[data-field="1"]')).to_have_attribute("inputmode","decimal")
-   await expect(p.locator(".question-prompt")).to_contain_text("距離可以填小數")
+   await expect(p.locator(".question-prompt")).to_contain_text("可填小數")
    assert await p.evaluate("""() => {
      const row=lessons.find(l=>l.id==='pr-challenge').steps.at(-1);
      return ['1.5','1.50','１．５０'].every(v=>{const s={fields:['400',v]};score(row,s);return s.passed;}) &&
@@ -44,6 +67,8 @@ async def check(b,url,out,w,h):
   for k,x in enumerate(answer): await p.locator(f'[data-field="{k}"]').fill(str(x))
   await p.get_by_role("button",name="檢查答案").tap()
   await expect(p.locator(".result.ok")).not_to_be_empty()
+  await expect(p.locator('[data-route-paper="full"] span')).to_have_text("入口甲 → 終點")
+  await expect(p.locator('[data-route-paper="near"] span')).to_have_text("入口甲 → 入口乙")
   if i in (0,3): await p.locator("#lesson").screenshot(path=out/f"{w}-scale-{i+1}.png")
   assert await p.evaluate("document.documentElement.scrollWidth<=innerWidth")
   await p.locator('[data-act=advance]').tap()
