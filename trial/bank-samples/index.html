@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星算群島｜三道操作試題</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#25324b;background:#edf6fc;line-height:1.5}*{box-sizing:border-box}body{margin:0}main{max-width:520px;margin:auto;padding:14px}h1{font-size:24px;margin:0}header p{margin:4px 0 10px}.nav,.row,.fields{display:flex;gap:8px;flex-wrap:wrap}button,input{font:inherit;min-height:44px}button{background:white;border:1px solid #6f849c;border-radius:10px;color:inherit;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{background:#204d73;color:white}button:focus-visible,input:focus-visible{outline:3px solid #2865a1;outline-offset:2px}section{margin-top:12px;padding:14px;background:white;border:1px solid #a8bad0;border-radius:16px}h2{font-size:21px;margin:0}section p{margin:8px 0}svg{display:block;width:100%;height:auto;overflow:visible;touch-action:manipulation}svg text{font:600 16px system-ui,sans-serif;fill:#25324b}svg button{width:100%;height:100%;padding:0;border:1px solid transparent;background:transparent;border-radius:9px;color:transparent}svg button:hover,svg button[aria-pressed=true]{background:#acc8da55;color:transparent;border-color:#204d73}svg button:focus-visible{outline-offset:-3px}.fields label{flex:1 1 95px}input{display:block;width:100%;border:1px solid #6f849c;border-radius:8px;padding:6px 9px}form{margin-top:10px}form>button{margin-top:8px}.status{min-height:2.5em;color:#244c72;font-weight:650}.pool,.box{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.pool{min-height:55px;padding:6px;background:#edf6fc;border-radius:8px}.bead{border-radius:100%;width:19px;height:19px;display:inline-block;background:#f5be62;border:1px solid #784d24}.boxes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.box{padding:5px;border:1px solid #8092aa;border-radius:8px}.box small{font-size:12px}.slot{width:12px;height:12px;border-radius:50%;border:1px dashed #7e91a5}.filled .slot{background:#f5be62;border:1px solid #784d24}.hint{font-size:14px;color:#364e65}[hidden]{display:none !important}
+</style></head><body><main>
+<header><h1>星算群島｜三道操作試題</h1><p>獨立試作，不記遊戲進度。</p></header>
+<nav aria-label="選題" class="nav"><button type="button" data-view="fraction" aria-pressed="true">分數數線</button><button type="button" data-view="altitude" aria-pressed="false">三角形的高</button><button type="button" data-view="remainder" aria-pressed="false">除法餘數</button></nav>
+<section id="fraction" aria-labelledby="fraction-title"><h2 id="fraction-title">同一個位置</h2><p>這條數線從 0 到 1，分成 4 等份。先點出二分之一的位置，再用小數寫出同一個位置。</p>
+<svg id="axis" viewBox="0 0 300 116" role="group" aria-label="五個等距刻度，從 0 到 1">
+<rect x="30" y="26" width="60" height="23" fill="#e4f1fc"/><rect x="90" y="26" width="60" height="23" fill="#f6ecd9"/><rect x="150" y="26" width="60" height="23" fill="#e4f1fc"/><rect x="210" y="26" width="60" height="23" fill="#f6ecd9"/>
+<path d="M30 41H270 M30 29V53 M90 29V53 M150 29V53 M210 29V53 M270 29V53" fill="none" stroke="#25324b" stroke-width="2"/>
+<text x="30" y="18" text-anchor="middle">0</text><text x="270" y="18" text-anchor="middle">1</text></svg>
+<form id="decimal-form" hidden><label>小數，不用單位<input id="decimal" inputmode="decimal" autocomplete="off"></label><button type="submit">確認小數</button></form><p class="status" id="decimal-status" role="status"></p></section>
+<section id="altitude" aria-labelledby="altitude-title" hidden><h2 id="altitude-title">底邊和高</h2><p>底邊是 AB。從 C 點出和底邊所在直線成直角的點。</p>
+<svg id="triangle" viewBox="0 0 300 205" role="group" aria-label="三角形 ABC，實線 AB 是底邊；虛線是延長線。候選點從左到右為 P、Q、R。">
+<path d="M100 135L52 39L244 135Z" fill="#e8f3fb" stroke="#536e8c" stroke-width="2"/><path d="M25 135H100 M244 135H282" stroke="#536e8c" stroke-width="2" stroke-dasharray="5 5"/><path d="M100 135H244" stroke="#25324b" stroke-width="4"/>
+<text x="100" y="167" text-anchor="middle">A</text><text x="234" y="157" text-anchor="middle">B</text><text x="50" y="30" text-anchor="middle">C</text><path id="height-line" d="M52 39V135 M52 123H64V135" fill="none" stroke="#136377" stroke-width="3" visibility="hidden"/>
+<g fill="#25324b"><circle cx="52" cy="135" r="4"/><circle cx="148" cy="135" r="4"/><circle cx="260" cy="135" r="4"/></g><text x="52" y="174" text-anchor="middle">P</text><text x="148" y="174" text-anchor="middle">Q</text><text x="260" y="181" text-anchor="middle">R</text></svg>
+<details class="hint"><summary>文字比較方式</summary>圖上，P 在 A 的外側，與頂點 C 的左右位置相同。Q 在 AB 之間，R 在 B 的外側。</details><p class="status" id="alt-status" role="status"></p></section>
+<section id="remainder" aria-labelledby="rem-title" hidden><h2 id="rem-title">裝滿幾盒</h2><p>有 17 顆珠子。每盒放滿要 5 顆。能裝滿就再裝一盒。裝滿幾盒？剩幾顆？</p><p id="pool-n" aria-live="polite">桌上還有 17 顆</p><div id="pool" class="pool" aria-hidden="true"></div><div class="boxes" id="boxes" aria-hidden="true"></div>
+<div class="row"><button type="button" id="fill">裝滿下一盒</button><button type="button" id="reset">重新排放</button></div>
+<form id="rem-form"><div class="fields"><label>裝滿幾盒<input id="filled-count" inputmode="numeric" autocomplete="off"></label><label>桌上還有幾顆<input id="left-count" inputmode="numeric" autocomplete="off"></label></div><button type="submit">確認盒數與顆數</button></form><p class="status" id="rem-status" role="status"></p></section>
+</main><script>
+const dollar=(id)=>document.getElementById(id);
+const buttons=document.querySelectorAll('[data-view]');
+for (const button of buttons) button.addEventListener('click',()=>{
+  for (const tab of buttons) { const selected=tab===button; tab.setAttribute('aria-pressed',String(selected)); dollar(tab.dataset.view).hidden=!selected; }
+});
+function choice(svg,id,x,y,label,spoken,handler){
+  const fo=document.createElementNS('http://www.w3.org/2000/svg','foreignObject');
+  for(const [k,v] of Object.entries({x:x-26,y,width:52,height:54})) fo.setAttribute(k,v);
+  const b=document.createElement('button'); b.type='button'; b.textContent=label; b.id=id; b.setAttribute('aria-label',spoken); b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',()=>{svg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));handler();});
+  fo.append(b);svg.append(fo);
+}
+for(let i=0;i<5;i++) choice(dollar('axis'),'tick-'+i,30+i*60,14,'●','第 '+(i+1)+' 個刻度（從 0 起）',()=>{
+  const ok=i===2; dollar('decimal-form').hidden=!ok; dollar('decimal-status').textContent=ok?'位置正確。把同一個量寫成小數。':'再看一看：哪個位置讓 0 到 1 的兩邊一樣長？';
+});
+dollar('decimal-form').addEventListener('submit',e=>{
+  e.preventDefault(); const s=dollar('decimal').value.normalize('NFKC').trim();
+  dollar('decimal-status').textContent=/^0*\.50*$/.test(s)?'答對了：二分之一和 0.5 在同一點。':(/^1\s*\/\s*2$/.test(s)?'位置正確；這一格只練習把它寫成小數。':'再想想：一半等於幾個十分之一？');
+});
+for(const [name,x] of [['P',52],['Q',148],['R',260]]) choice(dollar('triangle'),'foot-'+name,x,108,name,name+' 點',()=>{
+  const correct=name==='P'; dollar('height-line').setAttribute('visibility',correct?'visible':'hidden'); dollar('alt-status').textContent=correct?'答對了。高是 C 到 P 的那一段。虛線是底邊的延長線。':'再試一次。高要和底邊所在的直線成直角，不一定落在 AB 裡面。';
+});
+let filled=0;
+function redraw(){
+  const left=17-filled*5;
+  dollar('pool-n').textContent='桌上還有 '+left+' 顆';
+  dollar('pool').innerHTML=Array(left).fill('<span class="bead"></span>').join('');
+  dollar('boxes').innerHTML=Array.from({length:4},(_,i)=>'<div class="box '+(i<filled?'filled':'')+'"><small>'+(i<filled?'已裝滿':'空盒')+'</small>'+Array(5).fill('<i class="slot"></i>').join('')+'</div>').join('');
+  dollar('fill').disabled=left<5;
+}
+dollar('fill').addEventListener('click',()=>{if(filled<3){filled++;redraw()}});
+dollar('reset').addEventListener('click',()=>{filled=0;redraw()});
+dollar('rem-form').addEventListener('submit',e=>{
+  e.preventDefault(); const a=dollar('filled-count').value.normalize('NFKC').trim(),b=dollar('left-count').value.normalize('NFKC').trim();
+  dollar('rem-status').textContent=/^0*3$/.test(a)&&/^0*2$/.test(b)?'答對了：3 盒共 15 顆，桌上還有 2 顆。':!/^0*3$/.test(a)?'只數放滿 5 顆的盒子，再試一次。':'再數一數桌上沒進盒的珠子。';
+});
+redraw();
+</script></body></html>

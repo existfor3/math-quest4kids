@@ -1,66 +1,109 @@
 <style>
-/* Trial-only login, using the existing island and pet assets. */
-.trial-login{max-width:440px;margin:0 auto;padding-top:12px;gap:10px}
-.trial-login .trial-login-form{background:#fffdf7;border-color:#e2c8a8;box-shadow:0 5px 0 #efdbc3}
+/* Trial-only login: the scenery fills the viewport and never intercepts the form. */
+.trial-login{max-width:440px;margin:0 auto;padding-top:10px;gap:10px;isolation:isolate}
+.trial-login .trial-login-form{background:#fffdf7;border-color:#d9b995;box-shadow:0 5px 0 #b17b5940,0 12px 30px #46718c25}
 .trial-login .trial-login-form input,.trial-login .trial-login-form select{border-color:#dac7ad}
 .trial-login .trial-login-form .btn.main{background:#604537;border-color:#604537;box-shadow:0 4px 0 #46302a}
+.trial-login>.muted.center{align-self:center;background:#fffdf8;border-radius:18px;padding:5px 9px;margin:2px 0;box-shadow:0 2px 0 #41738926}
 body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
-.trial-login-hero{position:relative;overflow:hidden;isolation:isolate;text-align:center;border:2px solid #674d40;border-radius:22px;background:linear-gradient(166deg,#fff4ce 0%,#fbebcd 29%,#d8f1fa 64%,#b9e5ed 100%);box-shadow:0 5px 0 #d4c2ab;padding:12px 10px 9px}
-.trial-login-eyebrow{color:#5e4639;font-size:13px;line-height:1.4;margin:0 0 2px;letter-spacing:.05em}
-.trial-login-hero h1{font-family:'Arial Rounded MT Bold','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-size:31px;font-weight:900;line-height:1.16;letter-spacing:.05em;margin:0 0 3px;color:#503e37}
-.trial-login-logo-part{display:inline-block;paint-order:stroke fill;-webkit-text-stroke:1.5px #523b39;text-shadow:0 2px #fff8e8}
-.trial-login-logo-star{color:#ecad42;transform:translateY(1px) rotate(-5deg)}
-.trial-login-logo-math{color:#60bbdf;transform:translateY(-2px) rotate(4deg)}
-.trial-login-logo-isles{color:#b7a4e9;transform:translateY(1px) rotate(-2deg)}
-.trial-login-landscape{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:5px}
-.trial-login-island{position:relative;display:flex;align-items:center;flex-direction:column;justify-content:flex-end;color:#503e37;font-size:12px;line-height:1.35}
-.trial-login-island img{display:block;width:100%;max-width:86px;height:62px;object-fit:contain}
-.trial-login-island span{background:#fff8e7;border:1px solid #d5bc9e;border-radius:999px;padding:1px 5px;white-space:nowrap}
-.trial-login-pet{position:absolute;z-index:1;left:8px;top:10px;width:37px;height:37px;object-fit:contain}
-.trial-login-spark{position:absolute;z-index:-1;left:33%;top:41%;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.68;box-shadow:42px -16px #fff,95px 10px #fff,149px -20px #fff,-56px -9px #fff,-77px 12px #fff}
+.trial-login-hero{position:relative;text-align:center;display:grid;place-items:center;min-height:180px;padding:37px 0 25px}
+.trial-login-scene{position:fixed;z-index:-1;inset:0;overflow:hidden;pointer-events:none;background:
+  radial-gradient(ellipse at 50% 4%,#fff7d3 0%,#fff7d370 24%,transparent 51%),
+  linear-gradient(175deg,#e9f1ff 2%,#bbe8fa 32%,#80cfe8 61%,#5abcce 82%,#8bdad2 100%)}
+.trial-login-glow{position:absolute;inset:0;background:
+  radial-gradient(ellipse at 9% 25%,#fff 0%,#fff8 6%,transparent 15%),
+  radial-gradient(ellipse at 91% 34%,#fff 0%,#fff8 6%,transparent 15%),
+  radial-gradient(ellipse at 44% 94%,#d2f5c582 0%,transparent 42%);opacity:.7}
+.trial-login-ripples{position:absolute;left:-10%;right:-10%;height:38%;bottom:-15%;border-radius:50%;border-top:2px solid #ecffff8c;box-shadow:0 -14px 0 #bcf5ee49,0 -28px 0 #e2fffb29,0 -45px 0 #ecffff30;opacity:.8}
+.trial-login-scene img{position:absolute;display:block;height:auto;user-select:none}
+.trial-island-land{width:clamp(180px,56vw,570px);left:-10vw;bottom:3vh;transform:rotate(-7deg)}
+.trial-island-sea{width:clamp(159px,47vw,480px);right:-6vw;bottom:-4vh;transform:rotate(9deg)}
+.trial-island-sky{width:clamp(137px,39vw,408px);right:-10vw;top:11vh;transform:rotate(7deg)}
+.trial-adventurer{position:absolute;width:clamp(63px,17vw,153px);aspect-ratio:2/3;left:-1vw;top:0;transform:rotate(-4deg)}
+.trial-adventurer img{inset:0;width:100%;height:auto}
+.trial-login-pet{width:clamp(42px,11vw,110px);left:10vw;top:3vh;transform:rotate(3deg)}
+.trial-login-heading{position:relative;white-space:nowrap}
+.trial-login-heading::before{content:"";position:absolute;z-index:-1;inset:-12px -15px;background:radial-gradient(ellipse,#fff6dbe0 16%,#fff9e276 54%,transparent 76%);pointer-events:none}
+.trial-login-hero h1{font-family:'Arial Rounded MT Bold','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-size:clamp(46px,15vw,70px);font-weight:900;line-height:1.1;letter-spacing:.025em;margin:0 0 8px;color:#503e37}
+.trial-login-eyebrow{color:#503835;font-size:clamp(16px,4.5vw,22px);line-height:1.4;font-weight:700;letter-spacing:.09em;margin:0;text-shadow:0 1px 0 #fff6dc,0 0 8px #fffafa}
+.trial-login-logo-part{display:inline-block;paint-order:stroke fill;-webkit-text-stroke:2.4px #523b39;text-shadow:0 3px #fff2ca,0 6px 8px #734f4a39}
+.trial-login-logo-star{color:#ecad42;transform:translateY(2px) rotate(-5deg)}
+.trial-login-logo-math{color:#60bbdf;transform:translateY(-3px) rotate(4deg)}
+.trial-login-logo-isles{color:#b7a4e9;transform:translateY(2px) rotate(-2deg)}
 .trial-login-skip{display:none}
-.trial-login-hero.is-playing .trial-login-skip{position:absolute;z-index:2;display:block;right:6px;top:5px;min-height:44px;padding:4px 6px;border:0;border-radius:10px;background:transparent;color:#503e37;text-decoration:underline;text-underline-offset:3px;font-size:12px;cursor:pointer}
-.trial-login-hero.is-playing .trial-login-heading{animation:trial-login-arrive 4.8s ease-out both}
-.trial-login-hero.is-playing .trial-login-island{animation:trial-login-island 4.8s ease-out both}
-.trial-login-hero.is-playing .trial-login-island:nth-child(2){animation-name:trial-login-island-two}
-.trial-login-hero.is-playing .trial-login-island:nth-child(3){animation-name:trial-login-island-three}
-.trial-login-hero.is-playing .trial-login-pet{animation:trial-login-peek 4.8s ease-in-out both}
-.trial-login-hero.is-playing .trial-login-spark{animation:trial-login-shine 4.8s ease-in-out both}
-@keyframes trial-login-arrive{0%{transform:translateY(-5px);opacity:.45}20%,100%{transform:translateY(0);opacity:1}}
-@keyframes trial-login-island{0%,6%{transform:translateY(12px);opacity:.35}28%{transform:translateY(-3px);opacity:1}45%,100%{transform:translateY(0);opacity:1}}
-@keyframes trial-login-island-two{0%,15%{transform:translateY(12px);opacity:.35}38%{transform:translateY(-3px);opacity:1}55%,100%{transform:translateY(0);opacity:1}}
-@keyframes trial-login-island-three{0%,24%{transform:translateY(12px);opacity:.35}46%{transform:translateY(-3px);opacity:1}64%,100%{transform:translateY(0);opacity:1}}
-@keyframes trial-login-peek{0%,36%{transform:translate(-11px,7px) rotate(-8deg);opacity:.1}58%{transform:translate(1px,-2px) rotate(5deg);opacity:1}72%{transform:translate(0,0) rotate(-4deg);opacity:1}87%,100%{transform:none;opacity:1}}
-@keyframes trial-login-shine{0%,36%{opacity:.1;transform:scale(.8)}65%{opacity:1;transform:scale(1.15)}89%,100%{opacity:.68;transform:none}}
-@media(max-width:350px){
- .trial-login-hero{padding-inline:6px}
- .trial-login-pet{left:5px;width:31px;height:31px}
- .trial-login-eyebrow{font-size:12px}
- .trial-login-hero.is-playing .trial-login-skip{right:3px;font-size:11px;padding-inline:3px}
+.trial-login-hero.is-playing .trial-login-skip{position:absolute;z-index:1;display:block;right:0;top:0;min-height:44px;padding:4px 9px;border:0;border-radius:12px;background:#fff8e1d9;color:#503e37;text-decoration:underline;text-underline-offset:3px;font-size:13px;cursor:pointer}
+.trial-login-hero.is-playing .trial-island-land{animation:trial-full-land 4.8s cubic-bezier(.19,.8,.25,1) both}
+.trial-login-hero.is-playing .trial-island-sea{animation:trial-full-sea 4.8s cubic-bezier(.19,.8,.25,1) both}
+.trial-login-hero.is-playing .trial-island-sky{animation:trial-full-sky 4.8s cubic-bezier(.19,.8,.25,1) both}
+.trial-login-hero.is-playing .trial-adventurer{animation:trial-full-explorer 4.8s ease-in-out both}
+.trial-login-hero.is-playing .trial-login-pet{animation:trial-full-pet 4.8s ease-in-out both}
+.trial-login-hero.is-playing .trial-login-glow{animation:trial-full-glow 4.8s ease-in-out both}
+.trial-login-hero.is-playing .trial-login-ripples{animation:trial-full-water 4.8s cubic-bezier(.19,.8,.25,1) both}
+@keyframes trial-full-land{
+  0%,6%{transform:translate3d(-44vw,28vh,0) scale(.63) rotate(-17deg);opacity:.12}
+  49%{transform:translate3d(3vw,-3vh,0) scale(1.06) rotate(-3deg);opacity:1}
+  74%{transform:translate3d(-.7vw,.7vh,0) rotate(-8deg)}
+  100%{transform:rotate(-7deg);opacity:1}}
+@keyframes trial-full-sea{
+  0%,14%{transform:translate3d(46vw,25vh,0) scale(.52) rotate(22deg);opacity:.1}
+  58%{transform:translate3d(-4vw,-5vh,0) scale(1.08) rotate(3deg);opacity:1}
+  82%{transform:translate3d(1vw,.5vh,0) rotate(10deg)}
+  100%{transform:rotate(9deg);opacity:1}}
+@keyframes trial-full-sky{
+  0%,22%{transform:translate3d(35vw,-38vh,0) scale(.64) rotate(18deg);opacity:.1}
+  66%{transform:translate3d(-4vw,3vh,0) scale(1.08) rotate(1deg);opacity:1}
+  84%{transform:translate3d(.6vw,-.5vh,0) rotate(8deg)}
+  100%{transform:rotate(7deg);opacity:1}}
+@keyframes trial-full-explorer{
+  0%{transform:translate3d(-24vw,8vh,0) scale(.72) rotate(-13deg);opacity:.1}
+  16%{transform:translate3d(0,2vh,0) scale(.96) rotate(4deg);opacity:1}
+  25%{transform:translate3d(0,2vh,0) scale(1,.94) rotate(-2deg)}
+  35%,45%{transform:translate3d(0,1vh,0) scale(1) rotate(7deg)}
+  57%,66%{transform:translate3d(0,1vh,0) scale(1,.97) rotate(4deg)}
+  79%{transform:translate3d(4vw,-.7vh,0) scale(1.06) rotate(9deg)}
+  91%{transform:translate3d(2vw,1vh,0) scale(1,.97) rotate(0deg)}
+  100%{transform:rotate(-4deg);opacity:1}}
+@keyframes trial-full-pet{
+  0%,35%{transform:translate3d(-9vw,8vh,0) scale(.58) rotate(-15deg);opacity:0}
+  47%{transform:translate3d(1vw,-1.8vh,0) scale(1.12) rotate(14deg);opacity:1}
+  54%{transform:translate3d(0,2.5vh,0) scale(1.08,.84) rotate(4deg);animation-timing-function:steps(1,end)}
+  60%{transform:translate3d(0,2vh,0) scaleX(-1) rotate(-7deg)}
+  66%{transform:translate3d(0,2vh,0) scaleX(-1) rotate(-7deg);animation-timing-function:steps(1,end)}
+  73%{transform:translate3d(0,1vh,0) scaleX(1) rotate(6deg)}
+  84%{transform:translate3d(5vw,-2vh,0) scale(1.05) rotate(14deg)}
+  94%{transform:translate3d(2vw,.8vh,0) scale(1.06,.91) rotate(1deg)}
+  100%{transform:rotate(3deg);opacity:1}}
+@keyframes trial-full-glow{0%{transform:translate3d(-7%,3%,0);opacity:.26}68%{transform:translate3d(2%,-1%,0);opacity:.88}100%{transform:none;opacity:.7}}
+@keyframes trial-full-water{0%{transform:translate3d(0,17vh,0) scale(.92);opacity:.22}70%{transform:translate3d(0,-2vh,0) scale(1.06);opacity:.92}100%{transform:none;opacity:.8}}
+@media(min-width:700px){
+ .trial-login-hero{min-height:212px}
+ .trial-island-land{left:-3vw;bottom:6vh}
+ .trial-island-sea{right:-1vw;bottom:1vh}
+ .trial-island-sky{right:3vw;top:-10vh}
+ .trial-adventurer{left:11vw;top:10vh}
+ .trial-login-pet{left:calc(11vw + 110px);top:16vh}
 }
 @media(prefers-reduced-motion:reduce){
- .trial-login-hero.is-playing .trial-login-heading,.trial-login-hero.is-playing .trial-login-island,.trial-login-hero.is-playing .trial-login-pet,.trial-login-hero.is-playing .trial-login-spark{animation:none}
+ .trial-login-hero.is-playing .trial-login-scene>*{animation:none}
  .trial-login-hero.is-playing .trial-login-skip{display:none}
 }
 </style>
 <script>
 (function () {
   var shown = false;
-  var KEY = 'mq_trial_login_intro_v1';
-  var lands = [
-    ['map-pv', '青草大陸'],
-    ['map-fr', '珊瑚海'],
-    ['map-vl', '雲端浮島']
-  ];
+  var KEY = 'mq_trial_login_intro_v2';
   window.TRIAL_LOGIN_HERO = function () {
     return '<section class="trial-login-hero" aria-labelledby="trial-login-title">' +
-      '<div class="trial-login-spark" aria-hidden="true"></div>' +
-      '<img class="trial-login-pet" src="v1/shiba-3-kid.webp" alt="" width="37" height="37">' +
-      '<button type="button" class="trial-login-skip">略過動畫</button>' +
+      '<div class="trial-login-scene" aria-hidden="true">' +
+      '<div class="trial-login-glow"></div><div class="trial-login-ripples"></div>' +
+      '<img class="trial-island trial-island-land" src="v2/items/map-pv.webp" alt="">' +
+      '<img class="trial-island trial-island-sea" src="v2/items/map-fr.webp" alt="">' +
+      '<img class="trial-island trial-island-sky" src="v2/items/map-vl.webp" alt="">' +
+      '<div class="trial-adventurer"><img src="v2/base_boy.webp" alt=""><img src="v2/outfit_boy_sailor.webp" alt=""><img src="v2/hair_short.webp" alt=""></div>' +
+      '<img class="trial-login-pet" src="v1/shiba-3-kid.webp" alt="">' +
+      '</div><button type="button" class="trial-login-skip">略過動畫</button>' +
       '<div class="trial-login-heading"><h1 id="trial-login-title" aria-label="星算群島"><span class="trial-login-logo-part trial-login-logo-star" aria-hidden="true">星</span><span class="trial-login-logo-part trial-login-logo-math" aria-hidden="true">算</span><span class="trial-login-logo-part trial-login-logo-isles" aria-hidden="true">群島</span></h1><p class="trial-login-eyebrow">天地海的數學冒險</p></div>' +
-      '<div class="trial-login-landscape">' + lands.map(function (item) {
-        return '<div class="trial-login-island"><img alt="" width="86" height="62" src="v2/items/' + item[0] + '.webp"><span>' + item[1] + '</span></div>';
-      }).join('') + '</div></section>';
+      '</section>';
   };
   window.TRIAL_LOGIN_INTRO = function () {
     var hero = document.querySelector('.trial-login-hero');

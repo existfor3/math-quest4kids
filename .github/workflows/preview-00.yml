@@ -63,6 +63,7 @@ jobs:
           cp trial/index.html _site/index.html
           cp -r trial/v1 trial/v2 _site/
           cp -r trial/lessons _site/
+          cp -r trial/bank-samples _site/
           touch _site/.nojekyll
           printf '%s\n' "$GITHUB_SHA" > _site/version.txt
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
