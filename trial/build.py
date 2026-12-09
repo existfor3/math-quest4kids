@@ -129,10 +129,18 @@ html = patch_once(html, 'function quotaHTML() {', """function quotaHTML() {
 html = patch_once(html, 'function newLeft() { return Math.max(',
                   'function newLeft() { if (S.previewUnlimited) return Infinity; return Math.max(')
 
+# The themed login and five-second intro only exist in the generated trial.
+login_intro = open(os.path.join(ROOT, 'trial', 'login_intro.html'), encoding='utf-8').read()
+html = patch_once(html, '</head>', login_intro + '\n</head>')
+html = patch_once(html, "var tab = view.tab || 'login';\n    var t = '<div class=\"col\" style=\"padding-top:30px\">' +\n      '<h1 class=\"center\">數學闖關島</h1>' +",
+                  "var tab = view.tab || 'login';\n    view.after = window.TRIAL_LOGIN_INTRO;\n    var t = '<div class=\"col trial-login\">' + window.TRIAL_LOGIN_HERO() +")
+html = patch_once(html, "'<div class=\"card col\">';\n    if (tab === 'login')",
+                  "'<div class=\"card col trial-login-form\">';\n    if (tab === 'login')")
+
 backend = '<script>\n' + mock + '\n</script>\n<script>\n' + content + '\n' + code + '\n</script>\n' + shim
 html = html.replace('<base target="_top">\n', '')
 html = html.replace('<title>', '<title>', 1)
-html = html.replace('<head>', '<head>\n<title>數學闖關島（試玩）</title>\n<meta name="claude:search" content="給小學一到三年級孩子鞏固數學觀念的闖關遊戲試玩版。在漂浮島地圖上選島闖關，答題、看提示、拿金幣，再到商城買衣服配件、幫紙娃娃換裝、佈置小屋。也有家長報表，看孩子卡在哪個錯誤觀念。">', 1)
+html = html.replace('<head>', '<head>\n<title>星算群島（試玩）</title>\n<meta name="claude:search" content="給小學一到三年級孩子鞏固數學觀念的闖關遊戲試玩版。在漂浮島地圖上選島闖關，答題、看提示、拿金幣，再到商城買衣服配件、幫紙娃娃換裝、佈置小屋。也有家長報表，看孩子卡在哪個錯誤觀念。">', 1)
 html = html.replace('<div id="app">', backend + '\n<div id="app">', 1)
 # 登入頁加一個「清除試玩資料」
 html = html.replace("""    return t + '</div></div>';
