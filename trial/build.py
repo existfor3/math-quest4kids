@@ -40,6 +40,12 @@ shim = r'''
   if (saved) Object.keys(saved).forEach(function (n) {
     var sh = SpreadsheetApp.getActiveSpreadsheet().insertSheet(n); sh.data = saved[n];
   });
+  var fixtureMode = new URLSearchParams(window.location.search).get('test-accounts') === '1';
+  window.trialUnlimitedForUser_ = function (u, state) {
+    return fixtureMode && state.previewFixtureV1 === true &&
+      (u.nickname === 'boy' || u.nickname === 'girl') && u.gender === u.nickname &&
+      rows_('users').filter(function (row) { return row.id === u.id; }).length === 1;
+  };
   var raw = window.MOCK_API;
   function saveTrialBook() {
     try { var o = {}; Object.keys(MOCK_BOOK).forEach(function (n) { o[n] = MOCK_BOOK[n].data; }); localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; }
@@ -54,8 +60,10 @@ shim = r'''
   function seedTestAccount(name) {
     var credentials = { nickname: name, gender: name, password: '1234', parentPin: '1234' };
     var result;
-    if (findUserByName_(name)) {
-      if (!raw('parentLogin', credentials).ok) return false;
+    var existing = findUserByName_(name);
+    if (existing) {
+      // 不能把原本同名的試玩帳號變成測試帳號，即使恰好也用了 1234。
+      if (stateOf_(existing).previewFixtureV1 !== true || !raw('parentLogin', credentials).ok) return false;
       result = raw('login', credentials);
     } else {
       // 模擬器重新載入後流水號會歸零；只有測試帳號的 ID 改用不重複的隨機值。
@@ -83,12 +91,12 @@ shim = r'''
       return true;
     } finally { raw('logout', { token: token }); }
   }
-  if (new URLSearchParams(window.location.search).get('test-accounts') === '1') {
+  if (fixtureMode) {
     var testBoy = seedTestAccount('boy'), testGirl = seedTestAccount('girl');
     var stored = saveTrialBook();
     document.addEventListener('DOMContentLoaded', function () {
       toast(!stored ? '這個瀏覽器無法儲存試玩帳號。' : testBoy && testGirl
-        ? 'boy 和 girl 已準備好。已登入的話，請先登出再切換。'
+        ? 'boy 和 girl 已準備好：試玩關卡全開，仍有每日金幣上限。'
         : '部分測試帳號無法建立。同名的原有帳號不會變更。', 4500);
     });
   }
@@ -100,6 +108,26 @@ shim = r'''
 mock = mock.replace("formatDate: function (d, tz, f) { var t = new Date(d.getTime() + 8 * 3600e3 + (window.DAY_SHIFT || 0) * 864e5); return t.toISOString().slice(0, 10); }",
                     "formatDate: function (d, tz, f) { d = new Date(d); var t = new Date(d.getTime() + 8 * 3600e3); return t.toISOString().slice(0, 10); }")
 assert 'd = new Date(d)' in mock
+
+def patch_once(source, original, updated):
+    if source.count(original) != 1:
+        raise ValueError('Trial override no longer matches app source: ' + original)
+    return source.replace(original, updated, 1)
+
+# 僅修改生成的試玩副本，正式 Apps Script 與一般試玩規則完全不動。
+code = patch_once(code, 'var out = withUser_(p.token, function (u, s) {\n    var prev',
+                  'var out = withUser_(p.token, function (u, s) {\n    var unrestrictedTrial = trialUnlimitedForUser_(u, s);\n    var prev')
+code = patch_once(code, 'if (d.newLevels.length >= DAILY_NEW_LEVELS &&',
+                  'if (!unrestrictedTrial && d.newLevels.length >= DAILY_NEW_LEVELS &&')
+code = patch_once(code, 'todayNew: s.daily.date === t ?',
+                  'previewUnlimited: trialUnlimitedForUser_(u, s), todayNew: s.daily.date === t ?')
+html = patch_once(html, 'var open = i === 0 ||', 'var open = S.previewUnlimited || i === 0 ||')
+html = patch_once(html, "if (view.mode !== 'review' && r.firstClear)",
+                  "if (!S.previewUnlimited && view.mode !== 'review' && r.firstClear)")
+html = patch_once(html, 'function quotaHTML() {', """function quotaHTML() {
+  if (S.previewUnlimited) return '<div class="quota">測試帳號：關卡全開，每日金幣上限不變</div>';""")
+html = patch_once(html, 'function newLeft() { return Math.max(',
+                  'function newLeft() { if (S.previewUnlimited) return Infinity; return Math.max(')
 
 backend = '<script>\n' + mock + '\n</script>\n<script>\n' + content + '\n' + code + '\n</script>\n' + shim
 html = html.replace('<base target="_top">\n', '')
