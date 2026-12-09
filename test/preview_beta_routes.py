@@ -8,13 +8,33 @@ with sync_playwright() as p:
  c.route('**/*',lambda r:r.abort() if r.request.resource_type in ('image','font','media') else r.continue_())
  page=c.new_page(); js_errors=[];page.on('pageerror',lambda e:js_errors.append(str(e)))
  page.goto(base+'beta/',wait_until='domcontentloaded');page.locator('#island-grid h3').first.wait_for()
- lessonlinks=[];gamelinks=[]
+ lessonlinks=[];gamelinks=[];practices={}
+ expected={
+   ('dv','基礎'):'/bank-samples/#remainder',('dv','進階'):'/bank-samples/remainder.html#int',('dv','挑戰'):'/bank-samples/remainder.html#chal',
+   ('fr','基礎'):'/bank-samples/paper.html#basic',('fr','進階'):'/bank-samples/#fraction',('fr','挑戰'):'/bank-samples/paper.html#challenge',
+   ('fm','基礎'):'/bank-samples/sky.html#factor',('f2','進階'):'/bank-samples/sky.html#fraction',('rt','基礎'):'/bank-samples/sky.html#ratio',
+   ('vl','基礎'):'/bank-samples/#altitude',('vl','進階'):'/bank-samples/altitude.html#v2',('vl','挑戰'):'/bank-samples/altitude.html#v3',
+ }
  for region in ['earth','sea','sky']:
   page.locator('[data-zone='+region+']').tap()
   lessonlinks.extend(page.locator('#island-grid a[href*="lessons/#"]').evaluate_all('xs=>xs.map(x=>x.href)'))
+  for a,stage,href in page.locator('#island-grid a[data-practice]').evaluate_all(
+      "xs=>xs.map(x=>[x.closest('[data-island]').dataset.island,x.closest('[data-tier]').dataset.tier,x.href])"):
+   assert (a,stage) not in practices
+   practices[(a,stage)]=href
+  if region=='sky':
+   assert page.locator('[data-island="f2"] [data-tier="進階"]').get_attribute('data-playable')=='false'
+   assert '整階待補' in page.locator('[data-island="vl"] [data-tier="挑戰"] .state').inner_text()
   gamelinks.extend(page.locator('#island-grid a[href*="&island="]').evaluate_all('xs=>xs.map(x=>x.href)'))
  samplelinks=page.locator('.sample-list a').evaluate_all('xs=>xs.map(x=>x.href)')
+ assert {k:(v.removeprefix(base.rstrip('/'))) for k,v in practices.items()}==expected,practices
+ assert set(practices.values())==set(samplelinks)
+ assert page.locator('#practice-count').inner_text()=='12 道已審練習'
  assert len(set(lessonlinks))==39 and len(set(gamelinks))==23 and len(set(samplelinks))==12,(len(lessonlinks),len(gamelinks),len(samplelinks))
+ page.goto(base+'beta/#island-vl',wait_until='domcontentloaded')
+ page.locator('#island-vl').wait_for()
+ assert page.locator('[data-zone=sky]').get_attribute('aria-pressed')=='true'
+ assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
  sample=c.new_page()
  for url in samplelinks:
   sample.goto(url,wait_until='domcontentloaded');ref=urlsplit(url).fragment
