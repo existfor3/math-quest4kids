@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "mode": "dry-run",
+  "paid_enabled": false,
+  "gpu_enabled": false,
+  "production_enabled": false,
+  "monthly_usd": 10,
+  "task_target_usd": 2,
+  "timeout_minutes": 15,
+  "max_concurrent": 1,
+  "automatic_retries": 0
+}
