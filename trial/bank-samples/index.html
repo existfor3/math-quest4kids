@@ -13,7 +13,7 @@
 <section id="altitude" aria-labelledby="altitude-title" hidden><h2 id="altitude-title">底邊和高</h2><p>底邊是 AB。從 C 點出和底邊所在直線成直角的點。</p>
 <svg id="triangle" viewBox="0 0 300 205" role="group" aria-label="三角形 ABC，實線 AB 是底邊；虛線是延長線。候選點從左到右為 P、Q、R。">
 <path d="M100 135L52 39L244 135Z" fill="#e8f3fb" stroke="#536e8c" stroke-width="2"/><path d="M25 135H100 M244 135H282" stroke="#536e8c" stroke-width="2" stroke-dasharray="5 5"/><path d="M100 135H244" stroke="#25324b" stroke-width="4"/>
-<text x="100" y="167" text-anchor="middle">A</text><text x="234" y="157" text-anchor="middle">B</text><text x="50" y="30" text-anchor="middle">C</text><path id="height-line" d="M52 39V135 M52 123H64V135" fill="none" stroke="#136377" stroke-width="3" visibility="hidden"/>
+<text x="100" y="167" text-anchor="middle">A</text><text x="234" y="157" text-anchor="middle">B</text><text x="50" y="30" text-anchor="middle">C</text><path id="wrong-height-line" fill="none" stroke="#a32b27" stroke-width="3" stroke-dasharray="8 5" visibility="hidden" aria-hidden="true"/><path id="height-line" d="M52 39V135 M52 123H64V135" fill="none" stroke="#136377" stroke-width="3" visibility="hidden"/>
 <g fill="#25324b"><circle cx="52" cy="135" r="4"/><circle cx="148" cy="135" r="4"/><circle cx="260" cy="135" r="4"/></g><text x="52" y="174" text-anchor="middle">P</text><text x="148" y="174" text-anchor="middle">Q</text><text x="260" y="181" text-anchor="middle">R</text></svg>
 <details class="hint"><summary>文字比較方式</summary>圖上，P 在 A 的外側，與頂點 C 的左右位置相同。Q 在 AB 之間，R 在 B 的外側。</details><p class="status" id="alt-status" role="status"></p></section>
 <section id="remainder" aria-labelledby="rem-title" hidden><h2 id="rem-title">裝滿幾盒</h2><p>有 17 顆珠子。每盒放滿要 5 顆。能裝滿就再裝一盒。裝滿幾盒？剩幾顆？</p><p id="pool-n" aria-live="polite">桌上還有 17 顆</p><div id="pool" class="pool" aria-hidden="true"></div><div class="boxes" id="boxes" aria-hidden="true"></div>
@@ -40,7 +40,11 @@ dollar('decimal-form').addEventListener('submit',e=>{
   dollar('decimal-status').textContent=/^0*\.50*$/.test(s)?'答對了：二分之一和 0.5 在同一點。':(/^1\s*\/\s*2$/.test(s)?'位置正確；這一格只練習把它寫成小數。':'再想想：一半等於幾個十分之一？');
 });
 for(const [name,x] of [['P',52],['Q',148],['R',260]]) choice(dollar('triangle'),'foot-'+name,x,108,name,name+' 點',()=>{
-  const correct=name==='P'; dollar('height-line').setAttribute('visibility',correct?'visible':'hidden'); dollar('alt-status').textContent=correct?'答對了。高是 C 到 P 的那一段。虛線是底邊的延長線。':'再試一次。高要和底邊所在的直線成直角，不一定落在 AB 裡面。';
+  const correct=name==='P', wrong=dollar('wrong-height-line');
+  if(correct){wrong.removeAttribute('d');wrong.setAttribute('visibility','hidden');}
+  else{wrong.setAttribute('d','M52 39L'+x+' 135');wrong.setAttribute('visibility','visible');}
+  dollar('height-line').setAttribute('visibility',correct?'visible':'hidden');
+  dollar('alt-status').textContent=correct?'答對了。高是 C 到 P 的那一段。底邊外的虛線是延長線。':'再試一次。C 到 '+name+' 的紅色虛線和底邊所在的直線沒有成直角。';
 });
 let filled=0;
 function redraw(){
