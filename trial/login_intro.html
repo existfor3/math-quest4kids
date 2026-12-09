@@ -16,14 +16,15 @@ body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
   radial-gradient(ellipse at 44% 94%,#d2f5c582 0%,transparent 42%);opacity:.7}
 .trial-login-ripples{position:absolute;left:-10%;right:-10%;height:38%;bottom:-15%;border-radius:50%;border-top:2px solid #ecffff8c;box-shadow:0 -14px 0 #bcf5ee49,0 -28px 0 #e2fffb29,0 -45px 0 #ecffff30;opacity:.8}
 .trial-login-scene img{position:absolute;display:block;height:auto;user-select:none}
-.trial-island-land{width:clamp(180px,56vw,570px);left:-10vw;bottom:3vh;transform:rotate(-7deg)}
-.trial-island-sea{width:clamp(159px,47vw,480px);right:-6vw;bottom:-4vh;transform:rotate(9deg)}
-.trial-island-sky{width:clamp(137px,39vw,408px);right:-10vw;top:11vh;transform:rotate(7deg)}
-.trial-adventurer{position:absolute;width:clamp(63px,17vw,153px);aspect-ratio:2/3;left:-1vw;top:0;transform:rotate(-4deg)}
+.trial-island-land{width:clamp(182px,55vw,554px);left:-11vw;bottom:3vh;transform:rotate(-5deg)}
+.trial-island-sea{width:clamp(144px,42vw,418px);right:-2vw;bottom:-1vh;transform:rotate(5deg)}
+.trial-island-sky{width:clamp(86px,26vw,270px);right:16vw;top:1.2vh;opacity:.67;transform:rotate(5deg)}
+.trial-adventurer{position:absolute;width:clamp(63px,17vw,148px);aspect-ratio:2/3;left:1vw;top:clamp(6px,2.8vh,18px);transform:rotate(-2deg)}
+.trial-adventurer::before{content:"";position:absolute;isolation:isolate;inset:81% 16% 10%;transform:rotate(-2deg);background:radial-gradient(ellipse,#527f9a3b 7%,#527f9a12 50%,transparent 73%)}
 .trial-adventurer img{inset:0;width:100%;height:auto}
-.trial-adventurer-girl{left:auto;right:1vw;transform:rotate(4deg)}
-.trial-login-pet{width:clamp(42px,11vw,110px);left:10vw;top:3vh;transform:rotate(3deg)}
-.trial-login-pet.trial-login-fox{left:auto;right:13vw;top:3.5vh;transform:rotate(-3deg)}
+.trial-adventurer-girl{width:clamp(57px,15.5vw,134px);left:auto;right:2vw;top:clamp(3px,1.3vh,11px);transform:rotate(2deg)}
+.trial-login-pet{width:clamp(39px,10.3vw,105px);left:11vw;top:clamp(31px,6.3vh,42px);transform:rotate(3deg)}
+.trial-login-pet.trial-login-fox{width:clamp(37px,9.8vw,98px);left:auto;right:12vw;top:clamp(25px,4.6vh,34px);transform:rotate(-3deg)}
 .trial-login-heading{position:relative;white-space:nowrap}
 .trial-login-heading::before{content:"";position:absolute;z-index:-1;inset:-12px -15px;background:radial-gradient(ellipse,#fff6dbe0 16%,#fff9e276 54%,transparent 76%);pointer-events:none}
 .trial-login-hero h1{font-family:'Arial Rounded MT Bold','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-size:clamp(46px,15vw,70px);font-weight:900;line-height:1.1;letter-spacing:.025em;margin:0 0 8px;color:#503e37}
@@ -44,20 +45,20 @@ body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
 .trial-login-hero.is-playing .trial-login-glow{animation:trial-full-glow 4.8s ease-in-out both}
 .trial-login-hero.is-playing .trial-login-ripples{animation:trial-full-water 4.8s cubic-bezier(.19,.8,.25,1) both}
 @keyframes trial-full-land{
-  0%,6%{transform:translate3d(-44vw,28vh,0) scale(.63) rotate(-17deg);opacity:.12}
-  49%{transform:translate3d(3vw,-3vh,0) scale(1.06) rotate(-3deg);opacity:1}
-  74%{transform:translate3d(-.7vw,.7vh,0) rotate(-8deg)}
-  100%{transform:rotate(-7deg);opacity:1}}
+  0%,6%{transform:translate3d(-35vw,24vh,0) scale(.75) rotate(-14deg);opacity:.15}
+  48%{transform:translate3d(2vw,-2vh,0) scale(1.04) rotate(-2deg);opacity:1}
+  76%{transform:translate3d(-.4vw,.6vh,0) rotate(-6deg)}
+  100%{transform:rotate(-5deg);opacity:1}}
 @keyframes trial-full-sea{
-  0%,14%{transform:translate3d(46vw,25vh,0) scale(.52) rotate(22deg);opacity:.1}
-  58%{transform:translate3d(-4vw,-5vh,0) scale(1.08) rotate(3deg);opacity:1}
-  82%{transform:translate3d(1vw,.5vh,0) rotate(10deg)}
-  100%{transform:rotate(9deg);opacity:1}}
+  0%,15%{transform:translate3d(29vw,26vh,0) scale(.66) rotate(15deg);opacity:.13}
+  62%{transform:translate3d(-2.7vw,-3.2vh,0) scale(1.06) rotate(2deg);opacity:1}
+  84%{transform:translate3d(.5vw,.6vh,0) rotate(6deg)}
+  100%{transform:rotate(5deg);opacity:1}}
 @keyframes trial-full-sky{
-  0%,22%{transform:translate3d(35vw,-38vh,0) scale(.64) rotate(18deg);opacity:.1}
-  66%{transform:translate3d(-4vw,3vh,0) scale(1.08) rotate(1deg);opacity:1}
-  84%{transform:translate3d(.6vw,-.5vh,0) rotate(8deg)}
-  100%{transform:rotate(7deg);opacity:1}}
+  0%,18%{transform:translate3d(17vw,-23vh,0) scale(.73) rotate(13deg);opacity:.08}
+  65%{transform:translate3d(-2vw,1.8vh,0) scale(1.04) rotate(2deg);opacity:.74}
+  86%{transform:translate3d(.3vw,-.4vh,0) rotate(6deg)}
+  100%{transform:rotate(5deg);opacity:.67}}
 @keyframes trial-full-explorer{
   0%{transform:translate3d(-24vw,8vh,0) scale(.72) rotate(-13deg);opacity:.1}
   16%{transform:translate3d(0,2vh,0) scale(.96) rotate(4deg);opacity:1}
@@ -66,7 +67,7 @@ body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
   57%,66%{transform:translate3d(0,1vh,0) scale(1,.97) rotate(4deg)}
   79%{transform:translate3d(4vw,-.7vh,0) scale(1.06) rotate(9deg)}
   91%{transform:translate3d(2vw,1vh,0) scale(1,.97) rotate(0deg)}
-  100%{transform:rotate(-4deg);opacity:1}}
+  100%{transform:rotate(-2deg);opacity:1}}
 @keyframes trial-full-pet{
   0%,35%{transform:translate3d(-9vw,8vh,0) scale(.58) rotate(-15deg);opacity:0}
   47%{transform:translate3d(1vw,-1.8vh,0) scale(1.12) rotate(14deg);opacity:1}
@@ -84,7 +85,7 @@ body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
   48%,55%{transform:translate3d(0,1vh,0) scale(1) rotate(-7deg)}
   77%{transform:translate3d(-2vw,-1vh,0) rotate(-9deg)}
   91%{transform:translate3d(.5vw,.6vh,0) scale(1,.97) rotate(4deg)}
-  100%{transform:rotate(4deg);opacity:1}}
+  100%{transform:rotate(2deg);opacity:1}}
 @keyframes trial-full-fox{
   0%,44%{transform:translate3d(12vw,8vh,0) scale(.62) rotate(19deg);opacity:0}
   57%{transform:translate3d(-2.5vw,-2vh,0) scale(1.11) rotate(-18deg);opacity:1}
@@ -96,23 +97,63 @@ body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
 @keyframes trial-full-water{0%{transform:translate3d(0,17vh,0) scale(.92);opacity:.22}70%{transform:translate3d(0,-2vh,0) scale(1.06);opacity:.92}100%{transform:none;opacity:.8}}
 @media(min-width:700px){
  .trial-login-hero{min-height:212px}
- .trial-island-land{left:-3vw;bottom:6vh}
- .trial-island-sea{right:-1vw;bottom:1vh}
- .trial-island-sky{right:3vw;top:-10vh}
- .trial-adventurer{left:11vw;top:10vh}
- .trial-login-pet{left:calc(11vw + 110px);top:16vh}
- .trial-adventurer-girl{left:auto;right:15vw;top:13vh}
- .trial-login-pet.trial-login-fox{left:auto;right:calc(15vw + 100px);top:18vh}
+ .trial-island-land{left:-3vw;bottom:5vh}
+ .trial-island-sea{right:6vw;bottom:1vh}
+ .trial-island-sky{width:clamp(150px,18vw,235px);right:11vw;top:1vh}
+ .trial-adventurer{left:13vw;top:15vh}
+ .trial-login-pet{left:calc(13vw + 99px);top:22vh}
+ .trial-adventurer-girl{left:auto;right:14vw;top:13vh}
+ .trial-login-pet.trial-login-fox{left:auto;right:calc(14vw + 89px);top:19vh}
 }
 @media(prefers-reduced-motion:reduce){
  .trial-login-hero.is-playing .trial-login-scene>*{animation:none}
  .trial-login-hero.is-playing .trial-login-skip{display:none}
 }
+.trial-login-music{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:44px;padding:4px 12px;margin-top:5px;border:1px solid #967560;border-radius:999px;background:#fff8e6;color:#4c382d;font:700 13px/1.2 system-ui;cursor:pointer;pointer-events:auto}
+.trial-login-music[aria-pressed=true]{background:#604537;color:#fffaf0}
+.trial-login-music:focus-visible{outline:2px solid #175c8a;outline-offset:2px}
 </style>
 <script>
 (function () {
   var shown = false;
-  var KEY = 'mq_trial_login_intro_v3';
+  var loginMusic = null;
+  var musicObserver = null;
+  function updateLoginMusicButton() {
+    var button = document.querySelector('.trial-login-music');
+    if (!button) return;
+    var playing = !!(loginMusic && !loginMusic.paused);
+    button.setAttribute('aria-pressed', String(playing));
+    button.querySelector('.trial-login-music-label').textContent = playing ? '關閉音樂' : '開啟音樂';
+  }
+  function pauseLoginMusic(reset) {
+    if (!loginMusic) return;
+    loginMusic.pause();
+    if (reset && loginMusic.readyState) loginMusic.currentTime = 0;
+    updateLoginMusicButton();
+  }
+  function toggleLoginMusic() {
+    if (loginMusic && !loginMusic.paused) {
+      pauseLoginMusic(false);
+      return;
+    }
+    if (!loginMusic) {
+      loginMusic = new Audio('audio/island-overture.mp3');
+      loginMusic.preload = 'none';
+      loginMusic.loop = true;
+      loginMusic.volume = .40;
+      loginMusic.addEventListener('playing', updateLoginMusicButton);
+      loginMusic.addEventListener('pause', updateLoginMusicButton);
+    }
+    Promise.resolve(loginMusic.play()).then(updateLoginMusicButton).catch(function () {
+      updateLoginMusicButton();
+      if (typeof toast === 'function') toast('音樂沒有播出，可以再按一次試試。', 2500);
+    });
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pauseLoginMusic(false);
+  });
+  window.addEventListener('pagehide', function () { pauseLoginMusic(false); });
+  var KEY = 'mq_trial_login_intro_v4';
   window.TRIAL_LOGIN_HERO = function () {
     return '<section class="trial-login-hero" aria-labelledby="trial-login-title">' +
       '<div class="trial-login-scene" aria-hidden="true">' +
@@ -125,12 +166,24 @@ body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
       '<div class="trial-adventurer trial-adventurer-girl"><img src="v2/hairb_tails.webp" alt=""><img src="v2/base_girl.webp" alt=""><img src="v2/outfit_girl_sailor.webp" alt=""><img src="v2/hair_tails.webp" alt=""></div>' +
       '<img class="trial-login-pet trial-login-fox" src="v1/fox-3-kid.webp" alt="">' +
       '</div><button type="button" class="trial-login-skip">略過動畫</button>' +
-      '<div class="trial-login-heading"><h1 id="trial-login-title" aria-label="星算群島"><span class="trial-login-logo-part trial-login-logo-star" aria-hidden="true">星</span><span class="trial-login-logo-part trial-login-logo-math" aria-hidden="true">算</span><span class="trial-login-logo-part trial-login-logo-isles" aria-hidden="true">群島</span></h1><p class="trial-login-eyebrow">天地海的數學冒險</p></div>' +
+      '<div class="trial-login-heading"><h1 id="trial-login-title" aria-label="星算群島"><span class="trial-login-logo-part trial-login-logo-star" aria-hidden="true">星</span><span class="trial-login-logo-part trial-login-logo-math" aria-hidden="true">算</span><span class="trial-login-logo-part trial-login-logo-isles" aria-hidden="true">群島</span></h1><p class="trial-login-eyebrow">天地海的數學冒險</p><button type="button" class="trial-login-music" aria-pressed="false"><span aria-hidden="true">♫</span><span class="trial-login-music-label">開啟音樂</span></button></div>' +
       '</section>';
   };
   window.TRIAL_LOGIN_INTRO = function () {
     var hero = document.querySelector('.trial-login-hero');
-    if (!hero || shown) return;
+    if (!hero) return;
+    hero.querySelector('.trial-login-music').addEventListener('click', toggleLoginMusic);
+    updateLoginMusicButton();
+    if (!musicObserver) {
+      var appRoot = document.getElementById('app');
+      if (appRoot) {
+        musicObserver = new MutationObserver(function () {
+          if (!appRoot.querySelector('.trial-login-hero')) pauseLoginMusic(true);
+        });
+        musicObserver.observe(appRoot, { childList: true, subtree: true });
+      }
+    }
+    if (shown) return;
     shown = true;
     try {
       if (sessionStorage.getItem(KEY)) return;
