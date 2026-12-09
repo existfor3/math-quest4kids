@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2E3A59;--line:#D6E4F2;--shadow:#CFE0F2;--bg:#F3F9FF;--grid:#E1EDF8;--gold:#FFD166;--ok:#3BB273;--bad:#E86A5C;--sky1:#BFE3FF;--sky2:#EAF6FF}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Huninn','Noto Sans TC',sans-serif;color:var(--ink);background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit}
+.num{font-family:'Fredoka',sans-serif;font-weight:600}
+#app{max-width:760px;margin:0 auto;min-height:100%;padding:0 14px calc(150px + env(safe-area-inset-bottom))}
+.savebar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;padding:10px 0;background:linear-gradient(transparent,var(--bg) 30%)}
+.card{background:#fff;border:2px solid var(--line);box-shadow:0 6px 0 var(--shadow);border-radius:22px;padding:16px}
+.btn{min-height:48px;padding:8px 18px;border-radius:999px;border:2px solid var(--line);background:#fff;box-shadow:0 4px 0 var(--shadow);font-size:18px;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
+.btn.main{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 4px 0 #1B2440}
+.btn.gold{background:var(--gold);border-color:#E8B64A;box-shadow:0 4px 0 #C9962E}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:12px}
+h1{font-size:30px;font-weight:400;margin:6px 0}
+h2{font-size:22px;font-weight:400;margin:4px 0}
+input,select{font-family:inherit;font-size:18px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);width:100%;background:#fff;color:var(--ink)}
+label{font-size:15px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 0;background:linear-gradient(var(--bg) 80%,transparent)}
+.coin{display:inline-flex;align-items:center;gap:6px;background:#FFF4D6;border-radius:999px;padding:4px 12px 4px 6px;font-size:18px}
+.coin i{width:22px;height:22px;border-radius:50%;background:var(--gold);border:2px solid #B9822A;display:inline-block}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:center;gap:4px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:2px solid var(--line)}
+.nav button{flex:1;max-width:120px;border:0;background:none;font-size:15px;padding:6px 2px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button b{font-size:22px;font-weight:400}
+.nav button.on{background:#E8F2FC}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:20;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:17px;max-width:90%;text-align:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:16px;cursor:pointer;min-height:40px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* map */
+.sky{position:relative;border-radius:28px;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2) 70%,#fff);border:2px solid var(--line);box-shadow:0 6px 0 var(--shadow)}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.85}
+.world{position:relative;max-width:560px;margin:0 auto;border-radius:28px;overflow:hidden;background-size:100% auto;background-repeat:repeat-y;background-position:top center;border:2px solid var(--line);box-shadow:0 6px 0 var(--shadow)}
+.lands{justify-content:center;margin-bottom:10px}
+.lands button{display:flex;flex-direction:column;align-items:center;line-height:1.2;padding:6px 14px}
+.lands small{font-size:12px;opacity:.75}
+.isle.done img{filter:drop-shadow(0 0 10px #FFE08A) drop-shadow(0 10px 8px rgba(46,58,89,.18))}
+.isle{position:absolute;width:42%;cursor:pointer;text-align:center;border:0;background:none;padding:0}
+.isle img{width:100%;display:block;filter:drop-shadow(0 10px 8px rgba(46,58,89,.18));animation:bob 5s ease-in-out infinite}
+.isle.lock img{filter:grayscale(.85) opacity(.55)}
+.isle span{display:inline-block;white-space:nowrap;margin-top:-6px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:3px 12px;font-size:16px;box-shadow:0 3px 0 var(--shadow)}
+.isle.lock span{color:#8A97B3}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.pin{position:absolute;right:6%;top:-4%;width:46px;height:46px;border-radius:50%;background:var(--gold);border:3px solid #fff;box-shadow:0 3px 0 #C9962E;display:flex;align-items:center;justify-content:center;font-size:20px}
+/* levels */
+.lv{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;text-align:left;width:100%}
+.lv .n{width:44px;height:44px;border-radius:50%;background:#E8F2FC;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.stars{color:#F4B43A;font-size:20px;letter-spacing:2px}
+.stars .off{color:#D6E4F2}
+/* question */
+.qbar{height:12px;border-radius:99px;background:#E1EDF8;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.stem{font-size:22px;line-height:1.55}
+.opt{display:block;width:100%;text-align:left;font-size:20px;padding:14px 18px;border-radius:18px;border:2px solid var(--line);background:#fff;box-shadow:0 4px 0 var(--shadow);cursor:pointer;min-height:58px}
+.opt.sel{border-color:#5B8DEF;background:#EEF4FF}
+.opt.ok{border-color:var(--ok);background:#E7F7EE}
+.opt.bad{border-color:var(--bad);background:#FDECEA;opacity:.6;pointer-events:none}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:Fredoka,sans-serif;font-size:.9em;line-height:1.05;margin:0 .12em}.frac>span{padding:0 .18em}.frac>span:first-child{border-bottom:2px solid currentColor}
+.btn.icon{min-height:40px;min-width:40px;padding:0 8px;font-size:18px}
+.maphead{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 88%,transparent);padding-bottom:4px}
+.maphead .top{position:static;padding-bottom:4px}
+.maphead .lands{margin-bottom:4px}
+.house .jukebox{position:absolute;left:20%;bottom:30%;width:19%;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 3px 0 rgba(90,60,40,.18))}
+.house .jukebox img{width:100%;display:block;animation:jb 1.6s ease-in-out infinite}
+@keyframes jb{50%{transform:translateY(-3%) rotate(-1.5deg)}}
+.item .disc{width:88px;height:88px;border-radius:50%;background:radial-gradient(circle,#FFF8E1 0 18%,#2F3A56 19% 60%,#46557A 61% 100%);color:#FFE08A;font-size:30px;display:flex;align-items:center;justify-content:center}
+.quota{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin:2px 0 10px;font-size:15px}
+.qdots{display:inline-flex;gap:5px}.qdots i{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #E8B64A}.qdots i.on{background:#F5C451}
+.hint{background:#FFF8E1;border:2px dashed #E8B64A;border-radius:18px;padding:12px 16px;font-size:18px}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.big{font-size:56px;text-align:center;margin:0}
+/* doll */
+.doll{position:relative;overflow:hidden}
+.doll .f{position:absolute;left:0;top:-6px;width:400px;height:673px;transform-origin:0 0}
+.doll .f img,.doll .f svg,.doll .f div{position:absolute}
+.doll .f{overflow:visible}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.item{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.item .pic{width:120px;height:100px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.item .pic img{max-width:112px;max-height:96px;object-fit:contain}
+.item .pic .doll img{max-width:none;max-height:none}
+.pill{min-height:42px;padding:6px 14px;border-radius:999px;font-size:16px;cursor:pointer;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 var(--shadow)}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.house{position:relative;border-radius:26px;overflow:hidden;border:2px solid var(--line);box-shadow:0 6px 0 var(--shadow);aspect-ratio:1120/871;background:#fff}
+.house .stage{position:absolute;inset:0}
+.house .stage.zoom{inset:auto;left:-22%;top:-16%;width:144%;height:144%}
+.house .stage img.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.house.room{aspect-ratio:1152/896}
+.house .fur,.house .dollslot{position:absolute;filter:drop-shadow(0 4px 3px rgba(0,0,0,.18))}
+.house .drag{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.house .door{position:absolute;left:51.5%;top:35%;width:5%;height:9%;border:0;background:transparent;cursor:pointer}
+.house .enter{position:absolute;right:10px;bottom:10px;min-height:40px;font-size:15px}
+.house .lift{filter:drop-shadow(0 10px 6px rgba(0,0,0,.28));cursor:grabbing}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;font-size:16px;font-weight:400}
+.muted{color:#6B7A99;font-size:15px}
+.center{text-align:center}
+.spin{display:flex;justify-content:center;padding:60px;font-size:20px}
+</style>
+</head>
+<body>
+<div id="app"><div class="spin">載入中…</div></div>
+<script>
+/* ============ 基本 ============ */
+var ASSET = 'https://huggingface.co/datasets/existfor/math-quest-assets/resolve/main/v1/';
+var C = null;            // 內容（題目、商城…）
+var S = null;            // 目前玩家狀態
+var TOKEN = null;
+var view = { name: 'boot' };
+var STAGE_NAME = ['egg', 'baby', 'kid', 'star'];
+var STAGE_LABEL = ['蛋', '寶寶', '小小', '星星'];
+var PET_NAME = { fox: '小橘', bunny: '小兔', dragon: '小龍', shiba: '小柴' };
+var HAIRS = { boy: [['short', '清爽短髮'], ['spiky', '刺刺頭'], ['curly', '捲捲頭']], girl: [['tails', '雙馬尾'], ['bob', '妹妹頭'], ['bun', '丸子頭']] };
+var BACKHAIR = { tails: 1, bob: 1 };
+var ACC_POS = {
+  'acc-crown': 'left:140px;top:20px;width:120px;',
+  'acc-catears': 'left:40px;top:30px;width:320px;height:127px;overflow:hidden;',
+  'acc-bow': 'left:264px;top:40px;width:96px;',
+  'acc-flower': 'left:280px;top:101px;width:68px;',
+  'acc-star': 'left:284px;top:94px;width:64px;',
+  'back-angel': 'left:-24px;top:256px;width:448px;',
+  'back-devil': 'left:-40px;top:269px;width:480px;',
+  'back-starpack': 'left:228px;top:289px;width:136px;',
+  'back-cape': 'left:32px;top:350px;width:336px;'
+};
+var HALO = '<svg viewBox="0 0 160 40" width="160" height="40" style="left:120px;top:2px"><ellipse cx="80" cy="20" rx="72" ry="13" fill="none" stroke="#FFE9A8" stroke-width="12" opacity="0.7"/><ellipse cx="80" cy="20" rx="72" ry="13" fill="none" stroke="#FFC93C" stroke-width="6"/><ellipse cx="80" cy="20" rx="72" ry="13" fill="none" stroke="#8A5A1E" stroke-width="1.5" opacity="0.6"/></svg>';
+
+function $(s) { return document.querySelector(s); }
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+var CN_D = { '零': 0, '〇': 0, '一': 1, '二': 2, '兩': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
+var CN_U = { '十': 10, '百': 100, '千': 1000 };
+function cnNum(s) {
+  var total = 0, n = 0;
+  for (var i = 0; i < s.length; i++) {
+    var c = s[i];
+    if (c in CN_D) n = CN_D[c];
+    else { total += (n || 1) * CN_U[c]; n = 0; }
+  }
+  return total + n;
+}
+// 中文數字是否「寫得通」：兩個數字不能直接相連（「零」後面除外），例如「二一」不是一個數
+function cnOk(s) {
+  if (!s) return false;
+  for (var i = 1; i < s.length; i++) if ((s[i] in CN_D) && (s[i - 1] in CN_D) && s[i - 1] !== '零' && s[i - 1] !== '〇') return false;
+  return true;
+}
+// 把「四分之一」「二又三分之一」畫成直式分數；「百分之幾」照原樣（那是百分率的讀法）
+// 規則抓到的數字可能黏到旁邊的字（「四分之二一樣大」的「一樣」），所以分子取最長的合法開頭、分母取最長的合法結尾，多的字還回去
+function mtext(t) {
+  var CN = '[零〇一二兩三四五六七八九十百千]';
+  var re = new RegExp('(?:(' + CN + '+)又)?(' + CN + '+)分之(' + CN + '+|幾)', 'g');
+  return esc(t).replace(re, function (all, whole, den, num) {
+    var pre = '', post = '';
+    if (whole) { var w = whole; while (w.length > 1 && !cnOk(w)) { pre += w[0]; w = w.slice(1); } whole = w; }
+    var d = den; while (d.length > 1 && !cnOk(d)) { if (whole) { return all; } pre += d[0]; d = d.slice(1); }
+    if (num !== '幾') { var n = num; while (n.length > 1 && !cnOk(n)) { post = n[n.length - 1] + post; n = n.slice(0, -1); } num = n; }
+    if (d === '百' && !whole) return all;
+    var f = '<span class="frac"><span>' + (num === '幾' ? '?' : cnNum(num)) + '</span><span>' + cnNum(d) + '</span></span>';
+    return pre + (whole ? '<span class="num">' + cnNum(whole) + '</span>' : '') + f + post;
+  });
+}
+// 紙娃娃第二版的圖放在雲端硬碟，由後端轉成 data URL 送來；第一次用到時先放透明圖，載好再重畫
+window.DOLL_REMOTE = !!(window.google && google.script && google.script.run);
+var DOLL_RE = /^(body_|head_|back_(tails|bob)$)/, DOLL_DATA = {}, DOLL_WANT = {}, DOLL_BUSY = false, DOLL_MISS = {};
+var BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+// 第二批（畫風統一後）的物品、地圖圖示、選單圖示放在 v2/items/
+var V2IBASE = 'https://huggingface.co/datasets/existfor/math-quest-assets/resolve/main/v2/items/';
+var V2I = {};
+["acc-catears", "acc-cloud", "acc-mortarboard", "back-angel", "back-cape", "back-devil", "back-fairy", "back-rocket", "home-beanbag", "home-fishbowl", "home-lamp", "home-rug", "home-slide", "home-telescope", "home-toybox", "map-ag", "map-al", "map-ar", "map-as", "map-bn", "map-dc", "map-dv", "map-eq", "map-f2", "map-fm", "map-fr", "map-gr", "map-md", "map-ms", "map-mx", "map-op", "map-pr", "map-pv", "map-rt", "map-sh", "map-sp", "map-st", "map-vl", "ui-dress", "ui-friends", "ui-house", "ui-map", "ui-mute", "ui-shop", "ui-sound", "yard-balloon", "yard-campfire", "yard-pond", "yard-seesaw", "yard-treehouse"].forEach(function (n) { V2I[n] = 1; });
+function img(name) {
+  if (V2I[name]) return window.ASSET_OVERRIDE ? 'v2/items/' + name + '.webp' : V2IBASE + name + '.webp';
+  var o = window.ASSET_OVERRIDE && window.ASSET_OVERRIDE(name);
+  if (o) return o;
+  if (window.DOLL_REMOTE && DOLL_RE.test(name) && !DOLL_MISS[name]) {
+    if (DOLL_DATA[name]) return DOLL_DATA[name];
+    DOLL_WANT[name] = 1; return BLANK;
+  }
+  return ASSET + name + '.webp';
+}
+function loadDolls() {
+  var names = Object.keys(DOLL_WANT);
+  if (DOLL_BUSY || !names.length) return;
+  DOLL_WANT = {}; DOLL_BUSY = true;
+  call('dollimgs', { names: names }).then(function (m) {
+    names.forEach(function (n) { if (m[n]) DOLL_DATA[n] = m[n]; else DOLL_MISS[n] = 1; });
+    DOLL_BUSY = false; render();
+  }).catch(function () { names.forEach(function (n) { DOLL_MISS[n] = 1; }); DOLL_BUSY = false; render(); });
+}
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function rnd(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+function toast(t, ms) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, ms || 2200); }
+
+function call(action, payload) {
+  payload = payload || {};
+  if (TOKEN && !payload.token) payload.token = TOKEN;
+  return new Promise(function (resolve, reject) {
+    var done = function (r) { if (r && r.ok) resolve(r.data); else reject(new Error(r ? r.error : '連線失敗')); };
+    if (window.google && google.script && google.script.run) google.script.run.withSuccessHandler(done).withFailureHandler(function (e) { reject(e); }).api(action, payload);
+    else if (window.MOCK_API) setTimeout(function () { done(window.MOCK_API(action, JSON.parse(JSON.stringify(payload)))); }, 30);
+    else reject(new Error('找不到後端'));
+  });
+}
+function fail(e) {
+  var m = (e && e.message) || String(e);
+  toast(m, 3000);
+  if (/登入/.test(m)) { TOKEN = null; store('mq_token', null); go('login'); }
+}
+function go(name, extra) { view = Object.assign({ name: name }, extra || {}); window.scrollTo(0, 0); render(); }
+
+/* ============ 共用畫面元件 ============ */
+function coinHTML(n) { return '<span class="coin"><i></i><span class="num">' + n + '</span></span>'; }
+function starsHTML(n) { var s = ''; for (var i = 1; i <= 3; i++) s += i <= n ? '★' : '<span class="off">★</span>'; return '<span class="stars">' + s + '</span>'; }
+function petImg(pet, stage) { return img(pet + '-' + stage + '-' + STAGE_NAME[stage - 1]); }
+function itemOf(id) { return C.catalog.filter(function (c) { return c.id === id; })[0]; }
+
+/* 配件依髮型上下微調（由頭髮輪廓自動量出來，單位：400 寬畫框的 px） */
+var ACC_DY = {"acc-crown": {"short": 0, "spiky": -10, "curly": -20, "tails": 35, "bob": 23, "bun": -35}, "acc-bow": {"short": 0, "spiky": -6, "curly": -29, "tails": 47, "bob": 28, "bun": 33}, "acc-flower": {"short": 0, "spiky": -7, "curly": -29, "tails": 47, "bob": 28, "bun": 33}, "acc-star": {"short": 0, "spiky": -7, "curly": -29, "tails": 46, "bob": 28, "bun": 33}, "acc-catears": {"short": 0, "spiky": -6, "curly": -15, "tails": 42, "bob": 26, "bun": 33}};
+/* 畫框 480 寬（左右各留 40，翅膀不會被切掉），角色本身 400 寬 */
+/* ============ 紙娃娃 v2：照素材清單（DOLL2）疊圖層 ============
+   由下往上：背飾 → 後髮 → 人台（光頭的完整人）→ 衣服 → 表情 → 貓耳 → 前髮 → 頭飾
+   所有圖層都在同一張 512x768 畫布上；頭飾、背飾依「錨點」自動擺，新髮型不用手調位置。 */
+var V2BASE = 'https://huggingface.co/datasets/existfor/math-quest-assets/resolve/main/v2/doll/';
+var DOLL2 = /*DOLL2*/{"canvas":[512,768],"genders":{"boy":{"head_top":187,"chin":456,"face_box":[98,187,417,456],"hairs":["curly","midpart","short","sidepart","spiky","topknot"],"faces":["smile","wink","laugh"],"outfits":["tee","astro","dino","dreamy","dress","pjs","royal","sailor","track"]},"girl":{"head_top":180,"chin":453,"face_box":[101,180,413,453],"hairs":["bob","bun","longcurl","palace","sidetail","tails"],"faces":["smile","wink","laugh"],"outfits":["tee","astro","dino","dreamy","dress","pjs","royal","sailor","track"]}},"hair":{"bob":{"gender":"girl","back":true,"crown_y":174,"width":319},"bun":{"gender":"girl","back":false,"crown_y":113,"width":281},"curly":{"gender":"boy","back":false,"crown_y":170,"width":306},"longcurl":{"gender":"girl","back":true,"crown_y":157,"width":426},"midpart":{"gender":"boy","back":true,"crown_y":182,"width":351},"palace":{"gender":"girl","back":true,"crown_y":124,"width":321},"short":{"gender":"boy","back":false,"crown_y":177,"width":291},"sidepart":{"gender":"boy","back":false,"crown_y":172,"width":284},"sidetail":{"gender":"girl","back":true,"crown_y":183,"width":276},"spiky":{"gender":"boy","back":false,"crown_y":153,"width":308},"tails":{"gender":"girl","back":true,"crown_y":167,"width":442},"topknot":{"gender":"boy","back":false,"crown_y":121,"width":298}}}/*/DOLL2*/;
+function d2img(n) { return window.ASSET_OVERRIDE ? 'v2/' + n + '.webp' : V2BASE + n + '.webp'; }
+// a：錨點（crown 頭頂、neck 下巴）；w：寬度（頭寬的倍數）；dx、dy：位移（頭寬的倍數）；ty：往上提自己高度的幾成
+var ACC2 = {
+  'acc-crown':     { a: 'crown', w: 0.40, dx: 0,     dy: 0.04, ty: -0.85 },
+  'acc-bow':       { a: 'crown', w: 0.30, dx: 0.25,  dy: 0.12, ty: -0.55 },
+  'acc-flower':    { a: 'crown', w: 0.20, dx: 0.34,  dy: 0.30, ty: -0.5 },
+  'acc-star':      { a: 'crown', w: 0.19, dx: 0.34,  dy: 0.30, ty: -0.5 },
+  'acc-catears':   { a: 'scalp', w: 1.00, dx: 0,     dy: -0.12, ty: 0, behind: true, crop: 0.42, ar: 475 / 512 },   // 只露出貓耳和髮箍上半，兩側的髮箍腳被裁掉（不會畫到臉上）
+  'back-angel':    { a: 'neck',  w: 1.55, dx: 0,     dy: 0.02, ty: -0.25 },
+  'back-devil':    { a: 'neck',  w: 1.75, dx: 0,     dy: 0.06, ty: -0.3 },
+  'back-cape':     { a: 'neck',  w: 1.00, dx: 0,     dy: 0.06, ty: 0 },
+  'back-starpack': { a: 'neck',  w: 0.42, dx: 0.36,  dy: 0.22, ty: -0.2 },
+  'acc-mortarboard': { a: 'crown', w: 0.80, dx: 0,   dy: 0.10, ty: -0.75 },
+  'acc-cloud':     { a: 'crown', w: 0.45, dx: 0.18,  dy: -0.06, ty: -0.9 },
+  'back-fairy':    { a: 'neck',  w: 1.55, dx: 0,     dy: 0.02, ty: -0.30 },
+  'back-rocket':   { a: 'neck',  w: 0.62, dx: 0.36,  dy: -0.40, ty: 0 }
+};
+function accStyle(key, G, H) {
+  var c = ACC2[key]; if (!c) return null;
+  var W = G.face_box[2] - G.face_box[0];   // 用臉寬當尺：長髮、雙馬尾很寬，用頭髮寬會讓頭飾變超大
+  // crown：頭髮最高點（髮髻上面）；scalp：頭頂（髮髻很高時不跟著飄上去，貓耳用）；neck：下巴
+  var ax = 256, ay = c.a === 'crown' ? H.crown_y : c.a === 'scalp' ? Math.max(H.crown_y, G.head_top - 30) : G.chin;
+  var wpx = c.w * W;
+  var st = 'left:' + (ax + c.dx * W - wpx / 2) + 'px;top:' + (ay + c.dy * W) + 'px;width:' + wpx + 'px;transform:translateY(' + (c.ty * 100) + '%)';
+  return c.crop ? st + ';height:' + (wpx * c.ar * c.crop) + 'px;overflow:hidden' : st;
+}
+function accHTML(key, G, H) {   // 有 crop 的飾品包一層裁切框
+  var st = accStyle(key, G, H);
+  return ACC2[key].crop ? '<div style="' + st + '"><img src="' + img(key) + '" style="position:static;width:100%" alt=""></div>' : '<img src="' + img(key) + '" style="' + st + '" alt="">';
+}
+function dollHTML(look, w) {
+  w = w || 200;
+  var M = DOLL2, sc = w / 512, h = Math.round(683 * sc);
+  var g = look.gender === 'boy' ? 'boy' : 'girl', G = M.genders[g];
+  var hair = G.hairs.indexOf(look.hair) >= 0 ? look.hair : HAIRS[g][0][0], H = M.hair[hair];
+  var face = G.faces.indexOf(look.face) >= 0 ? look.face : 'smile';
+  var o = G.outfits.indexOf(look.outfit) >= 0 ? look.outfit : 'tee';
+  var t = look.skin === 1 ? '_tan' : '';
+  var full = 'left:0;top:0;width:512px;height:768px';
+  var L = function (n) { return '<img src="' + d2img(n) + '" style="' + full + '" alt="">'; };
+  var back = look.back && look.back !== 'none' ? itemOf(look.back) : null;
+  var head = look.head && look.head !== 'none' ? itemOf(look.head) : null;
+  var parts = '';
+  if (back && back.img && ACC2[back.img]) parts += accHTML(back.img, G, H);
+  if (H.back) parts += L('hairb_' + hair);
+  parts += L('base_' + g + t);
+  if (o !== 'tee') parts += L('outfit_' + g + '_' + o + t);
+  if (face !== 'smile') parts += L('face_' + g + '_' + face + t);
+  var hacc = head && head.img && ACC2[head.img] ? accHTML(head.img, G, H) : '';
+  if (hacc && ACC2[head.img].behind) parts += hacc;
+  parts += L('hair_' + hair);
+  if (head && head.svg === 'halo') {
+    var W = H.width, hw = 0.55 * W;
+    parts += HALO.replace('width="160" height="40" style="left:120px;top:2px"', 'width="' + hw + '" height="' + (hw / 4) + '" style="left:' + (256 - hw / 2) + 'px;top:' + (H.crown_y - 0.2 * W) + 'px"');
+  } else if (hacc && !ACC2[head.img].behind) parts += hacc;
+  return '<div class="doll" style="width:' + w + 'px;height:' + h + 'px"><div class="f" style="width:512px;height:768px;left:0;top:' + (-50 * sc) + 'px;transform:scale(' + sc + ')">' + parts + '</div></div>';
+}
+
+function topBar(title, backTo) {
+  return '<div class="top">' +
+    (backTo ? '<button class="btn" data-go="' + backTo + '" aria-label="返回">←</button>' : '') +
+    '<h2 style="flex:1">' + esc(title) + '</h2>' + coinHTML(S.coins) + sfxBtn() + '</div>';
+}
+function sfxBtn() {
+  return '<button class="btn icon" data-act="music" aria-label="背景音樂開關" style="font-size:20px' + (SND.music ? '' : ';opacity:.45;text-decoration:line-through') + '">♫</button>' +
+    '<button class="btn icon" data-act="sfx" aria-label="音效開關"><img src="' + img(SND.sfx ? 'ui-sound' : 'ui-mute') + '" style="width:28px;height:28px" alt=""></button>';
+}
+function navBar(on) {
+  var items = [['map', 'ui-map', '地圖'], ['house', 'ui-house', '小屋'], ['dress', 'ui-dress', '換裝'], ['shop', 'ui-shop', '商城'], ['friends', 'ui-friends', '朋友']];
+  return '<nav class="nav">' + items.map(function (it) {
+    return '<button data-go="' + it[0] + '" class="' + (on === it[0] ? 'on' : '') + '"><img src="' + img(it[1]) + '" style="width:34px;height:34px" alt="">' + it[2] + '</button>';
+  }).join('') + '</nav>';
+}
+
+/* ============ 天平圖 ============ */
+function balanceSVG(sc, tiltOverride) {
+  var tilt = tiltOverride || sc.tilt;
+  var ang = tilt === 'L' ? -7 : tilt === 'R' ? 7 : 0;
+  function pile(list, cx, cy) {
+    var out = '', items = [];
+    list.forEach(function (g) { for (var i = 0; i < g.n; i++) items.push(g); });
+    var per = 5, sz = 22;
+    items.forEach(function (g, i) {
+      var r = Math.floor(i / per), c = i % per, rowN = Math.min(per, items.length - r * per);
+      var x = cx - (rowN * sz) / 2 + c * sz + sz / 2, y = cy - 12 - r * sz;
+      if (g.k === 'berry') out += '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#E8505B" stroke="#A8323A" stroke-width="1.5"/><path d="M' + (x - 4) + ' ' + (y - 8) + ' l4 3 l4 -3" stroke="#3BB273" stroke-width="2.5" fill="none"/>';
+      else if (g.k === 'block') out += '<rect x="' + (x - 9) + '" y="' + (y - 9) + '" width="18" height="18" rx="3" fill="' + ({ red: '#E8505B', blue: '#5B8DEF', yellow: '#FFC93C' }[g.c] || '#9FB7D6') + '" stroke="#2E3A59" stroke-width="1.2"/>';
+      else if (g.k === 'bag') out += '<path d="M' + (x - 11) + ' ' + (y + 9) + ' q0 -18 11 -18 q11 0 11 18 z" fill="#C9965A" stroke="#7A5530" stroke-width="1.5"/><text x="' + x + '" y="' + (y + 6) + '" font-size="13" text-anchor="middle" fill="#fff" font-family="Fredoka">?</text>';
+      else if (g.k === 'apple') out += '<circle cx="' + x + '" cy="' + y + '" r="10" fill="#E8505B" stroke="#A8323A" stroke-width="1.5"/><rect x="' + (x - 1) + '" y="' + (y - 15) + '" width="2" height="6" fill="#7A5530"/>';
+      else if (g.k === 'weight') out += '<path d="M' + (x - 9) + ' ' + (y + 9) + ' l3 -16 h12 l3 16 z" fill="#9FB0C8" stroke="#2E3A59" stroke-width="1.2"/>';
+    });
+    return out;
+  }
+  var L = pile(sc.L, -110, 0), R = pile(sc.R, 110, 0);
+  var mark = tilt === '?' ? '<text x="0" y="-70" font-size="30" text-anchor="middle" font-family="Fredoka" fill="#5B8DEF">?</text>' : '';
+  return '<svg viewBox="-200 -150 400 220" width="100%" style="max-height:230px;display:block" role="img" aria-label="天平">' +
+    '<path d="M-40 60 L40 60 L10 -10 L-10 -10 Z" fill="#9FB7D6"/>' + mark +
+    '<g transform="rotate(' + ang + ')">' +
+    '<rect x="-150" y="-16" width="300" height="10" rx="5" fill="#5D6B8A"/><circle cx="0" cy="-11" r="9" fill="#FFC93C" stroke="#5D6B8A" stroke-width="3"/>' +
+    '<g transform="translate(-110,-6) rotate(' + (-ang) + ')"><line x1="-50" y1="40" x2="0" y2="0" stroke="#9FB7D6" stroke-width="2"/><line x1="50" y1="40" x2="0" y2="0" stroke="#9FB7D6" stroke-width="2"/><path d="M-58 40 h116 q-6 12 -58 12 q-52 0 -58 -12z" fill="#E1EDF8" stroke="#9FB7D6" stroke-width="2"/><g transform="translate(110,40)">' + L + '</g></g>' +
+    '<g transform="translate(110,-6) rotate(' + (-ang) + ')"><line x1="-50" y1="40" x2="0" y2="0" stroke="#9FB7D6" stroke-width="2"/><line x1="50" y1="40" x2="0" y2="0" stroke="#9FB7D6" stroke-width="2"/><path d="M-58 40 h116 q-6 12 -58 12 q-52 0 -58 -12z" fill="#E1EDF8" stroke="#9FB7D6" stroke-width="2"/><g transform="translate(-110,40)">' + R + '</g></g>' +
+    '</g></svg>';
+}
+
+/* ============ 位值積木、分盤圖 ============ */
+function sceneSVG(sc) {
+  var out = '', x = 0, W;
+  if (sc.blocks) {
+    var b = sc.blocks, h = b.h || 0, t = b.t || 0, o = b.o || 0;
+    for (var i = 0; i < h; i++) { out += '<g transform="translate(' + x + ',10)"><rect width="100" height="100" rx="4" fill="#FFC93C" stroke="#8A5A1E" stroke-width="2"/>' + gridLines(100, 10) + '</g>'; x += 112; }
+    for (var j = 0; j < t; j++) { out += '<g transform="translate(' + x + ',10)"><rect width="12" height="100" rx="3" fill="#5B8DEF" stroke="#1F3F8A" stroke-width="1.5"/><line x1="0" y1="50" x2="12" y2="50" stroke="#E8505B" stroke-width="3"/></g>'; x += 18; }
+    if (t) x += 10;
+    for (var k = 0; k < o; k++) { var col = Math.floor(k / 5), row = k % 5; out += '<rect x="' + (x + col * 16) + '" y="' + (30 + row * 16) + '" width="12" height="12" rx="2" fill="#3BB273" stroke="#1E6B43" stroke-width="1.2"/>'; }
+    x += Math.ceil(o / 5) * 16;
+    W = Math.max(x, 120);
+    return '<svg viewBox="-6 0 ' + (W + 12) + ' 120" width="100%" style="max-height:170px;display:block" role="img" aria-label="積木">' + out + '</svg>';
+  }
+  if (sc.groups) {
+    sc.groups.forEach(function (n, gi) {
+      var cx = 60 + gi * 130;
+      out += '<ellipse cx="' + cx + '" cy="70" rx="56" ry="34" fill="#F3F9FF" stroke="#9FB7D6" stroke-width="2.5"/>';
+      for (var i = 0; i < n; i++) { var a = (i / n) * Math.PI * 2, r = n > 1 ? 18 : 0; var px = cx + Math.cos(a) * r * 1.4, py = 70 + Math.sin(a) * r * .8; out += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="9" fill="#E8505B" stroke="#A8323A" stroke-width="1.5"/>'; }
+    });
+    W = sc.groups.length * 130 - 10;
+    return '<svg viewBox="0 20 ' + W + ' 100" width="100%" style="max-height:150px;display:block" role="img" aria-label="盤子">' + out + '</svg>';
+  }
+  if (sc.share) {
+    var n = sc.share.total, p = sc.share.people;
+    for (var c = 0; c < n; c++) out += '<circle cx="' + (20 + (c % 12) * 24) + '" cy="' + (20 + Math.floor(c / 12) * 24) + '" r="9" fill="#FFC93C" stroke="#B9822A" stroke-width="1.5"/>';
+    var rows = Math.ceil(n / 12);
+    for (var q = 0; q < p; q++) { var px2 = 40 + q * 80, py2 = 40 + rows * 24; out += '<circle cx="' + px2 + '" cy="' + py2 + '" r="14" fill="#FFD9C2" stroke="#2E3A59" stroke-width="1.5"/><path d="M' + (px2 - 20) + ' ' + (py2 + 38) + ' q20 -30 40 0z" fill="#5B8DEF"/>'; }
+    W = Math.max(300, 40 + p * 80);
+    return '<svg viewBox="0 0 ' + W + ' ' + (90 + rows * 24) + '" width="100%" style="max-height:190px;display:block" role="img" aria-label="糖果和小朋友">' + out + '</svg>';
+  }
+  if (sc.ruler) {                              // 尺：0～12 公分，上面放一條從 a 到 b 的鉛筆
+    var a = sc.ruler[0], b2 = sc.ruler[1], u = 28, x0 = 16;
+    out += '<rect x="6" y="58" width="' + (12 * u + 20) + '" height="44" rx="6" fill="#FFE9A8" stroke="#8A5A1E" stroke-width="2"/>';
+    for (var cm = 0; cm <= 12; cm++) {
+      out += '<line x1="' + (x0 + cm * u) + '" y1="58" x2="' + (x0 + cm * u) + '" y2="76" stroke="#5D4A2A" stroke-width="2"/>' +
+        '<text x="' + (x0 + cm * u) + '" y="94" font-size="13" text-anchor="middle" font-family="Fredoka" fill="#5D4A2A">' + cm + '</text>';
+      if (cm < 12) out += '<line x1="' + (x0 + cm * u + u / 2) + '" y1="58" x2="' + (x0 + cm * u + u / 2) + '" y2="68" stroke="#5D4A2A" stroke-width="1.2"/>';
+    }
+    var px = x0 + a * u, pw = (b2 - a) * u;
+    out += '<rect x="' + px + '" y="30" width="' + (pw - 14) + '" height="18" fill="#5B8DEF" stroke="#1F3F8A" stroke-width="1.5"/><path d="M' + (px + pw - 14) + ' 30 L' + (px + pw) + ' 39 L' + (px + pw - 14) + ' 48 Z" fill="#FFD9A8" stroke="#1F3F8A" stroke-width="1.5"/>' +
+      '<line x1="' + px + '" y1="48" x2="' + px + '" y2="58" stroke="#E8505B" stroke-dasharray="3 2" stroke-width="1.5"/><line x1="' + (px + pw) + '" y1="48" x2="' + (px + pw) + '" y2="58" stroke="#E8505B" stroke-dasharray="3 2" stroke-width="1.5"/>';
+    return '<svg viewBox="0 20 ' + (12 * u + 34) + ' 90" width="100%" style="max-height:150px;display:block" role="img" aria-label="尺">' + out + '</svg>';
+  }
+  if (sc.clock) {                              // 時鐘：時針、分針
+    var hh = sc.clock[0], mm = sc.clock[1];
+    out += '<circle cx="100" cy="100" r="84" fill="#fff" stroke="#2E3A59" stroke-width="5"/>';
+    for (var k2 = 1; k2 <= 12; k2++) { var an = k2 / 12 * Math.PI * 2; out += '<text x="' + (100 + Math.sin(an) * 64).toFixed(1) + '" y="' + (106 - Math.cos(an) * 64).toFixed(1) + '" font-size="17" text-anchor="middle" font-family="Fredoka" fill="#2E3A59">' + k2 + '</text>'; }
+    for (var t2 = 0; t2 < 60; t2++) { var a2 = t2 / 60 * Math.PI * 2, r1 = t2 % 5 ? 78 : 74; out += '<line x1="' + (100 + Math.sin(a2) * r1).toFixed(1) + '" y1="' + (100 - Math.cos(a2) * r1).toFixed(1) + '" x2="' + (100 + Math.sin(a2) * 82).toFixed(1) + '" y2="' + (100 - Math.cos(a2) * 82).toFixed(1) + '" stroke="#9FB0C8" stroke-width="' + (t2 % 5 ? 1 : 2.5) + '"/>'; }
+    var ha = ((hh % 12) + mm / 60) / 12 * Math.PI * 2, ma = mm / 60 * Math.PI * 2;
+    out += '<line x1="100" y1="100" x2="' + (100 + Math.sin(ha) * 40).toFixed(1) + '" y2="' + (100 - Math.cos(ha) * 40).toFixed(1) + '" stroke="#2E3A59" stroke-width="8" stroke-linecap="round"/>';
+    out += '<line x1="100" y1="100" x2="' + (100 + Math.sin(ma) * 62).toFixed(1) + '" y2="' + (100 - Math.cos(ma) * 62).toFixed(1) + '" stroke="#E8505B" stroke-width="4.5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#2E3A59"/>';
+    return '<svg viewBox="0 0 200 200" width="100%" style="max-height:200px;display:block" role="img" aria-label="時鐘">' + out + '</svg>';
+  }
+  if (sc.shape) {                              // 平面圖形
+    var P = { tri: '100,20 180,160 20,160', thin: '100,10 125,170 75,170', wide: '20,140 190,140 120,95', square: '40,30 160,30 160,150 40,150', penta: '100,15 180,75 150,165 50,165 20,75' }[sc.shape];
+    return '<svg viewBox="0 0 200 180" width="100%" style="max-height:180px;display:block" role="img" aria-label="圖形"><polygon points="' + P + '" fill="#FFD166" stroke="#2E3A59" stroke-width="5" stroke-linejoin="round" transform="rotate(' + (sc.rot || 0) + ' 100 95)"/></svg>';
+  }
+  if (sc.bars) {                               // 長條圖
+    var mx = Math.max.apply(null, sc.bars.map(function (b) { return b[1]; })), step = mx > 12 ? 5 : 1, top = Math.ceil(mx / step) * step, H = 150, bw = 54, gapb = 30, x1 = 44;
+    for (var v = 0; v <= top; v += step) { var y = 170 - v / top * H; out += '<line x1="40" y1="' + y + '" x2="' + (x1 + sc.bars.length * (bw + gapb)) + '" y2="' + y + '" stroke="#E1EDF8" stroke-width="1.5"/><text x="34" y="' + (y + 4) + '" font-size="12" text-anchor="end" font-family="Fredoka" fill="#6B7A99">' + v + '</text>'; }
+    sc.bars.forEach(function (b, i) { var h = b[1] / top * H, x = x1 + 10 + i * (bw + gapb); out += '<rect x="' + x + '" y="' + (170 - h) + '" width="' + bw + '" height="' + h + '" rx="4" fill="' + ['#5B8DEF', '#FFC93C', '#E8505B', '#3BB273'][i % 4] + '"/><text x="' + (x + bw / 2) + '" y="188" font-size="14" text-anchor="middle" fill="#2E3A59">' + esc(b[0]) + '</text>'; });
+    out += '<line x1="40" y1="170" x2="' + (x1 + sc.bars.length * (bw + gapb)) + '" y2="170" stroke="#2E3A59" stroke-width="2"/><line x1="40" y1="16" x2="40" y2="170" stroke="#2E3A59" stroke-width="2"/><text x="40" y="12" font-size="12" text-anchor="middle" fill="#6B7A99">（' + esc(sc.unit || '') + '）</text>';
+    return '<svg viewBox="0 0 ' + (x1 + 20 + sc.bars.length * (bw + gapb)) + ' 196" width="100%" style="max-height:210px;display:block" role="img" aria-label="長條圖">' + out + '</svg>';
+  }
+  return '';
+}
+function gridLines(s, n) { var o = ''; for (var i = 1; i < n; i++) { o += '<line x1="' + (i * s / n) + '" y1="0" x2="' + (i * s / n) + '" y2="' + s + '" stroke="#C9962E" stroke-width=".7"/><line x1="0" y1="' + (i * s / n) + '" x2="' + s + '" y2="' + (i * s / n) + '" stroke="#C9962E" stroke-width=".7"/>'; } return o; }
+
+/* ============ 樣板題：自動換數字 ============ */
+var TPL = {
+  bag: function () { var a = rnd(6, 14), b = rnd(1, a - 2); return { stem: '天平平平的：左盤 ' + a + ' 顆，右盤 ' + b + ' 顆和 1 個袋子。袋子裡有幾顆？', ans: a - b, wrong: [[a + b, 'M2'], [a, 'M1']], hint: '右盤全部加起來，要跟左盤一樣多。', scene: { L: [{ k: 'berry', n: a }], R: [{ k: 'berry', n: b }, { k: 'bag', n: 1 }], tilt: '=' } }; },
+  tf_rev: function () { var a = rnd(1, 9), b = rnd(1, 9); return { stem: '「' + (a + b) + ' = ' + a + ' + ' + b + '」是對的還是錯的？', tf: true, ans: '對', wrong: [['錯', 'M3']], hint: '等號是「兩邊一樣多」。右邊 ' + a + ' + ' + b + ' 是多少？' }; },
+  tf_swap: function () { var a = rnd(2, 9), b = rnd(2, 9); if (a === b) b = a + 1; return { stem: '「' + a + ' + ' + b + ' = ' + b + ' + ' + a + '」是對的還是錯的？', tf: true, ans: '對', wrong: [['錯', 'M4']], hint: '拿 ' + a + ' 個和 ' + b + ' 個積木，換個順序放，總共變了嗎？' }; },
+  tf_plus: function () { var a = rnd(1, 8), b = rnd(1, 8), c = rnd(1, 3); return { stem: '「' + a + ' + ' + b + ' = ' + (a + b) + ' + ' + c + '」是對的還是錯的？', tf: true, ans: '錯', wrong: [['對', 'M1']], hint: '左邊是多少？右邊是多少？兩邊一樣多嗎？' }; },
+  ab_xc: function () { var a = rnd(2, 8), b = rnd(2, 8), c = rnd(1, a + b - 1); return { stem: a + ' + ' + b + ' = □ + ' + c + '，□ 裡要填多少？', ans: a + b - c, wrong: [[a + b, 'M1'], [a + b + c, 'M2']], hint: '左邊一共是多少？右邊的 □ 加上 ' + c + '，要跟左邊一樣多。' }; },
+  xc_ac: function () { var a = rnd(2, 8), c = rnd(2, 6); return { stem: '□ + ' + c + ' = ' + a + ' + ' + c + '，□ 裡要填多少？', ans: a, wrong: [[a + c, 'M1'], [a + 2 * c, 'M2']], hint: '兩邊都有「+ ' + c + '」，剩下的部分要怎樣才一樣多？' }; },
+  a_xb: function () { var a = rnd(5, 12), b = rnd(1, a - 1); return { stem: a + ' = □ + ' + b + '，□ 裡要填多少？', ans: a - b, wrong: [[a + b, 'M2'], [a, 'M3']], hint: '□ 和 ' + b + ' 合起來，要跟 ' + a + ' 一樣多。' }; },
+  ax_bc: function () { var b = rnd(2, 8), c = rnd(2, 8), a = rnd(1, b + c - 1); return { stem: a + ' + □ = ' + b + ' + ' + c + '，□ 裡要填多少？', ans: b + c - a, wrong: [[b + c, 'M1'], [a + b + c, 'M2']], hint: '先看右邊一共是多少。' }; },
+  ab_bx: function () { var a = rnd(3, 9), b = rnd(1, 5); return { stem: a + ' + ' + b + ' = ' + b + ' + □，□ 裡要填多少？', ans: a, wrong: [[a + b, 'M1'], [a + 2 * b, 'M2']], hint: '兩邊都有 ' + b + '，不用算也看得出來嗎？' }; },
+  comp_add_r: function () { var k = rnd(1, 2), a = rnd(7, 17) , b = rnd(k + 2, 9); if ((a + k) % 10 !== 0) { a = 10 * rnd(1, 1) - k; if (Math.random() < .5) a = 20 - k; } return { stem: a + ' + ' + b + ' = ' + (a + k) + ' + □，□ 裡要填多少？', ans: b - k, wrong: [[b + k, 'M6'], [a + b, 'M1']], hint: a + ' 變成 ' + (a + k) + '，多了幾？那 ' + b + ' 要變多還是變少，兩邊才會一樣多？' }; },
+  comp_add_l: function () { var k = 1, a = rnd(4, 9), b = rnd(3, 8); return { stem: a + ' + ' + b + ' = □ + ' + (b + k) + '，□ 裡要填多少？', ans: a - k, wrong: [[a + k, 'M6'], [a + b, 'M1']], hint: b + ' 變成 ' + (b + k) + ' 多了 ' + k + '，那 ' + a + ' 要怎麼變？' }; },
+  comp_sub_dn: function () { var k = rnd(1, 2), a = rnd(9, 16), b = rnd(k + 1, a - 4); return { stem: a + ' − ' + b + ' = ' + (a - k) + ' − □，□ 裡要填多少？', ans: b - k, wrong: [[b + k, 'M7'], [a - b, 'M1']], hint: '想像哥哥 ' + a + ' 元、弟弟 ' + b + ' 元。兩個人都少 ' + k + ' 元，相差的錢會變嗎？' }; },
+  comp_sub_up: function () { var k = rnd(1, 2), a = rnd(10, 17), b = rnd(k + 2, a - 3); return { stem: a + ' − ' + b + ' = ' + (a + k) + ' − □，□ 裡要填多少？', ans: b + k, wrong: [[b - k, 'M7'], [a - b, 'M1']], hint: a + ' 變成 ' + (a + k) + ' 多了 ' + k + '，要讓相差的數不變，' + b + ' 要怎麼變？' }; },
+  comp_sub_l: function () { var k = 1, a = rnd(9, 16), b = rnd(2, a - 3); return { stem: a + ' − ' + b + ' = □ − ' + (b + k) + '，□ 裡要填多少？', ans: a + k, wrong: [[a - k, 'M7'], [a - b, 'M1']], hint: b + ' 變成 ' + (b + k) + ' 多了 ' + k + '，' + a + ' 要怎麼變，相差的數才不變？' }; },
+  pv_count: function () { var t = rnd(1, 9), o = rnd(1, 9); return { max: 999, stem: t + ' 捆和 ' + o + ' 根，一共幾根？', ans: 10 * t + o, wrong: [[t + o, 'P1'], [100 * t + o, 'P2']], hint: '一捆是 10 根，' + t + ' 捆是幾根？', scene: { blocks: { t: t, o: o } } }; },
+  pv_digit: function () { var t = rnd(2, 9), o = rnd(1, 9); if (o === t) o = t === 9 ? 1 : t + 1; return { max: 99, stem: (10 * t + o) + ' 裡面的 ' + t + '，代表多少？', ans: 10 * t, wrong: [[t, 'P1'], [o, '']], hint: t + ' 在十位，是 ' + t + ' 個十。' }; },
+  pv_digit3: function () { var h = rnd(2, 9), t = rnd(1, 9), o = rnd(1, 9); if (t === h) t = h === 9 ? 1 : h + 1; return { max: 999, stem: (100 * h + 10 * t + o) + ' 裡面的 ' + h + '，代表多少？', ans: 100 * h, wrong: [[h, 'P1'], [10 * h, 'P1']], hint: h + ' 在百位，是 ' + h + ' 個百。' }; },
+  pv_compose: function () { var t = rnd(1, 9), o = rnd(1, 9); if (o === t) o = t === 9 ? 1 : t + 1; return { max: 99, stem: t + ' 個十和 ' + o + ' 個一，合起來是多少？', ans: 10 * t + o, wrong: [[t + o, 'P1'], [10 * o + t, 'P2']], hint: '十放在左邊，一放在右邊。', scene: { blocks: { t: t, o: o } } }; },
+  pv_zero: function () { var h = rnd(1, 9), o = rnd(1, 9); return { max: 9999, stem: h + ' 個百和 ' + o + ' 個一，是多少？', ans: 100 * h + o, wrong: [[10 * h + o, 'P3'], [1000 * h + o, 'P2']], hint: '十位一個都沒有，十位要放什麼？', scene: { blocks: { h: h, t: 0, o: o } } }; },
+  pv_regroup: function () { var t = rnd(2, 7), o = rnd(11, 19); return { max: 999, stem: t + ' 個十和 ' + o + ' 個一，是多少？', ans: 10 * t + o, wrong: [[100 * t + o, 'P2'], [t + o, 'P1']], hint: o + ' 個一裡面，藏著 1 個十。' }; },
+  pv_compare: function () { var a = rnd(2, 9), b = rnd(1, a - 1), x = 10 * a + b, y = 10 * b + a, f = Math.random() < .5; return { stem: (f ? x : y) + ' 和 ' + (f ? y : x) + '，哪個比較大？', hint: '先比十位。', opts: [{ t: String(x), ok: true, m: '' }, { t: String(y), ok: false, m: 'P4' }, { t: '一樣大，數字都一樣', ok: false, m: 'P1' }] }; },
+  pv_money: function () { var h = rnd(1, 9), t = rnd(1, 9), o = rnd(1, 9); return { max: 9999, stem: h + ' 張百元鈔、' + t + ' 個十元、' + o + ' 個一元，一共幾元？', ans: 100 * h + 10 * t + o, wrong: [[h + t + o, 'P1'], [1000 * h + 10 * t + o, 'P2']], hint: '1 張百元鈔是 100 元，1 個十元是 10 元。' }; },
+  md_total: function () { var g = rnd(2, 4), n = rnd(2, 5), arr = []; for (var i = 0; i < g; i++) arr.push(n); return { max: 99, stem: '圖裡一共有幾顆？', ans: g * n, wrong: [[g + n, 'D1'], [n, '']], hint: n + ' 顆、' + n + ' 顆……一共有 ' + g + ' 盤。', scene: { groups: arr } }; },
+  md_times: function () { var a = rnd(2, 9), b = rnd(2, 5); return { max: 99, stem: a + ' × ' + b + ' 是多少？', ans: a * b, wrong: [[a + b, 'D1'], [a * (b + 1), '']], hint: a + ' × ' + b + ' 就是 ' + b + ' 個 ' + a + '。' }; },
+  md_bei: function () { var a = rnd(2, 6), k = rnd(2, 4); return { max: 99, stem: '哥哥有 ' + a + ' 顆糖，妹妹的糖是哥哥的 ' + k + ' 倍。妹妹有幾顆？', ans: a * k, wrong: [[a + k, 'D7'], [k, '']], hint: k + ' 倍就是 ' + k + ' 個 ' + a + '。' }; },
+  md_rows: function () { var r = rnd(2, 5), n = rnd(3, 6); if (r === n) n++; return { max: 99, stem: '每排 ' + n + ' 張椅子，排了 ' + r + ' 排。一共幾張？', ans: r * n, wrong: [[r + n, 'D1'], [n * n, 'D3']], hint: r + ' 排，每排 ' + n + ' 張，就是 ' + r + ' 個 ' + n + '。' }; },
+  md_share: function () { var p = rnd(2, 5), n = rnd(2, 5), tot = p * n; return { max: 999, stem: tot + ' 顆糖平分給 ' + p + ' 個人，每人幾顆？', ans: n, wrong: [[tot - p, 'D4'], [tot * p, 'D4']], hint: '一人一顆輪流發，發一輪用掉 ' + p + ' 顆。可以發幾輪？', scene: { share: { total: tot, people: p } } }; },
+  md_pack: function () { var n = rnd(3, 6), b = rnd(2, 5), tot = n * b; return { max: 999, stem: tot + ' 顆球，每 ' + n + ' 顆裝一袋，可以裝幾袋？', ans: b, wrong: [[tot - n, 'D4'], [tot * n, 'D4']], hint: '一袋用掉 ' + n + ' 顆。數數看，可以裝幾次？' }; },
+  md_rem: function () { var d = rnd(3, 6), q = rnd(2, 5), r = rnd(1, d - 1), tot = d * q + r; return { stem: tot + ' 顆糖，每 ' + d + ' 顆裝一袋，可以裝幾袋？剩幾顆？', hint: '剩下的糖，還夠再裝一袋嗎？',
+    opts: [{ t: q + ' 袋，剩 ' + r + ' 顆', ok: true, m: '' }, { t: (q - 1) + ' 袋，剩 ' + (r + d) + ' 顆', ok: false, m: 'D5' }, { t: (q + 1) + ' 袋', ok: false, m: 'D6' }] }; }
+};
+function variantOf(q) {
+  var gen = TPL[q.tpl.kind];
+  for (var tries = 0; tries < 60; tries++) {
+    var v = gen();
+    if (v.opts) return { id: q.id, level: q.level, stem: v.stem, hint: v.hint, scene: v.scene, opts: v.opts, variant: true };
+    if (v.tf) return { id: q.id, level: q.level, stem: v.stem, hint: v.hint, opts: [{ t: v.ans, ok: true, m: '' }, { t: v.wrong[0][0], ok: false, m: v.wrong[0][1] }], variant: true };
+    var all = [v.ans].concat(v.wrong.map(function (w) { return w[0]; }));
+    var okRange = all.every(function (n) { return n >= 0 && n <= (v.max || 20); });
+    var distinct = all.filter(function (n, i) { return all.indexOf(n) === i; }).length === all.length;
+    if (!okRange || !distinct) continue;
+    return { id: q.id, level: q.level, stem: v.stem, hint: v.hint, scene: v.scene, variant: true,
+      opts: [{ t: String(v.ans), ok: true, m: '' }].concat(v.wrong.map(function (w) { return { t: String(w[0]), ok: false, m: w[1] }; })) };
+  }
+  return q;
+}
+function prepare(q, allowVariant) {
+  var src = (allowVariant && q.tpl && Math.random() < 0.6) ? variantOf(q) : q;
+  var o = JSON.parse(JSON.stringify(src));
+  o.opts = shuffle(o.opts);
+  return o;
+}
+
+/* ============ 畫面 ============ */
+function render() {
+  var a = $('#app'), h = '';
+  var fn = VIEWS[view.name] || VIEWS.map;
+  h = fn();
+  a.innerHTML = h;
+  if (view.after) { var f = view.after; view.after = null; f(); }
+  loadDolls();
+  if (S && view.name !== 'boot' && view.name !== 'login') SND.startMusic(curMusic()); else SND.stopMusic();
+}
+
+function curMusic() { return view.name === 'house' && view.friend ? view.friend.music : S && S.music; }
+var MAPPOS = { land: 1, focus: null };   // 地圖停在哪塊大陸、哪座島
+
+var VIEWS = {
+  boot: function () { return '<div class="spin">載入中…</div>'; },
+
+  login: function () {
+    var tab = view.tab || 'login';
+    var t = '<div class="col" style="padding-top:30px">' +
+      '<h1 class="center">數學闖關島</h1>' +
+      '<div class="tabs" style="justify-content:center"><button data-tab="login" class="' + (tab === 'login' ? 'on' : '') + '">登入</button><button data-tab="reg" class="' + (tab === 'reg' ? 'on' : '') + '">第一次來</button><button data-tab="parent" class="' + (tab === 'parent' ? 'on' : '') + '">家長</button></div>' +
+      '<div class="card col">';
+    if (tab === 'login') t += '<label>暱稱<input id="f-name" maxlength="12" autocomplete="username"></label><label>密碼<input id="f-pw" type="password" autocomplete="current-password"></label><button class="btn main" data-act="login">出發！</button>';
+    if (tab === 'reg') t += '<label>暱稱（朋友會看到）<input id="f-name" maxlength="12"></label><label>密碼（至少 4 個字）<input id="f-pw" type="password" autocomplete="new-password"></label>' +
+      '<label>我是<select id="f-gender"><option value="girl">女生</option><option value="boy">男生</option></select></label>' +
+      '<label>家長密碼（4 個數字，請爸媽設定）<input id="f-pin" inputmode="numeric" maxlength="4" type="password"></label><button class="btn main" data-act="register">建立角色</button>';
+    if (tab === 'parent') t += '<label>孩子的暱稱<input id="f-name" maxlength="12"></label><label>家長密碼<input id="f-pin" inputmode="numeric" maxlength="4" type="password"></label><button class="btn main" data-act="parentLogin">看報表</button>';
+    return t + '</div></div>';
+  },
+
+  pet: function () {
+    var t = '<div class="col" style="padding-top:20px"><h1 class="center">選一隻寵物蛋</h1><p class="center muted">牠會陪你闖關。每破完兩個觀念，牠就會長大一次。</p><div class="grid">';
+    ['fox', 'bunny', 'dragon', 'shiba'].forEach(function (p) {
+      t += '<button class="card item" data-pet="' + p + '" style="cursor:pointer"><div class="pic"><img src="' + petImg(p, 3) + '" alt=""></div><div style="font-size:20px">' + PET_NAME[p] + '</div></button>';
+    });
+    return t + '</div></div>';
+  },
+
+  map: function () {
+    var due = S.dueReviews.length;
+    var t = '<div class="maphead"><div class="top">' + '<div style="width:46px;height:46px;border-radius:50%;overflow:hidden;background:#fff;border:2px solid var(--line)">' + (S.pet ? '<img src="' + petImg(S.pet, S.petStage) + '" style="width:100%" alt="">' : '') + '</div>' +
+      '<h2 style="flex:1">' + esc(S.nickname) + '</h2>' + coinHTML(S.coins) + sfxBtn() + '<button class="btn" data-act="logout" style="min-height:40px;font-size:15px">登出</button></div>';
+    // 三塊大陸：分頁切換；島從下往上走（第 1 座在最下面）
+    var landId = view.land || MAPPOS.land || 1;
+    MAPPOS.land = landId;
+    var land = C.lands.filter(function (l) { return l.id === landId; })[0];
+    t += '<div class="tabs lands">' + C.lands.map(function (l) {
+      return '<button data-land="' + l.id + '" class="' + (l.id === landId ? 'on' : '') + '">' + esc(l.name) + '<small>' + esc(l.grades) + '</small></button>';
+    }).join('') + '</div></div>';
+    if (due) t += '<button class="card row" data-go="review" style="width:100%;cursor:pointer;margin-bottom:12px;background:#FFF8E1;border-color:#E8B64A"><span style="font-size:28px">📬</span><span style="flex:1;text-align:left;font-size:18px">有 ' + due + ' 題複習在等你（答對每題 5 金幣）</span><span>→</span></button>';
+    t += quotaHTML();
+    var cs = C.concepts.filter(function (c) { return c.land === landId; });
+    var n = cs.length, unitH = 250, totalH = n * unitH + 260, gap = unitH / totalH * 100;
+    var focus = cs.some(function (c) { return c.id === MAPPOS.focus; }) ? MAPPOS.focus : null;
+    view.after = function () {
+      var w = $('.world'); if (!w) return;
+      var isle = focus && $('[data-island="' + focus + '"]');
+      if (isle) { var r = isle.getBoundingClientRect(); window.scrollTo(0, Math.max(0, window.scrollY + r.top - (window.innerHeight - r.height) / 2)); }
+      else window.scrollTo(0, Math.max(0, w.offsetTop + w.offsetHeight - window.innerHeight + 80));
+    };
+    t += '<div class="world land' + landId + '" style="aspect-ratio:720/' + totalH + ';background-image:url(' + img(land.bg) + ')">';
+    cs.forEach(function (c, i) {
+      var lv = levelsOf(c.id);
+      var done = lv.filter(function (l) { return S.progress[l.id] && S.progress[l.id].stars; }).length;
+      var top = 100 - (260 / totalH * 100) - (i + 0.35) * gap, left = i % 2 === 0 ? 6 : 52;
+      var label = esc(c.name) + ' <span class="num">' + done + '/' + lv.length + '</span>';
+      t += '<button class="isle' + (c.open ? '' : ' lock') + (done === lv.length ? ' done' : '') + '" style="left:' + left + '%;top:' + top + '%" data-island="' + c.id + '"><img src="' + img('map-' + c.id) + '" alt="' + esc(c.name) + '島">' +
+        (c.open && done < lv.length ? '<div class="pin">▶</div>' : '') + '<span>' + label + '</span></button>';
+    });
+    t += '</div>';
+    return t + navBar('map');
+  },
+
+  levels: function () {
+    var c = C.concepts.filter(function (x) { return x.id === view.concept; })[0];
+    var lv = levelsOf(c.id);
+    var t = topBar(c.name + '島', 'map') + quotaHTML() + '<div class="col">';
+    lv.forEach(function (l, i) {
+      var st = (S.progress[l.id] && S.progress[l.id].stars) || 0;
+      var open = i === 0 || ((S.progress[lv[i - 1].id] || {}).stars > 0);
+      t += '<button class="card lv" ' + (open ? 'data-level="' + l.id + '"' : 'disabled style="opacity:.5"') + '><span class="n num">' + l.n + '</span><span style="flex:1"><span style="font-size:19px">' + esc(l.name) + '</span><br><span class="muted">' + l.stage + '</span></span>' + (open ? (st || newLeft() ? starsHTML(st) : '<span class="muted" style="font-size:14px">明天開</span>') : '🔒') + '</button>';
+    });
+    if (c.land > 1) t += '<p class="muted center">這座島先開 3 關，更多關卡製作中。</p>';
+    return t + '</div>' + navBar('map');
+  },
+
+  play: function () {
+    var P = view.P, q = P.qs[P.i], a = P.cur;
+    var pct = Math.round(100 * P.i / P.qs.length);
+    var t = '<div class="top"><button class="btn" data-act="quit" aria-label="離開">✕</button><div class="qbar" style="flex:1"><i style="width:' + pct + '%"></i></div><span class="num">' + (P.i + 1) + '/' + P.qs.length + '</span></div>';
+    t += '<div class="card col" id="qcard">';
+    if (q.scene && !q.scene.L) t += sceneSVG(q.scene);
+    else if (q.scene) t += balanceSVG(q.scene, a.solved && q.scene.tilt === '?' ? (q.opts.filter(function (o) { return o.ok; })[0].t.indexOf('左') === 0 ? 'L' : '=') : null);
+    t += '<div class="stem">' + mtext(q.stem) + '</div>';
+    if (q.multi) t += '<div class="muted">可以選很多個，選好按「送出」。</div>';
+    t += '<div class="col">';
+    q.opts.forEach(function (o, i) {
+      var cls = 'opt';
+      if (a.solved && o.ok) cls += ' ok';
+      else if (a.out.indexOf(i) >= 0) cls += ' bad';
+      else if (q.multi && a.sel.indexOf(i) >= 0) cls += ' sel';
+      t += '<button class="' + cls + '" data-opt="' + i + '"' + (a.solved ? ' disabled' : '') + '>' + mtext(o.t) + '</button>';
+    });
+    t += '</div>';
+    if (a.showHint) t += '<div class="hint">💡 ' + mtext(q.hint) + '</div>';
+    if (!a.solved) t += '<div class="row">' + (q.multi ? '<button class="btn main" data-act="submitMulti">送出</button>' : '') + (!a.showHint ? '<button class="btn" data-act="hint">💡 提示</button>' : '') + '</div>';
+    else t += '<div class="row" style="justify-content:space-between"><span style="font-size:22px">' + (a.firstOk ? '答對了！🎉' : '這次懂了！👍') + '</span><button class="btn main" data-act="next">下一題 →</button></div>';
+    return t + '</div>';
+  },
+
+  result: function () {
+    var r = view.R;
+    var t = '<div class="col center" style="padding-top:30px"><div class="card col">';
+    if (view.mode === 'review') {
+      t += '<h1>複習完成！</h1><p style="font-size:20px">答對 <span class="num">' + r.right + '</span> / ' + r.total + ' 題</p>';
+    } else {
+      t += '<p class="big">' + starsHTML(r.stars) + '</p><h1>' + (r.stars === 3 ? '太厲害了！' : r.stars === 2 ? '很棒！' : '過關了！') + '</h1>';
+      if (r.stars < 3) t += '<p class="muted">不看提示、一次就答對，就能拿到 3 顆星。</p>';
+    }
+    if (r.coinsEarned) t += '<p style="font-size:22px">獲得 ' + coinHTML(r.coinsEarned) + '</p>';
+    else if (r.coinsWanted) t += '<p class="muted">今天的金幣已經領滿了，明天再來拿！</p>';
+    else if (view.mode !== 'review') t += '<p class="muted">這關之前拿過一樣多的星星，這次沒有金幣。</p>';
+    if (r.conceptDone) t += '<p style="font-size:20px">🏝 整座島都破完了！</p>';
+    if (view.mode !== 'review' && r.firstClear) t += newLeft() ? '<p class="muted">今天還可以挑戰 ' + newLeft() + ' 個新關卡。</p>' : '<p style="font-size:18px">🌙 今天的 ' + (S.dailyNew || 4) + ' 個新關卡都完成了！明天再來，玩過的關卡可以再練習。</p>';
+    if (r.evolved) t += '<div><img src="' + petImg(S.pet, S.petStage) + '" style="width:160px" alt=""><p style="font-size:20px">' + PET_NAME[S.pet] + '長大了！</p></div>';
+    var nxt = null;
+    if (view.mode !== 'review' && view.levelId) {
+      var lv = levelsOf(view.concept), k = lv.map(function (l) { return l.id; }).indexOf(view.levelId);
+      if (k >= 0 && k + 1 < lv.length) nxt = lv[k + 1];
+      if (nxt && !(S.progress[nxt.id] && S.progress[nxt.id].stars) && !newLeft()) nxt = null;
+    }
+    t += '<div class="row" style="justify-content:center"><button class="btn' + (nxt ? '' : ' main') + '" data-go="map">🗺 回地圖</button>' +
+      (nxt ? '<button class="btn main" data-level="' + nxt.id + '">下一關 →</button>' : '') + '</div></div></div>';
+    return t;
+  },
+
+  shop: function () {
+    var tab = view.tab || 'outfit';
+    var tabs = [['outfit', '衣服'], ['hair', '髮型'], ['head', '頭飾'], ['back', '背飾'], ['home', '屋內家具'], ['yard', '小島庭院'], ['music', '音樂']];
+    var t = topBar('商城', 'map') + '<div class="tabs" style="margin-bottom:12px">' + tabs.map(function (x) { return '<button data-tab="' + x[0] + '" class="' + (tab === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div class="grid">';
+    var me = S.look, g = me.gender === 'boy' ? 'boy' : 'girl';
+    C.catalog.filter(function (c) { return c.slot === tab && (!c.gender || c.gender === g); }).forEach(function (it) {
+      var own = S.owned.indexOf(it.id) >= 0;
+      var pic = it.slot === 'music' ? '<div class="disc">♫</div>' : it.img ? '<img src="' + img(it.img) + '" alt="">' : it.svg === 'halo' ? '<svg viewBox="0 0 110 60" width="104" height="56"><ellipse cx="55" cy="30" rx="46" ry="14" fill="none" stroke="#FFE9A8" stroke-width="12" opacity=".7"/><ellipse cx="55" cy="30" rx="46" ry="14" fill="none" stroke="#FFC93C" stroke-width="6"/></svg>' :
+        it.slot === 'hair' ? '<div style="margin-top:-18px">' + dollHTML({ gender: g, hair: it.hair, skin: me.skin, face: 'smile', outfit: me.outfit }, 150) + '</div>' :
+        '<div style="margin-top:6px">' + dollHTML({ gender: g, hair: me.hair, skin: me.skin, face: 'smile', outfit: it.id }, 92) + '</div>';
+      var act = own ? '<span class="muted">已擁有</span>' : it.price < 0 ? '<span class="muted">破關獎勵</span>' :
+        '<button class="btn gold" data-buy="' + it.id + '" ' + (S.coins < it.price ? 'disabled' : '') + '><span class="num">' + it.price + '</span> 買</button>';
+      if (it.slot === 'music') act = '<button class="pill" data-preview="' + it.id + '">▶ 試聽</button>' + act;
+      t += '<div class="card item"><div class="pic">' + pic + '</div><div style="font-size:17px">' + esc(it.name) + '</div>' + act + '</div>';
+    });
+    return t + '</div>' + navBar('shop');
+  },
+
+  dress: function () {
+    var L = view.look || (view.look = JSON.parse(JSON.stringify(S.look)));
+    function pills(label, key, list) {
+      return '<div class="row"><span style="width:44px">' + label + '</span>' + list.map(function (x) { return '<button class="pill' + (String(L[key]) === String(x[0]) ? ' on' : '') + '" data-look="' + key + '" data-val="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
+    }
+    function owned(slot, none) {
+      var l = none ? [['none', none]] : [];
+      C.catalog.filter(function (c) { return c.slot === slot && S.owned.indexOf(c.id) >= 0; }).forEach(function (c) { l.push([c.id, c.name]); });
+      return l;
+    }
+    var t = topBar('換裝', 'map') + '<div class="row" style="align-items:flex-start">' +
+      '<div class="card" style="padding:6px">' + dollHTML(L, 260) + '</div><div class="col" style="flex:1;min-width:260px">' +
+      pills('髮型', 'hair', HAIRS[L.gender].concat(C.catalog.filter(function (c) { return c.slot === 'hair' && c.gender === L.gender && S.owned.indexOf(c.id) >= 0; }).map(function (c) { return [c.hair, c.name]; }))) +
+      pills('膚色', 'skin', [[0, '自然'], [1, '小麥']]) +
+      pills('表情', 'face', [['smile', '微笑'], ['laugh', '大笑'], ['wink', '眨眼']]) +
+      pills('衣服', 'outfit', owned('outfit')) +
+      pills('頭飾', 'head', owned('head', '不戴')) +
+      pills('背飾', 'back', owned('back', '不背')) +
+      '<p class="muted">想要更多衣服和飾品？去商城看看。</p></div></div>' +
+      '<div class="savebar"><button class="btn main" data-act="saveLook" style="width:100%">儲存</button></div>';
+    return t + navBar('dress');
+  },
+
+  house: function () {
+    var who = view.friend || { nickname: S.nickname, look: S.look, pet: S.pet, petStage: S.petStage, house: S.house, music: S.music };
+    var mine = !view.friend, area = view.area || 'yard';
+    var t = topBar(mine ? '我的小屋' : esc(who.nickname) + ' 的小屋', mine ? 'map' : 'friends');
+    t += '<div class="tabs" style="margin-bottom:10px"><button data-area="yard" class="' + (area === 'yard' ? 'on' : '') + '">小島</button><button data-area="room" class="' + (area === 'room' ? 'on' : '') + '">屋子裡</button></div>';
+    t += houseHTML(who, mine, area);
+    var playing = SND.tracks[who.music] ? who.music : 'cozy';
+    t += '<div class="row" style="justify-content:space-between;margin-top:8px"><span class="muted">♫ ' + esc(SND.tracks[playing].name) + '</span><button class="pill' + (SND.music ? ' on' : '') + '" data-act="music">🎵 音樂：' + (SND.music ? '開' : '關') + '</button></div>';
+    if (mine && area === 'room' && view.jb) {
+      var mine_tr = ['cozy'].concat(C.catalog.filter(function (c) { return c.slot === 'music' && S.owned.indexOf(c.id) >= 0; }).map(function (c) { return c.id; }));
+      t += '<div class="card col" id="jbcard" style="margin-top:12px"><h2>🎶 點唱機</h2><div class="row">' + mine_tr.map(function (id) {
+        return '<button class="pill' + (playing === id ? ' on' : '') + '" data-music="' + id + '">' + esc(SND.tracks[id].name) + '</button>';
+      }).join('') + '</div><p class="muted">選一首當整個遊戲的背景音樂（右上角 ♫ 可以開關），朋友來參觀你的小屋也會聽到。想要更多曲子？去商城的「音樂」看看。</p></div>';
+    }
+    view.after = function () { var sl = $('.dollslot'); if (sl) sl.innerHTML = dollHTML(who.look, Math.max(40, sl.offsetWidth)); if (mine) bindHouseDrag(area); var jb = $('#jbcard'); if (jb && view.jbScroll) { view.jbScroll = false; jb.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
+    if (mine) {
+      var slot = area === 'room' ? 'home' : 'yard';
+      var furn = C.catalog.filter(function (c) { return c.slot === slot && S.owned.indexOf(c.id) >= 0; });
+      t += '<div class="card col" style="margin-top:14px"><h2>' + (area === 'room' ? '擺家具' : '佈置小島') + '</h2>' + (furn.length ? '<div class="row">' + furn.map(function (c) {
+        var on = houseItems(S).some(function (it) { return it.id === c.id; });
+        return '<button class="pill' + (on ? ' on' : '') + '" data-furn="' + c.id + '">' + esc(c.name) + '</button>';
+      }).join('') + '</div><p class="muted">按名字可以放上去或收起來；放上去以後，按住就能拖到別的位置。</p>' : '<p class="muted">還沒有' + (area === 'room' ? '家具' : '庭院小物') + '。闖關拿金幣，去商城買吧！</p>') + '</div>';
+      if (area === 'room') t += '<div class="card row" style="margin-top:12px;opacity:.6"><span style="flex:1">擴建第二個房間</span><span class="muted">即將開放</span></div>';
+    } else {
+      t += '<div class="row" style="justify-content:center;margin-top:14px"><button class="btn gold" data-like="' + who.id + '" ' + (who.likedToday ? 'disabled' : '') + '>👍 ' + (who.likedToday ? '今天按過讚了' : '按讚') + '</button></div>';
+    }
+    return t + navBar(mine ? 'house' : 'friends');
+  },
+
+  friends: function () {
+    var t = topBar('朋友', 'map');
+    if (!view.list) { call('friends').then(function (l) { view.list = l; render(); }).catch(fail); return t + '<div class="spin">找朋友中…</div>' + navBar('friends'); }
+    if (!view.list.length) return t + '<p class="muted center">還沒有其他朋友加入。</p>' + navBar('friends');
+    t += '<div class="col">';
+    view.list.forEach(function (f, i) {
+      t += '<button class="card row" data-friend="' + i + '" style="cursor:pointer;text-align:left"><div style="width:84px;height:90px;overflow:hidden">' + dollHTML(f.look, 84) + '</div>' +
+        '<div style="flex:1"><div style="font-size:19px">' + esc(f.nickname) + '</div><div class="muted">' + (f.pet ? PET_NAME[f.pet] + '・' + STAGE_LABEL[f.petStage - 1] : '還沒選寵物') + '</div></div><span>👍 <span class="num">' + f.likes + '</span></span></button>';
+    });
+    return t + '</div>' + navBar('friends');
+  },
+
+  parent: function () {
+    var R = view.R;
+    var t = '<div class="top"><button class="btn" data-act="parentOut">←</button><h2 style="flex:1">' + esc(R.nickname) + ' 的學習報表</h2></div><div class="col">';
+    t += '<div class="card"><div class="row" style="justify-content:space-around;text-align:center">' +
+      '<div><div class="num" style="font-size:28px">' + R.activeDays.length + '</div><div class="muted">近 14 天練習天數</div></div>' +
+      '<div><div class="num" style="font-size:28px">' + R.answered + '</div><div class="muted">答題數</div></div>' +
+      '<div><div class="num" style="font-size:28px">' + (R.correctRate == null ? '—' : R.correctRate + '%') + '</div><div class="muted">第一次就答對</div></div>' +
+      '<div><div class="num" style="font-size:28px">' + R.reviewsDue + '</div><div class="muted">待複習</div></div></div>' +
+      '<p class="muted center">最後一次練習：' + (R.lastPlayed || '還沒開始') + '</p></div>';
+    t += '<div class="card col"><h2>卡在哪個錯誤觀念（近 14 天）</h2>';
+    if (!R.top.length) t += '<p class="muted">目前沒有明顯的錯誤觀念。</p>';
+    R.top.slice(0, 4).forEach(function (m) {
+      var d = C.misconceptions[m.code] || {};
+      t += '<div style="border-left:5px solid var(--bad);padding:4px 12px"><div style="font-size:18px">' + esc(d.name || m.code) + '　<span class="muted">錯 ' + m.count + ' 次</span></div><div class="muted">例如：' + esc(d.example || '') + '</div><div>陪練方法：' + esc(d.tip || '') + '</div></div>';
+    });
+    t += '</div><div class="card col"><h2>地圖進度</h2><table>';
+    C.concepts.filter(function (c) { return c.open && levelsOf(c.id).some(function (l) { return (R.progress[l.id] || {}).stars; }); }).forEach(function (c) {
+      t += '<tr><th colspan="2" style="padding-top:14px">' + esc(c.name) + '島</th></tr>';
+      levelsOf(c.id).forEach(function (l) { var st = (R.progress[l.id] || {}).stars || 0; t += '<tr><td>' + l.n + '. ' + esc(l.name) + '</td><td>' + starsHTML(st) + '</td></tr>'; });
+    });
+    var locked = C.concepts.filter(function (c) { return !c.open; }).length;
+    if (!C.concepts.some(function (c) { return levelsOf(c.id).some(function (l) { return (R.progress[l.id] || {}).stars; }); })) t += '<tr><td class="muted">還沒有開始闖關。</td></tr>';
+    t += '</table>' + (locked ? '<p class="muted">還有 ' + locked + ' 座島沒開放。</p>' : '') + '</div>';
+    t += '<div class="card col"><h2>實體獎勵</h2><p class="muted">孩子達成目標時，app 會告訴他有獎勵。兌現由您決定。</p>';
+    R.rewards.forEach(function (w, i) { t += '<div class="row"><span style="flex:1">' + esc(goalLabel(w.goal)) + '：' + esc(w.text) + '</span><button class="btn" data-delreward="' + i + '">刪除</button></div>'; });
+    var open = C.concepts.filter(function (c) { return c.open; });
+    t += '<label>目標<select id="r-goal">' + open.map(function (c) { return '<option value="concept:' + c.id + '">破完「' + esc(c.name) + '」島</option>'; }).join('') +
+      C.levels.filter(function (l) { return conceptOf(l.concept).open; }).map(function (l) { return '<option value="level:' + l.id + '">' + esc(conceptOf(l.concept).name) + '第 ' + l.n + ' 關拿到 3 顆星</option>'; }).join('') + '</select></label>' +
+      '<label>獎勵內容<input id="r-text" maxlength="40" placeholder="例如：週末去公園玩"></label><button class="btn main" data-act="addReward">新增獎勵</button></div>';
+    return t + '</div>';
+  }
+};
+
+function levelsOf(cid) { return C.levels.filter(function (l) { return l.concept === cid; }).sort(function (a, b) { return a.n - b.n; }); }
+function levelOf(id) { return C.levels.filter(function (x) { return x.id === id; })[0]; }
+function conceptOf(id) { return C.concepts.filter(function (x) { return x.id === id; })[0]; }
+function goalLabel(g) {
+  var c = /^concept:(\w+)$/.exec(g); if (c) return '破完「' + (conceptOf(c[1]) || {}).name + '」島';
+  var m = /^level:(\w+)$/.exec(g); if (m) { var l = levelOf(m[1]); return l ? conceptOf(l.concept).name + '第 ' + l.n + ' 關 3 顆星' : g; }
+  return g;
+}
+function rewardsFor(goalHit) { return (S.rewards || []).filter(function (w) { return goalHit(w.goal); }); }
+
+/* 小屋分兩區：小島（庭院小物）和屋子裡（家具）。位置用場景寬高的百分比：x 是中心、y 是底部 */
+var SPOT = {
+  // 屋子裡（room-1 場景，地板從 67.5% 往下）
+  bed: [24, 86, 30], desk: [75, 81, 19], shelf: [88, 74, 11], lamp: [60, 76, 6.5], plant: [11, 77, 8.5], rug: [50, 99, 40],
+  // 小島（island-home 場景，草地是一個橢圓）
+  telescope: [90, 92, 9], slide: [74, 99, 17], beanbag: [60, 99, 12], fishbowl: [33, 99, 7], toybox: [16, 99, 11],
+  'yard-treehouse': [24, 51, 14], 'yard-balloon': [79, 53, 9], 'yard-pond': [42, 59, 13], 'yard-campfire': [70, 59, 7], 'yard-seesaw': [62, 56, 11],
+  'yard-flowers': [31, 52, 9], 'yard-mailbox': [41, 49.5, 5.5], 'yard-bench': [68, 58, 12], 'yard-swing': [34, 58.5, 13], 'yard-pethouse': [73, 51, 10]
+};
+var AREA = {
+  room: { bg: 'room-1', doll: [47, 93, 21], pet: [64, 94, 12], zoom: false },
+  yard: { bg: 'island-home', doll: [50, 61.5, 13.5], pet: [59, 61, 8], zoom: true }
+};
+function areaOf(id) { var it = itemOf(id); return it && it.slot === 'yard' ? 'yard' : 'room'; }
+function clampSpot(area, x, y, w) {
+  if (area === 'room') {                       // 梯形地板：越後面越窄
+    y = Math.max(72, Math.min(99, y));
+    var k = (100 - y) / 32.5, lo = 14 * k + w / 2, hi = 100 - 14 * k - w / 2;
+    return [Math.max(lo, Math.min(hi, x)), y];
+  }
+  y = Math.max(46, Math.min(60, y));            // 草地橢圓
+  var half = 28 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 53) / 9, 2))) - w / 2;
+  return [Math.max(50 - half, Math.min(50 + half, x)), y];
+}
+function houseItems(who) {
+  return (who.house || []).map(function (h) {
+    var id = typeof h === 'string' ? h : h.id, d = SPOT[id];
+    if (!d) return null;
+    return { id: id, area: areaOf(id), x: typeof h === 'object' && h.x != null ? h.x : d[0], y: typeof h === 'object' && h.y != null ? h.y : d[1], w: d[2] };
+  }).filter(Boolean);
+}
+function houseHTML(who, mine, area) {
+  var A = AREA[area], items = houseItems(who).filter(function (it) { return it.area === area; });
+  var t = '<div class="house ' + area + '" id="house"><div class="stage' + (A.zoom ? ' zoom' : '') + '" id="stage"><img class="bg" src="' + img(A.bg) + '" alt="">';
+  if (area === 'room') t += '<button class="jukebox" data-act="jukebox" aria-label="點唱機"><img src="' + img('home-jukebox') + '" alt=""></button>';
+  var all = items.map(function (it) { return { kind: 'fur', it: it, y: it.id === 'rug' ? -1 : it.y }; });
+  all.push({ kind: 'doll', y: A.doll[1] });
+  if (who.pet) all.push({ kind: 'pet', y: A.pet[1] });
+  all.sort(function (a, b) { return a.y - b.y; });
+  all.forEach(function (o) {
+    if (o.kind === 'doll') t += '<div class="dollslot" style="left:' + (A.doll[0] - A.doll[2] / 2) + '%;bottom:' + (100 - A.doll[1]) + '%;width:' + A.doll[2] + '%"></div>';
+    else if (o.kind === 'pet') t += '<img class="fur" src="' + petImg(who.pet, who.petStage) + '" style="left:' + (A.pet[0] - A.pet[2] / 2) + '%;bottom:' + (100 - A.pet[1]) + '%;width:' + A.pet[2] + '%" alt="">';
+    else {
+      var it = o.it, sq = it.id === 'rug' ? 'transform:scaleY(.42);transform-origin:bottom;' : '';
+      t += '<img class="fur' + (mine ? ' drag' : '') + '" data-fid="' + it.id + '" src="' + img(it.id.indexOf('yard-') === 0 ? it.id : 'home-' + it.id) + '" style="' + sq + 'left:' + (it.x - it.w / 2) + '%;bottom:' + (100 - it.y) + '%;width:' + it.w + '%" alt="" draggable="false">';
+    }
+  });
+  if (area === 'yard') t += '<button class="door" data-area="room" aria-label="進到屋子裡"></button>';
+  t += '</div>';
+  if (area === 'yard') t += '<button class="btn enter" data-area="room">進到屋子裡 →</button>';
+  return t + '</div>';
+}
+function bindHouseDrag(area) {
+  var stage = $('#stage'); if (!stage) return;
+  var cur = null;
+  stage.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest('.drag'); if (!el) return;
+    e.preventDefault(); el.setPointerCapture(e.pointerId);
+    cur = { el: el, id: el.dataset.fid, r: stage.getBoundingClientRect(), w: parseFloat(el.style.width), sx: e.clientX, sy: e.clientY };
+    el.classList.add('lift');
+  });
+  stage.addEventListener('pointermove', function (e) {
+    if (!cur) return;
+    if (Math.abs(e.clientX - cur.sx) + Math.abs(e.clientY - cur.sy) < 4 && cur.x == null) return;
+    var x = (e.clientX - cur.r.left) / cur.r.width * 100, y = (e.clientY - cur.r.top) / cur.r.height * 100 + 2;
+    var p = clampSpot(area, x, y, cur.w); cur.x = p[0]; cur.y = p[1];
+    cur.el.style.left = (p[0] - cur.w / 2) + '%'; cur.el.style.bottom = (100 - p[1]) + '%';
+  });
+  var end = function () {
+    if (!cur) return;
+    var c = cur; cur = null; c.el.classList.remove('lift');
+    if (c.x == null) return;
+    var items = houseItems(S).map(function (it) { return { id: it.id, x: it.id === c.id ? Math.round(c.x * 10) / 10 : it.x, y: it.id === c.id ? Math.round(c.y * 10) / 10 : it.y }; });
+    S.house = items; render();
+    call('setHouse', { house: items }).then(function (st) { S = st; }).catch(fail);
+  };
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+}
+
+/* ============ 答題流程 ============ */
+function quotaHTML() {
+  var used = Math.min(S.todayNew || 0, S.dailyNew || 4), cap = S.dailyNew || 4;
+  var dots = ''; for (var i = 0; i < cap; i++) dots += '<i class="' + (i < used ? 'on' : '') + '"></i>';
+  return '<div class="quota"><span>今天的新關卡</span><span class="qdots">' + dots + '</span><span class="num">' + used + '/' + cap + '</span>' +
+    (used >= cap ? '<span class="muted">明天再來！玩過的關卡可以再玩</span>' : '') + '</div>';
+}
+function newLeft() { return Math.max(0, (S.dailyNew || 4) - (S.todayNew || 0)); }
+function startLevel(levelId) {
+  var played = S.progress[levelId] && S.progress[levelId].stars;
+  if (!played && !newLeft()) return toast('今天的 ' + (S.dailyNew || 4) + ' 個新關卡都完成了！明天再來挑戰新關卡，玩過的關卡可以再玩。', 4000);
+  var qs = C.questions.filter(function (q) { return q.level === levelId; }).map(function (q) { return prepare(q, !!played); });
+  go('play', { P: { mode: 'level', levelId: levelId, qs: qs, i: 0, log: [], cur: newCur() } });
+}
+function startReview() {
+  var ids = S.dueReviews.slice(0, 8);
+  var qs = ids.map(function (id) { return C.questions.filter(function (q) { return q.id === id; })[0]; }).filter(Boolean).map(function (q) { return prepare(q, true); });
+  if (!qs.length) return toast('今天沒有要複習的題目');
+  go('play', { P: { mode: 'review', qs: qs, i: 0, log: [], cur: newCur() } });
+}
+function newCur() { return { tries: 0, out: [], sel: [], showHint: false, usedHint: false, solved: false, firstOk: false, first: null }; }
+
+function judge(idx) {
+  var P = view.P, q = P.qs[P.i], a = P.cur;
+  if (a.solved) return;
+  var ok, mis = '', label;
+  if (q.multi) {
+    var picked = a.sel.slice().sort();
+    ok = q.opts.every(function (o, i) { return o.ok === (picked.indexOf(i) >= 0); });
+    if (!ok) { var w = q.opts.filter(function (o, i) { return o.ok !== (picked.indexOf(i) >= 0); })[0]; mis = w ? w.m : ''; }
+    label = picked.map(function (i) { return q.opts[i].t; }).join('|');
+  } else {
+    ok = q.opts[idx].ok; mis = ok ? '' : q.opts[idx].m; label = q.opts[idx].t;
+  }
+  a.tries++;
+  if (a.first === null) a.first = { choice: label, correct: ok, misconception: mis };
+  SND.fx(ok ? 'ok' : 'bad');
+  if (ok) {
+    a.solved = true; a.firstOk = a.tries === 1 && !a.usedHint;
+  } else {
+    if (!q.multi) a.out.push(idx); else a.sel = [];
+    a.showHint = true;
+    if (!q.multi && q.opts.length - a.out.length === 1) { a.solved = true; }
+  }
+  render();
+  if (!ok) { var c = $('#qcard'); if (c) c.classList.add('shake'); }
+}
+function nextQ() {
+  var P = view.P, q = P.qs[P.i], a = P.cur;
+  P.log.push({ qid: q.id, levelId: q.level, choice: a.first.choice, correct: a.first.correct, misconception: a.first.misconception, usedHint: a.usedHint, score: a.firstOk ? 1 : (a.tries <= 2 ? 0.5 : 0) });
+  P.i++; P.cur = newCur();
+  if (P.i < P.qs.length) return render();
+  finishPlay(P);
+}
+function finishPlay(P) {
+  $('#app').innerHTML = '<div class="spin">存檔中…</div>';
+  var beforeStage = S.petStage;
+  var attempts = P.log.map(function (l) { return { qid: l.qid, levelId: l.levelId, choice: l.choice, correct: l.correct, misconception: l.misconception, usedHint: l.usedHint }; });
+  if (P.mode === 'review') {
+    call('finishReview', { attempts: attempts }).then(function (st) {
+      S = st; SND.fx('win'); go('result', { mode: 'review', R: { right: attempts.filter(function (a) { return a.correct; }).length, total: attempts.length, coinsEarned: st.result.coinsEarned, coinsWanted: st.result.coinsWanted } });
+    }).catch(fail);
+    return;
+  }
+  var score = P.log.reduce(function (s, l) { return s + l.score; }, 0), n = P.log.length;
+  var stars = score >= n - 0.5 ? 3 : score >= n * 0.66 ? 2 : 1;
+  call('finishLevel', { levelId: P.levelId, stars: stars, attempts: attempts }).then(function (st) {
+    S = st; var r = st.result; r.evolved = S.petStage > beforeStage;
+    var cid = levelOf(P.levelId).concept;
+    var c0 = C.concepts.filter(function (x) { return x.id === cid; })[0];
+    MAPPOS.land = c0 ? c0.land : MAPPOS.land; MAPPOS.focus = cid;
+    go('result', { mode: 'level', R: r, concept: cid, levelId: P.levelId });
+    SND.fx('win'); if (r.coinsEarned) setTimeout(function () { SND.fx('coin'); }, 650); if (r.evolved) setTimeout(function () { SND.fx('grow'); }, 1200);
+    var hit = rewardsFor(function (g) { return (g === 'level:' + P.levelId && r.stars === 3) || (r.conceptDone && g === 'concept:' + cid); });
+    if (hit.length) setTimeout(function () { toast('🎁 你達成爸媽的獎勵：' + hit[0].text + '！快去告訴他們', 5000); }, 600);
+  }).catch(fail);
+}
+
+
+/* ============ 音效與小屋音樂（全部用 Web Audio 即時合成，不用音檔） ============ */
+var SND = (function () {
+  var ctx = null, master = null, prefs = { sfx: true, music: true };
+  try { var p = JSON.parse(localStorage.getItem('mq_sound') || 'null'); if (p) prefs = p; } catch (e) {}
+  function save() { try { localStorage.setItem('mq_sound', JSON.stringify(prefs)); } catch (e) {} }
+  function ac() {
+    if (!ctx) {
+      var A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+      try { ctx = new A(); } catch (e) { return null; }
+      master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function hz(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+  function tone(n, t0, dur, type, vol, dest, slideTo) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(hz(n), t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(hz(slideTo), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.25, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(dest || master); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  // [音高, 開始秒, 長度秒, 波形, 音量, 滑到的音高]
+  var FX = {
+    tap:  [[84, 0, 0.05, 'triangle', 0.10]],
+    ok:   [[76, 0, 0.12, 'triangle', 0.28], [79, 0.08, 0.12, 'triangle', 0.28], [84, 0.16, 0.30, 'triangle', 0.30]],
+    bad:  [[60, 0, 0.28, 'triangle', 0.22, 52]],
+    hint: [[88, 0, 0.10, 'sine', 0.16], [91, 0.07, 0.18, 'sine', 0.14]],
+    coin: [[83, 0, 0.07, 'square', 0.10], [88, 0.07, 0.22, 'square', 0.10]],
+    buy:  [[83, 0, 0.07, 'square', 0.10], [88, 0.07, 0.12, 'square', 0.10], [91, 0.16, 0.10, 'triangle', 0.18], [96, 0.24, 0.30, 'triangle', 0.18]],
+    win:  [[72, 0, 0.14, 'triangle', 0.28], [76, 0.13, 0.14, 'triangle', 0.28], [79, 0.26, 0.14, 'triangle', 0.28], [84, 0.39, 0.45, 'triangle', 0.32], [88, 0.39, 0.45, 'sine', 0.14]],
+    grow: [[72, 0, 0.12, 'sine', 0.2], [79, 0.1, 0.12, 'sine', 0.2], [84, 0.2, 0.12, 'sine', 0.2], [88, 0.3, 0.12, 'sine', 0.2], [91, 0.4, 0.12, 'sine', 0.2], [96, 0.5, 0.6, 'triangle', 0.24]]
+  };
+  function fx(name) {
+    if (!prefs.sfx || !FX[name] || !ac()) return;
+    var t = ctx.currentTime + 0.01;
+    FX[name].forEach(function (x) { tone(x[0], t + x[1], x[2], x[3], x[4], null, x[5]); });
+  }
+
+  // 小屋音樂：每首用 [音高, 幾個八分音符] 寫，0 是休止。之後商城可以加買新曲子。
+  // 每首用 [音高(MIDI), 幾個八分音符] 寫，0 是休止；chords 是每小節的和弦，拿來產生和弦伴奏
+  var TRACKS = {
+    cozy: {
+      name: '小屋午後', bpm: 92, bar: 8,
+      lead: [[76,2],[79,2],[84,2],[79,2], [81,3],[79,1],[76,4], [77,2],[81,2],[84,2],[81,2], [79,3],[77,1],[74,4],
+             [76,2],[79,2],[84,2],[86,2], [88,3],[86,1],[84,2],[81,2], [81,2],[84,2],[83,2],[86,2], [84,6],[0,2]],
+      bass: [[48,2],[55,2],[60,2],[55,2], [45,2],[52,2],[57,2],[52,2], [41,2],[48,2],[53,2],[48,2], [43,2],[50,2],[55,2],[50,2],
+             [48,2],[55,2],[60,2],[55,2], [45,2],[52,2],[57,2],[52,2], [41,2],[48,2],[43,2],[50,2], [48,2],[55,2],[60,4]],
+      bell: [[0,8],[0,6],[91,2], [0,8],[0,6],[86,2], [0,8],[0,6],[91,2], [0,8],[0,4],[96,4]]
+    },
+    'm-lullaby': {   // 3/4 拍，八音盒：高八度、每個音自己慢慢消失
+      name: '八音盒搖籃曲', bpm: 132, bar: 6, leadWave: 'sine', leadDecay: 1.4, leadUp: 12, leadVol: 0.13,
+      lead: [[84,2],[81,2],[77,2], [79,2],[76,2],[72,2], [74,2],[77,2],[81,2], [79,6],
+             [77,2],[82,2],[86,2], [84,2],[81,2],[77,2], [79,2],[81,1],[79,1],[76,2], [77,6]],
+      bass: [[53,2],[60,2],[57,2], [48,2],[55,2],[52,2], [50,2],[57,2],[53,2], [48,2],[55,2],[52,2],
+             [46,2],[53,2],[50,2], [53,2],[60,2],[57,2], [48,2],[55,2],[52,2], [53,2],[60,2],[65,2]],
+      bassVol: 0.13
+    },
+    'm-adventure': {  // 快節奏，方波主旋律＋跳跳的低音
+      name: '活潑冒險曲', bpm: 150, bar: 8, leadWave: 'square', leadVol: 0.07, bassWave: 'triangle', bassVol: 0.2, bassShort: true,
+      lead: [[79,1],[79,1],[83,1],[86,1],[83,2],[79,2], [81,1],[83,1],[84,1],[83,1],[81,2],[79,2],
+             [76,1],[79,1],[84,2],[83,1],[84,1],[88,2], [86,2],[81,2],[78,2],[74,2],
+             [79,1],[79,1],[83,1],[86,1],[91,2],[86,2], [88,1],[86,1],[83,1],[79,1],[76,2],[79,2],
+             [84,2],[83,2],[81,2],[78,2], [79,4],[0,2],[74,1],[78,1]],
+      bass: [[43,1],[55,1],[43,1],[55,1],[43,1],[55,1],[43,1],[55,1], [43,1],[55,1],[43,1],[55,1],[43,1],[55,1],[43,1],[55,1],
+             [48,1],[60,1],[48,1],[60,1],[48,1],[60,1],[48,1],[60,1], [50,1],[62,1],[50,1],[62,1],[50,1],[62,1],[50,1],[62,1],
+             [43,1],[55,1],[43,1],[55,1],[43,1],[55,1],[43,1],[55,1], [52,1],[64,1],[52,1],[64,1],[52,1],[64,1],[52,1],[64,1],
+             [48,1],[60,1],[48,1],[60,1],[50,1],[62,1],[50,1],[62,1], [43,1],[55,1],[43,1],[55,1],[43,2],[0,2]]
+    },
+    'm-beach': {      // 慢慢搖，後半拍刷烏克麗麗和弦
+      name: '海邊夏威夷風', bpm: 104, bar: 8, strum: true,
+      lead: [[0,1],[76,1],[79,2],[81,1],[79,1],[76,2], [72,2],[76,2],[76,1],[74,1],[72,2],
+             [77,1],[77,1],[81,2],[84,2],[81,2], [79,4],[0,2],[74,1],[76,1],
+             [79,1],[79,1],[79,1],[81,1],[84,2],[79,2], [81,2],[77,2],[81,1],[79,1],[77,2],
+             [74,1],[76,1],[77,1],[79,1],[83,2],[74,2], [72,6],[0,2]],
+      bass: [[48,4],[55,4], [45,4],[52,4], [41,4],[48,4], [43,4],[50,4], [48,4],[55,4], [41,4],[48,4], [43,4],[50,4], [48,4],[48,4]],
+      chords: [[60,64,67],[57,60,64],[57,60,65],[55,59,62],[60,64,67],[57,60,65],[55,59,62,65],[60,64,67]]
+    },
+    'm-cloud': {      // 軟軟的和弦墊底＋高音鈴聲琶音
+      name: '雲端夢幻曲', bpm: 84, bar: 8, pad: true, arp: [0, 1, 2, 3, 2, 1, 2, 3],
+      lead: [[0,8],[85,4],[81,4], [0,8],[78,4],[81,4], [0,8],[83,4],[78,4], [0,8],[76,8]],
+      bass: [[50,8],[47,8],[43,8],[45,8],[50,8],[47,8],[43,8],[45,8]], bassVol: 0.16,
+      leadWave: 'sine', leadVol: 0.12, leadDecay: 2.2,
+      chords: [[62,66,69,73],[59,62,66,69],[55,59,62,66],[57,61,64,69],[62,66,69,73],[59,62,66,69],[55,59,62,66],[57,61,64,69]]
+    }
+  };
+  var play = null;   // { id, timer, next, step, events }
+  function expand(seq, voice) {
+    var out = [], pos = 0;
+    seq.forEach(function (x) { if (x[0]) out.push({ s: pos, n: x[0], len: x[1], v: voice }); pos += x[1]; });
+    return { ev: out, len: pos };
+  }
+  var previewTimer = null;
+  function startMusic(id, preview) {
+    id = TRACKS[id] ? id : 'cozy';
+    if (!preview && previewTimer) return;   // 試聽中，不被重畫打斷
+    if (!preview && !prefs.music) return stopMusic();
+    if (play && play.id === id) return;
+    stopMusic();
+    if (!ac()) return;
+    var tr = TRACKS[id], st = 60 / tr.bpm / 2;
+    var L = expand(tr.lead, 'lead'), B = expand(tr.bass || [], 'bass'), C = expand(tr.bell || [], 'bell');
+    var evs = L.ev.concat(B.ev, C.ev), len = Math.max(L.len, B.len, C.len);
+    (tr.chords || []).forEach(function (ch, b) {
+      var s0 = b * tr.bar;
+      if (tr.pad) ch.forEach(function (n) { evs.push({ s: s0, n: n, len: tr.bar, v: 'pad' }); });
+      if (tr.strum) for (var k = 1; k < tr.bar; k += 2) ch.forEach(function (n, q) { evs.push({ s: s0 + k, n: n, len: 1, v: 'strum', d: q * 0.018 }); });
+      if (tr.arp) tr.arp.forEach(function (q, k) { evs.push({ s: s0 + k, n: ch[q % ch.length] + 12, len: 1, v: 'arp' }); });
+      len = Math.max(len, s0 + tr.bar);
+    });
+    var bus = ctx.createGain(); bus.gain.value = 0.0001; bus.connect(master);
+    bus.gain.exponentialRampToValueAtTime(0.7, ctx.currentTime + 1.2);
+    var loopLen = len * st, nextT = ctx.currentTime + 0.1;
+    function scheduleLoop(t0) {
+      evs.forEach(function (e) {
+        var t = t0 + e.s * st;
+        if (e.v === 'lead') tone(e.n + (tr.leadUp || 0), t, tr.leadDecay || e.len * st * 0.95, tr.leadWave || 'triangle', tr.leadVol || 0.16, bus);
+        else if (e.v === 'bass') tone(e.n, t, tr.bassShort ? st * 0.6 : e.len * st * 0.9, tr.bassWave || 'sine', tr.bassVol || 0.22, bus);
+        else if (e.v === 'pad') tone(e.n, t, e.len * st + 0.4, 'sine', 0.035, bus);
+        else if (e.v === 'strum') tone(e.n, t + e.d, 0.28, 'triangle', 0.06, bus);
+        else if (e.v === 'arp') tone(e.n, t, 0.9, 'sine', 0.05, bus);
+        else tone(e.n, t, 1.2, 'sine', 0.07, bus);
+      });
+    }
+    play = { id: id, bus: bus };
+    // 一次排好一整輪，快播完前 1.5 秒再排下一輪 → 無縫循環
+    play.timer = setInterval(function () {
+      if (ctx.currentTime > nextT - 1.5) { scheduleLoop(nextT); nextT += loopLen; }
+    }, 200);
+    scheduleLoop(nextT); nextT += loopLen;
+  }
+  function stopMusic(force) {
+    if (previewTimer && !force) return;
+    if (!play) return;
+    clearInterval(play.timer);
+    var b = play.bus; try { b.gain.cancelScheduledValues(ctx.currentTime); b.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15); setTimeout(function () { b.disconnect(); }, 800); } catch (e) {}
+    play = null;
+  }
+  return {
+    fx: fx, startMusic: startMusic, stopMusic: stopMusic, tracks: TRACKS,
+    preview: function (id) {
+      clearTimeout(previewTimer); previewTimer = null; stopMusic(true);
+      previewTimer = setTimeout(function () { previewTimer = null; stopMusic(true); startMusic(curMusic()); }, 10000);
+      startMusic(id, true);
+    },
+    previewing: function () { return !!previewTimer && play && play.id; },
+    get sfx() { return prefs.sfx; }, get music() { return prefs.music; },
+    toggle: function (k) { prefs[k] = !prefs[k]; save(); if (k === 'music' && !prefs.music) stopMusic(true); return prefs[k]; }
+  };
+})();
+
+/* ============ 事件 ============ */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  var d = b.dataset;
+  if (d.opt == null && !d.buy && d.act !== 'hint' && d.act !== 'sfx') SND.fx('tap');
+  if (d.go) { if (d.go === 'review') return startReview(); if (d.go === 'levels') return go('levels', { concept: d.concept || 'eq' }); return go(d.go); }
+  if (d.tab) { view.tab = d.tab; return render(); }
+  if (d.area) { view.area = d.area; return render(); }
+  if (d.land) { view.land = Number(d.land); MAPPOS.land = view.land; MAPPOS.focus = null; window.scrollTo(0, 0); return render(); }
+  if (d.island) { var c = C.concepts.filter(function (x) { return x.id === d.island; })[0]; if (!c.open) return toast(c.name + '島還在蓋，先去其他島吧！'); MAPPOS.land = c.land; MAPPOS.focus = c.id; return go('levels', { concept: c.id }); }
+  if (d.level) return startLevel(d.level);
+  if (d.opt != null && view.name === 'play') {
+    var P = view.P, q = P.qs[P.i], i = Number(d.opt);
+    if (q.multi) { var s = P.cur.sel, k = s.indexOf(i); if (k >= 0) s.splice(k, 1); else s.push(i); return render(); }
+    return judge(i);
+  }
+  if (d.pet) return call('choosePet', { pet: d.pet }).then(function (st) { S = st; go('map'); }).catch(fail);
+  if (d.buy) { var it = itemOf(d.buy); return call('buy', { itemId: d.buy }).then(function (st) { S = st; SND.fx('buy'); toast('買到「' + it.name + '」了！'); render(); }).catch(fail); }
+  if (d.look) {
+    var L = view.look, v = d.val; if (d.look === 'skin') v = Number(v);
+    L[d.look] = v; if (d.look === 'gender') L.hair = HAIRS[v][0][0];
+    return render();
+  }
+  if (d.furn) {
+    var h = houseItems(S).map(function (it) { return { id: it.id, x: it.x, y: it.y }; });
+    var j = h.map(function (it) { return it.id; }).indexOf(d.furn);
+    if (j >= 0) h.splice(j, 1); else h.push({ id: d.furn });
+    S.house = h; render(); return call('setHouse', { house: h }).then(function (st) { S = st; }).catch(fail);
+  }
+  if (d.preview) { SND.preview(d.preview); return toast('試聽「' + SND.tracks[d.preview].name + '」10 秒'); }
+  if (d.music) {
+    S.music = d.music; render();
+    return call('setMusic', { music: d.music }).then(function (st) { S = st; }).catch(fail);
+  }
+  if (d.friend != null) return go('house', { friend: view.list[Number(d.friend)] });
+  if (d.like) return call('like', { toId: d.like }).then(function () { view.friend.likedToday = true; view.friend.likes++; toast('按讚了！'); render(); }).catch(fail);
+  if (d.delreward != null) return call('setReward', { nickname: view.parentName, parentPin: view.pin, remove: Number(d.delreward) }).then(function (r) { view.R.rewards = r; render(); }).catch(fail);
+  var act = d.act; if (!act) return;
+  if (act === 'login' || act === 'register') {
+    var p = { nickname: $('#f-name').value, password: $('#f-pw').value };
+    if (act === 'register') { p.gender = $('#f-gender').value; p.parentPin = $('#f-pin').value; }
+    b.disabled = true;
+    return call(act, p).then(function (r) { TOKEN = r.token; store('mq_token', TOKEN); S = r.state; go(S.pet ? 'map' : 'pet'); }).catch(function (e) { b.disabled = false; fail(e); });
+  }
+  if (act === 'parentLogin') {
+    var nm = $('#f-name').value, pin = $('#f-pin').value;
+    return call('parentLogin', { nickname: nm, parentPin: pin }).then(function (R) { go('parent', { R: R, parentName: nm, pin: pin }); }).catch(fail);
+  }
+  if (act === 'addReward') return call('setReward', { nickname: view.parentName, parentPin: view.pin, goal: $('#r-goal').value, text: $('#r-text').value }).then(function (r) { view.R.rewards = r; render(); toast('已新增'); }).catch(fail);
+  if (act === 'parentOut') return go('login', { tab: 'parent' });
+  if (act === 'logout') { call('logout').catch(function () {}); TOKEN = null; store('mq_token', null); return go('login'); }
+  if (act === 'sfx') { SND.toggle('sfx'); SND.fx('tap'); return render(); }
+  if (act === 'music') { SND.toggle('music'); return render(); }
+  if (act === 'jukebox') {
+    if (view.friend) return toast('正在播：' + SND.tracks[SND.tracks[view.friend.music] ? view.friend.music : 'cozy'].name);
+    view.jb = !view.jb; view.jbScroll = view.jb; return render();
+  }
+  if (act === 'hint') { SND.fx('hint'); view.P.cur.showHint = true; view.P.cur.usedHint = true; return render(); }
+  if (act === 'submitMulti') { if (!view.P.cur.sel.length) return toast('先選一個以上'); return judge(null); }
+  if (act === 'next') return nextQ();
+  if (act === 'quit') { if (confirmQuit()) go(view.P.mode === 'review' ? 'map' : 'levels', { concept: view.P.levelId ? levelOf(view.P.levelId).concept : 'eq' }); return; }
+  if (act === 'saveLook') return call('setLook', { look: view.look }).then(function (st) { S = st; view.look = null; toast('換好了！'); go('map'); }).catch(fail);
+});
+function confirmQuit() { var P = view.P; if (P.i === 0 && !P.cur.tries) return true; if (view.quitArmed) return true; view.quitArmed = true; toast('再按一次 ✕ 就離開（這關進度不會存）'); setTimeout(function () { view.quitArmed = false; }, 3000); return false; }
+
+/* ============ 啟動 ============ */
+call('content').then(function (c) {
+  C = c;
+  TOKEN = store('mq_token');
+  if (!TOKEN) return go('login');
+  return call('state').then(function (st) { S = st; go(S.pet ? 'map' : 'pet'); }).catch(function () { TOKEN = null; store('mq_token', null); go('login'); });
+}).catch(fail);
+</script>
+</body>
+</html>

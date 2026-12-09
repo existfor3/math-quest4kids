@@ -1,0 +1,72 @@
+"""把 Apps Script 版組成可在 Artifact 裡試玩的單頁：後端在瀏覽器裡跑，資料存在這台裝置。"""
+import re, os
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+APP = ROOT + '/app/'
+html = open(APP + 'Index.html', encoding='utf-8').read()
+code = open(APP + 'Code.gs', encoding='utf-8').read()
+content = open(APP + 'Content.gs', encoding='utf-8').read()
+mock = open(ROOT + '/test/gas-mock.js', encoding='utf-8').read()
+
+ISLANDS = {  # 島號: (草地色, 符號)
+    1: ('#7CC67A', '10'), 2: ('#8FD3E8', '+ −'), 3: ('#F6B26B', '='), 4: ('#C9A0DC', '× ÷'),
+    5: ('#F49AB4', '½'), 6: ('#9FC5E8', 'cm'), 7: ('#FFD966', '△□'),
+}
+
+shim = r'''
+<script>
+/* 試玩版：沒有 Google 試算表，資料存在這台裝置的瀏覽器 */
+(function () {
+  var KEY = 'mq_trial_book_v1';
+  var ISL = %s;
+  function islandSVG(n) {
+    var c = ISL[n] || ['#ccc', '?'];
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 480">' +
+      '<defs><linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B98B5E"/><stop offset="1" stop-color="#7A5530"/></linearGradient></defs>' +
+      '<path d="M40 250 Q210 520 380 250 Z" fill="url(#r)"/><path d="M120 300 L150 420 L180 310 Z M240 310 L265 400 L290 300 Z" fill="#8A6440" opacity=".6"/>' +
+      '<ellipse cx="210" cy="250" rx="175" ry="62" fill="' + c[0] + '" stroke="#2E3A59" stroke-opacity=".25" stroke-width="4"/>' +
+      '<ellipse cx="190" cy="236" rx="120" ry="30" fill="#fff" opacity=".25"/>' +
+      '<circle cx="90" cy="215" r="26" fill="#5BA65A"/><circle cx="110" cy="200" r="20" fill="#6DBF6B"/><rect x="96" y="222" width="8" height="26" fill="#7A5530"/>' +
+      '<rect x="150" y="105" width="150" height="130" rx="28" fill="#fff" stroke="#2E3A59" stroke-width="6"/>' +
+      '<text x="225" y="196" font-family="Fredoka, sans-serif" font-weight="700" font-size="' + (c[1].length > 2 ? 56 : 76) + '" text-anchor="middle" fill="#2E3A59">' + c[1] + '</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  window.ASSET_OVERRIDE = function (name) {
+    return 'v1/' + name + '.webp';
+  };
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (saved) Object.keys(saved).forEach(function (n) {
+    var sh = SpreadsheetApp.getActiveSpreadsheet().insertSheet(n); sh.data = saved[n];
+  });
+  var raw = window.MOCK_API;
+  window.MOCK_API = function (a, p) {
+    var r = raw(a, p);
+    try { var o = {}; Object.keys(MOCK_BOOK).forEach(function (n) { o[n] = MOCK_BOOK[n].data; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    return r;
+  };
+  window.RESET_TRIAL = function () { try { localStorage.removeItem(KEY); localStorage.removeItem('mq_token'); } catch (e) {} location.reload(); };
+})();
+</script>''' % ('{' + ','.join('%d:["%s","%s"]' % (k, v[0], v[1]) for k, v in ISLANDS.items()) + '}')
+
+# 日期要用台灣時間，存檔要能還原成 Date
+mock = mock.replace("formatDate: function (d, tz, f) { var t = new Date(d.getTime() + 8 * 3600e3 + (window.DAY_SHIFT || 0) * 864e5); return t.toISOString().slice(0, 10); }",
+                    "formatDate: function (d, tz, f) { d = new Date(d); var t = new Date(d.getTime() + 8 * 3600e3); return t.toISOString().slice(0, 10); }")
+assert 'd = new Date(d)' in mock
+
+backend = '<script>\n' + mock + '\n</script>\n<script>\n' + content + '\n' + code + '\n</script>\n' + shim
+html = html.replace('<base target="_top">\n', '')
+html = html.replace('<title>', '<title>', 1)
+html = html.replace('<head>', '<head>\n<title>數學闖關島（試玩）</title>\n<meta name="claude:search" content="給小學一到三年級孩子鞏固數學觀念的闖關遊戲試玩版。在漂浮島地圖上選島闖關，答題、看提示、拿金幣，再到商城買衣服配件、幫紙娃娃換裝、佈置小屋。也有家長報表，看孩子卡在哪個錯誤觀念。">', 1)
+html = html.replace('<div id="app">', backend + '\n<div id="app">', 1)
+# 登入頁加一個「清除試玩資料」
+html = html.replace("""    return t + '</div></div>';
+  },
+
+  pet:""", """    return t + '</div><p class="muted center">試玩版：資料只存在這台裝置。<button class="btn" style="min-height:36px;font-size:14px" onclick="RESET_TRIAL()">清除試玩資料</button></p></div>';
+  },
+
+  pet:""")
+assert 'RESET_TRIAL()' in html
+open(ROOT + '/trial/index.html', 'w', encoding='utf-8').write(html)
+print('ok', len(html))
