@@ -109,6 +109,10 @@ label{font-size:15px}
 .wardrobe-preview{display:flex;align-items:center;justify-content:center;gap:16px;padding:4px 12px;margin:0 0 10px;background:#fff}
 .wardrobe-preview .doll{flex:none}
 .wardrobe-preview .muted{margin:4px 0;line-height:1.4}
+.wardrobe-back-detail{margin-top:5px;color:var(--ink)}
+.wardrobe-back-detail summary{display:list-item;min-height:40px;padding:8px 0;font-size:15px;line-height:1.3;cursor:pointer}
+.wardrobe-back-detail img{display:block;width:100%;max-width:138px;height:104px;object-fit:contain;margin:4px auto}
+.wardrobe-back-detail strong{display:block;text-align:center;font-weight:400;font-size:15px}
 .wardrobe-tabs{position:sticky;top:68px;z-index:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:4px 0 8px;background:var(--bg)}
 .wardrobe-tabs button{border:2px solid var(--line);border-radius:999px;background:#fff;min-height:44px;padding:4px 0;font-size:15px;cursor:pointer}
 .wardrobe-tabs button[aria-pressed=true]{color:#fff;background:var(--ink);border-color:var(--ink)}
@@ -140,6 +144,15 @@ label{font-size:15px}
 .house .stage{position:absolute;inset:0}
 .house .stage.zoom{inset:auto;left:-22%;top:-16%;width:144%;height:144%}
 .house .stage img.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.house.yard{aspect-ratio:100/113;background:#b8eff4}
+.house.yard .stage img.bg{inset:0 auto auto -12%;width:124%;height:auto}
+.house.yard .yard-lawn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.house.yard .fur.drag:focus-visible{outline:2px solid #245799;outline-offset:2px;border-radius:6px}
+.yard-door{display:flex;justify-content:flex-end;margin-top:8px}
+.yard-door .btn{min-height:44px;font-size:15px}
+.yard-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.yard-tools .pill{min-height:44px}
+.yard-tools p{flex:1 1 130px;margin:0}
 .house.room{aspect-ratio:1152/896}
 .house .fur,.house .dollslot{position:absolute;filter:drop-shadow(0 4px 3px rgba(0,0,0,.18))}
 .house .drag{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -288,12 +301,12 @@ var ACC2 = {
   'acc-catears':   { a: 'scalp', w: 1.00, dx: 0,     dy: -0.12, ty: 0, behind: true, crop: 0.42, ar: 475 / 512 },   // 只露出貓耳和髮箍上半，兩側的髮箍腳被裁掉（不會畫到臉上）
   'back-angel':    { a: 'neck',  w: 1.55, dx: 0,     dy: 0.02, ty: -0.25 },
   'back-devil':    { a: 'neck',  w: 1.75, dx: 0,     dy: 0.06, ty: -0.3 },
-  'back-cape':     { a: 'neck',  w: 1.00, dx: 0,     dy: 0.06, ty: 0 },
-  'back-starpack': { a: 'neck',  w: 0.42, dx: 0.36,  dy: 0.22, ty: -0.2 },
+  'back-cape':     { a: 'neck',  w: 1.30, dx: 0,     dy: 0.01, ty: -0.27 },
+  'back-starpack': { a: 'neck',  w: 0.68, dx: 0.43,  dy: 0.18, ty: -0.17 },
   'acc-mortarboard': { a: 'crown', w: 0.80, dx: 0,   dy: 0.10, ty: -0.75 },
   'acc-cloud':     { a: 'crown', w: 0.45, dx: 0.18,  dy: -0.06, ty: -0.9 },
   'back-fairy':    { a: 'neck',  w: 1.55, dx: 0,     dy: 0.02, ty: -0.30 },
-  'back-rocket':   { a: 'neck',  w: 0.62, dx: 0.36,  dy: -0.40, ty: 0 }
+  'back-rocket':   { a: 'neck',  w: 0.75, dx: 0.40,  dy: -0.20, ty: 0 }
 };
 function accStyle(key, G, H) {
   var c = ACC2[key]; if (!c) return null;
@@ -691,8 +704,12 @@ var VIEWS = {
       if (tab === 'face' || tab === 'skin') return '<div class="wardrobe-face">' + dollHTML(look, 104) + '</div>';
       return dollHTML(look, 64);
     }
+    var wornBack = tab === 'back' && L.back !== 'none' ? itemOf(L.back) : null;
+    var backDetail = wornBack && wornBack.img
+      ? '<details class="wardrobe-back-detail"><summary>看背飾細節</summary><img src="' + img(wornBack.img) + '" alt=""><strong>' + esc(wornBack.name) + '</strong></details>'
+      : '';
     var t = topBar('換裝', 'map') + '<div class="card wardrobe-preview">' + dollHTML(L, 108) +
-      '<div><h2>試穿預覽</h2><p class="muted">點圖試穿，再按儲存。</p></div></div>' +
+      '<div><h2>試穿預覽</h2><p class="muted">點圖試穿，再按儲存。</p>' + backDetail + '</div></div>' +
       '<div class="wardrobe-tabs" role="group" aria-label="換裝分類">';
     t += tabs.map(function (x) {
       return '<button data-dress-tab="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + x[1] + '</button>';
@@ -791,12 +808,13 @@ var SPOT = {
   bed: [24, 86, 30], desk: [75, 81, 19], shelf: [88, 74, 11], lamp: [60, 76, 6.5], plant: [11, 77, 8.5], rug: [50, 99, 40],
   // 小島（island-home 場景，草地是一個橢圓）
   telescope: [90, 92, 9], slide: [74, 99, 17], beanbag: [60, 99, 12], fishbowl: [33, 99, 7], toybox: [16, 99, 11],
-  'yard-treehouse': [24, 51, 14], 'yard-balloon': [79, 53, 9], 'yard-pond': [42, 59, 13], 'yard-campfire': [70, 59, 7], 'yard-seesaw': [62, 56, 11],
-  'yard-flowers': [31, 52, 9], 'yard-mailbox': [41, 49.5, 5.5], 'yard-bench': [68, 58, 12], 'yard-swing': [34, 58.5, 13], 'yard-pethouse': [73, 51, 10]
+  // 後排放高的物品，前排放低的物品，中間各留一個可點到的區塊。
+  'yard-treehouse': [13, 65, 14], 'yard-balloon': [87, 65, 11], 'yard-pond': [50, 85, 14], 'yard-campfire': [87, 85, 9], 'yard-seesaw': [68.5, 85, 13],
+  'yard-flowers': [13, 85, 12], 'yard-mailbox': [31.5, 85, 9], 'yard-bench': [68.5, 65, 13], 'yard-swing': [50, 65, 14], 'yard-pethouse': [31.5, 65, 12]
 };
 var AREA = {
   room: { bg: 'room-1', doll: [47, 93, 21], pet: [64, 94, 12], zoom: false },
-  yard: { bg: 'island-home', doll: [50, 61.5, 13.5], pet: [59, 61, 8], zoom: true }
+  yard: { bg: 'island-home', doll: [53, 47, 13.5], pet: [64, 47, 8], zoom: false }
 };
 function areaOf(id) { var it = itemOf(id); return it && it.slot === 'yard' ? 'yard' : 'room'; }
 function clampSpot(area, x, y, w) {
@@ -805,9 +823,9 @@ function clampSpot(area, x, y, w) {
     var k = (100 - y) / 32.5, lo = 14 * k + w / 2, hi = 100 - 14 * k - w / 2;
     return [Math.max(lo, Math.min(hi, x)), y];
   }
-  y = Math.max(46, Math.min(60, y));            // 草地橢圓
-  var half = 28 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 53) / 9, 2))) - w / 2;
-  return [Math.max(50 - half, Math.min(50 + half, x)), y];
+  y = Math.max(55, Math.min(88, y));            // 前後兩排草地，底部兩角略收窄
+  var edge = 4 + Math.max(0, y - 81) * 0.45 + w / 2;
+  return [Math.max(edge, Math.min(100 - edge, x)), y];
 }
 function houseItems(who) {
   return (who.house || []).map(function (h) {
@@ -838,9 +856,28 @@ function housePickerHTML(area) {
       '</span><span class="house-picker-status" aria-hidden="true">' + (on ? '✓ 已擺放' : '可擺放') + '</span></button>';
   }).join('') + '</div><p class="muted">點一下擺放或收起；在小屋裡按住物品，就能拖曳移動。</p></section>';
 }
+function yardLawnHTML() {
+  return '<svg class="yard-lawn" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+    '<path d="M0 0H100V100H0z" fill="#b8eff4" fill-opacity=".01"/>' +
+    '<path d="M4 63C4 52 15 47 30 47C38 46 45 49 51 48C58 49 68 46 79 48C92 49 97 55 97 64L96 85Q94 95 81 98Q50 101 20 98Q5 95 4 86z" fill="#a56d45" stroke="#634831" stroke-width="1.1"/>' +
+    '<path d="M4 61C6 52 14 48 30 47C38 46 45 49 51 48C58 49 68 46 79 48C91 48 96 54 97 63L95 82Q93 91 81 93Q50 96 20 93Q6 90 5 81z" fill="#c4e881" stroke="#577839" stroke-width="1.05"/>' +
+    '<path d="M8 64Q11 53 23 53M84 53Q94 56 94 66M9 83Q12 90 24 90M76 90Q88 90 92 83" fill="none" stroke="#9ccb5b" stroke-width="2.3" stroke-linecap="round"/>' +
+    '<path d="M12 71l1-1.2 1 1m27-12 1-1.4 1.3 1m34 14 1-1 1.3 1m-16 1 1-1.3 1.3 1m-42 4 1-1.2 1.3 1m20 11 1-1.3 1.3 1m34 2 1-1 1.3 1" fill="none" stroke="#81b650" stroke-width=".6" stroke-linecap="round"/>' +
+    '</svg>';
+}
+function saveYardHouse(items, after) {
+  if (view.houseSaving) return;
+  var ownerView = view;
+  ownerView.houseSaving = true;
+  return call('setHouse', { house: items }).then(function (st) {
+    ownerView.houseSaving = false; S = st;
+    if (view === ownerView) { if (after) after(); render(); }
+  }).catch(function (error) { ownerView.houseSaving = false; if (view === ownerView) render(); fail(error); });
+}
 function houseHTML(who, mine, area) {
   var A = AREA[area], items = houseItems(who).filter(function (it) { return it.area === area; });
   var t = '<div class="house ' + area + '" id="house"><div class="stage' + (A.zoom ? ' zoom' : '') + '" id="stage"><img class="bg" src="' + img(A.bg) + '" alt="">';
+  if (area === 'yard') t += yardLawnHTML();
   if (area === 'room') t += '<button class="jukebox" data-act="jukebox" aria-label="點唱機"><img src="' + img('home-jukebox') + '" alt=""></button>';
   var all = items.map(function (it) { return { kind: 'fur', it: it, y: it.id === 'rug' ? -1 : it.y }; });
   all.push({ kind: 'doll', y: A.doll[1] });
@@ -851,27 +888,41 @@ function houseHTML(who, mine, area) {
     else if (o.kind === 'pet') t += '<img class="fur" src="' + petImg(who.pet, who.petStage) + '" style="left:' + (A.pet[0] - A.pet[2] / 2) + '%;bottom:' + (100 - A.pet[1]) + '%;width:' + A.pet[2] + '%" alt="">';
     else {
       var it = o.it, sq = it.id === 'rug' ? 'transform:scaleY(.42);transform-origin:bottom;' : '';
-      t += '<img class="fur' + (mine ? ' drag' : '') + '" data-fid="' + it.id + '" src="' + img(it.id.indexOf('yard-') === 0 ? it.id : 'home-' + it.id) + '" style="' + sq + 'left:' + (it.x - it.w / 2) + '%;bottom:' + (100 - it.y) + '%;width:' + it.w + '%" alt="" draggable="false">';
+      var yardName = area === 'yard' ? esc(itemOf(it.id).name) : '';
+      var access = yardName && mine ? ' tabindex="0" aria-describedby="yard-instructions"' : '';
+      t += '<img class="fur' + (mine ? ' drag' : '') + '" data-fid="' + it.id + '" src="' + img(it.id.indexOf('yard-') === 0 ? it.id : 'home-' + it.id) + '" style="' + sq + 'left:' + (it.x - it.w / 2) + '%;bottom:' + (100 - it.y) + '%;width:' + it.w + '%" alt="' + yardName + '" draggable="false"' + access + '>';
     }
   });
-  if (area === 'yard') t += '<button class="door" data-area="room" aria-label="進到屋子裡"></button>';
+
   t += '</div>';
-  if (area === 'yard') t += '<button class="btn enter" data-area="room">進到屋子裡 →</button>';
-  return t + '</div>';
+  t += '</div>';
+  if (area === 'yard') t += '<div class="yard-door"><button class="btn" data-area="room">進到屋子裡 →</button></div>';
+  if (mine && area === 'yard') {
+    t += '<div class="yard-tools"><p class="muted" id="yard-instructions">在草地拖動物品，或用方向鍵移動。</p>' +
+      (items.length >= 2 && !view.yardUndo ? '<button class="pill" data-act="tidyYard">整理庭院</button>' : '') +
+      (view.yardUndo ? '<button class="pill" data-act="undoYard">復原整理</button>' : '') + '</div>';
+  }
+  return t;
 }
 function bindHouseDrag(area) {
   var stage = $('#stage'); if (!stage) return;
   var cur = null;
   stage.addEventListener('pointerdown', function (e) {
-    var el = e.target.closest('.drag'); if (!el) return;
+    var el = e.target.closest('.drag'); if (!el || (area === 'yard' && view.houseSaving)) return;
     e.preventDefault(); el.setPointerCapture(e.pointerId);
     cur = { el: el, id: el.dataset.fid, r: stage.getBoundingClientRect(), w: parseFloat(el.style.width), sx: e.clientX, sy: e.clientY };
+    if (area === 'yard') {
+      var at = houseItems(S).filter(function (it) { return it.id === cur.id; })[0];
+      cur.dx = at.x - (e.clientX - cur.r.left) / cur.r.width * 100;
+      cur.dy = at.y - (e.clientY - cur.r.top) / cur.r.height * 100;
+    }
     el.classList.add('lift');
   });
   stage.addEventListener('pointermove', function (e) {
     if (!cur) return;
     if (Math.abs(e.clientX - cur.sx) + Math.abs(e.clientY - cur.sy) < 4 && cur.x == null) return;
     var x = (e.clientX - cur.r.left) / cur.r.width * 100, y = (e.clientY - cur.r.top) / cur.r.height * 100 + 2;
+    if (area === 'yard') { x += cur.dx; y += cur.dy - 2; }
     var p = clampSpot(area, x, y, cur.w); cur.x = p[0]; cur.y = p[1];
     cur.el.style.left = (p[0] - cur.w / 2) + '%'; cur.el.style.bottom = (100 - p[1]) + '%';
   });
@@ -880,10 +931,31 @@ function bindHouseDrag(area) {
     var c = cur; cur = null; c.el.classList.remove('lift');
     if (c.x == null) return;
     var items = houseItems(S).map(function (it) { return { id: it.id, x: it.id === c.id ? Math.round(c.x * 10) / 10 : it.x, y: it.id === c.id ? Math.round(c.y * 10) / 10 : it.y }; });
+    if (area === 'yard') return saveYardHouse(items);
     S.house = items; render();
     call('setHouse', { house: items }).then(function (st) { S = st; }).catch(fail);
   };
-  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', function () {
+    if (area === 'yard') { if (cur) { cur = null; render(); } } else end();
+  });
+  if (area === 'yard') stage.addEventListener('keydown', function (e) {
+    var dir = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
+    var el = e.target.closest('.drag');
+    if (!dir || !el || view.houseSaving) return;
+    e.preventDefault();
+    var id = el.dataset.fid;
+    var items = houseItems(S).map(function (it) {
+      if (it.id !== id) return { id: it.id, x: it.x, y: it.y };
+      var at = clampSpot(area, it.x + dir[0], it.y + dir[1], it.w);
+      return { id: it.id, x: Math.round(at[0] * 10) / 10, y: Math.round(at[1] * 10) / 10 };
+    });
+    var result = saveYardHouse(items);
+    if (result) result.then(function () {
+      var moved = view.name === 'house' && $('[data-fid="' + id + '"]');
+      if (moved) moved.focus({ preventScroll: true });
+    });
+  });
 }
 
 /* ============ 答題流程 ============ */
@@ -1175,6 +1247,21 @@ document.addEventListener('click', function (e) {
         if (nextFocus) nextFocus.focus();
       }
     }).catch(function (error) { picker.houseSaving = false; fail(error); });
+  }
+  if ((d.act === 'tidyYard' || d.act === 'undoYard') && view.name === 'house' && !view.friend && (view.area || 'yard') === 'yard') {
+    var undo = d.act === 'undoYard', prior = view.yardUndo;
+    if (undo && !prior) return;
+    var previous = {};
+    var arranged = houseItems(S).map(function (it) {
+      if (it.area !== 'yard') return { id: it.id, x: it.x, y: it.y };
+      previous[it.id] = [it.x, it.y];
+      var at = undo ? prior[it.id] : SPOT[it.id];
+      return { id: it.id, x: at ? at[0] : it.x, y: at ? at[1] : it.y };
+    });
+    return saveYardHouse(arranged, function () {
+      view.yardUndo = undo ? null : previous;
+      toast(undo ? '已復原庭院位置' : '庭院排好了，可按「復原整理」');
+    });
   }
   if (d.preview) { SND.preview(d.preview); return toast('試聽「' + SND.tracks[d.preview].name + '」10 秒'); }
   if (d.music) {
