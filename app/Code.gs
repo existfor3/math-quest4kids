@@ -19,7 +19,7 @@ function doGet() {
   var out = typeof MQ_HTML_ === 'function' ? HtmlService.createHtmlOutput(MQ_HTML_()) : HtmlService.createHtmlOutputFromFile('Index');
   return out
     .setTitle('數學闖關')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 /** 前端唯一的入口：api(action, payload) */
@@ -192,7 +192,11 @@ function withUser_(token, fn) {
   } finally { lock.releaseLock(); }
 }
 function today_() { return Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd'); }
-function addDays_(d, n) { var t = new Date(d + 'T00:00:00+08:00'); t.setDate(t.getDate() + n); return Utilities.formatDate(t, 'Asia/Taipei', 'yyyy-MM-dd'); }
+function addDays_(d, n) {
+  // Taiwan uses a fixed offset. Host-local setDate() can shift an hour across DST.
+  var taipeiMidnight = new Date(d + 'T00:00:00+08:00').getTime();
+  return Utilities.formatDate(new Date(taipeiMidnight + n * 864e5), 'Asia/Taipei', 'yyyy-MM-dd');
+}
 function publicState_(u, s) {
   s = s || stateOf_(u);
   var t = today_();

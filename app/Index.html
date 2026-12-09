@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -71,6 +71,18 @@ label{font-size:15px}
 .maphead{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 88%,transparent);padding-bottom:4px}
 .maphead .top{position:static;padding-bottom:4px}
 .maphead .lands{margin-bottom:4px}
+.map-profile,.map-actions{display:flex;align-items:center;gap:10px}
+.map-profile{flex:1;min-width:0}
+.map-profile h2{min-width:0;overflow-wrap:anywhere}
+.map-avatar{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:#fff;border:2px solid var(--line)}
+.map-actions{flex:none;margin-left:auto}
+@media(max-width:480px){
+  .maphead .top{flex-wrap:wrap;gap:4px;padding:6px 0}
+  .map-profile{flex-basis:100%}
+  .map-profile h2{font-size:19px}
+  .maphead .lands{flex-wrap:nowrap}
+  .maphead .lands button{flex:1;min-width:0;padding:6px 4px}
+}
 .house .jukebox{position:absolute;left:20%;bottom:30%;width:19%;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 3px 0 rgba(90,60,40,.18))}
 .house .jukebox img{width:100%;display:block;animation:jb 1.6s ease-in-out infinite}
 @keyframes jb{50%{transform:translateY(-3%) rotate(-1.5deg)}}
@@ -89,6 +101,7 @@ label{font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .item{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .item .pic{width:120px;height:100px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.item .pic.pic-hair{height:134px}
 .item .pic img{max-width:112px;max-height:96px;object-fit:contain}
 .item .pic .doll img{max-width:none;max-height:none}
 .pill{min-height:42px;padding:6px 14px;border-radius:999px;font-size:16px;cursor:pointer;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 var(--shadow)}
@@ -503,8 +516,8 @@ var VIEWS = {
 
   map: function () {
     var due = S.dueReviews.length;
-    var t = '<div class="maphead"><div class="top">' + '<div style="width:46px;height:46px;border-radius:50%;overflow:hidden;background:#fff;border:2px solid var(--line)">' + (S.pet ? '<img src="' + petImg(S.pet, S.petStage) + '" style="width:100%" alt="">' : '') + '</div>' +
-      '<h2 style="flex:1">' + esc(S.nickname) + '</h2>' + coinHTML(S.coins) + sfxBtn() + '<button class="btn" data-act="logout" style="min-height:40px;font-size:15px">登出</button></div>';
+    var t = '<div class="maphead"><div class="top"><div class="map-profile"><div class="map-avatar">' + (S.pet ? '<img src="' + petImg(S.pet, S.petStage) + '" style="width:100%" alt="">' : '') + '</div>' +
+      '<h2>' + esc(S.nickname) + '</h2></div><div class="map-actions">' + coinHTML(S.coins) + sfxBtn() + '<button class="btn" data-act="logout" style="min-height:40px;font-size:15px">登出</button></div></div>';
     // 三塊大陸：分頁切換；島從下往上走（第 1 座在最下面）
     var landId = view.land || MAPPOS.land || 1;
     MAPPOS.land = landId;
@@ -607,12 +620,12 @@ var VIEWS = {
     C.catalog.filter(function (c) { return c.slot === tab && (!c.gender || c.gender === g); }).forEach(function (it) {
       var own = S.owned.indexOf(it.id) >= 0;
       var pic = it.slot === 'music' ? '<div class="disc">♫</div>' : it.img ? '<img src="' + img(it.img) + '" alt="">' : it.svg === 'halo' ? '<svg viewBox="0 0 110 60" width="104" height="56"><ellipse cx="55" cy="30" rx="46" ry="14" fill="none" stroke="#FFE9A8" stroke-width="12" opacity=".7"/><ellipse cx="55" cy="30" rx="46" ry="14" fill="none" stroke="#FFC93C" stroke-width="6"/></svg>' :
-        it.slot === 'hair' ? '<div style="margin-top:-18px">' + dollHTML({ gender: g, hair: it.hair, skin: me.skin, face: 'smile', outfit: me.outfit }, 150) + '</div>' :
+        it.slot === 'hair' ? dollHTML({ gender: g, hair: it.hair, skin: me.skin, face: 'smile', outfit: me.outfit }, 96) :
         '<div style="margin-top:6px">' + dollHTML({ gender: g, hair: me.hair, skin: me.skin, face: 'smile', outfit: it.id }, 92) + '</div>';
       var act = own ? '<span class="muted">已擁有</span>' : it.price < 0 ? '<span class="muted">破關獎勵</span>' :
         '<button class="btn gold" data-buy="' + it.id + '" ' + (S.coins < it.price ? 'disabled' : '') + '><span class="num">' + it.price + '</span> 買</button>';
       if (it.slot === 'music') act = '<button class="pill" data-preview="' + it.id + '">▶ 試聽</button>' + act;
-      t += '<div class="card item"><div class="pic">' + pic + '</div><div style="font-size:17px">' + esc(it.name) + '</div>' + act + '</div>';
+      t += '<div class="card item"><div class="pic' + (it.slot === 'hair' ? ' pic-hair' : '') + '">' + pic + '</div><div style="font-size:17px">' + esc(it.name) + '</div>' + act + '</div>';
     });
     return t + '</div>' + navBar('shop');
   },
