@@ -18,7 +18,8 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 
 .question-context div:only-child{grid-column:1/-1}
 .route-diagram svg text{font-size:15px;font-weight:650}.route-diagram + .fields{grid-template-columns:minmax(0,1fr);gap:.55rem}.route-paper{background:#fff;border-top:1px solid #b2c8d8;padding:.4rem .55rem .55rem;font-size:.9rem}.route-paper>strong{display:block;margin-bottom:.15rem}.route-paper>div{display:flex;justify-content:space-between;align-items:baseline;gap:.4rem;padding:.14rem .35rem;margin:.3rem 0;border-left:3px solid #214f84;color:#214f84}.route-paper>div[data-route-paper=near]{border-color:#855023;color:#855023}.route-paper b{white-space:nowrap}
 .fields label.prefixed-field{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:.35rem}.prefixed-field .field-prefix{color:#214f84;font-weight:750}.fields label.prefixed-field input{min-width:0;margin:0}
-.diagram-text-fallback{border:1px solid #bdcfe0;border-radius:10px;padding:.35rem .55rem;margin:.35rem 0}.diagram-text-fallback summary{min-height:34px;display:list-item;cursor:pointer;color:#375570;padding:.3rem .12rem;font-size:.88rem}.diagram-text-fallback .picks{margin:.45rem 0 .12rem}.diagram [data-visual-target][role=button]{cursor:pointer;outline:none}.diagram [data-visual-target][role=button]:focus-visible .visual-target-shape{stroke:#184772;stroke-width:3.3;stroke-dasharray:none}
+.diagram-text-fallback{border:1px solid #bdcfe0;border-radius:10px;padding:.35rem .55rem;margin:.35rem 0}.diagram-text-fallback summary{min-height:34px;display:list-item;cursor:pointer;color:#375570;padding:.3rem .12rem;font-size:.88rem}.diagram-text-fallback .picks{margin:.45rem 0 .12rem}.diagram [data-visual-target][role=button]{cursor:pointer;outline:none}.diagram [data-visual-target][role=button]:focus-visible .visual-target-shape,.diagram .visual-target-shape[role=button]:focus-visible{stroke:#184772;stroke-width:3.3;stroke-dasharray:none}
+[data-act][aria-disabled=true]{opacity:.55;cursor:default}
 </style>
 </head>
 <body><main>
@@ -49,7 +50,7 @@ steps:[
 {id:"eq",code:"f2",term:"高年級",name:"等值分數島",wrap:"同一個整體，把每一份再等分，分母與分子一起變，塗色的量不變。",
 steps:[
 {title:"看兩條紙帶",prompt:"兩條一樣長。上面分成 2 等份，塗了 1 份。",scene:{kind:"bars",rows:[{parts:2,on:1},{parts:1,on:0}]},task:{type:"read"},hint:"比較分數以前，先確認兩個「全部」一樣大。"},
-{title:"塗出一樣長",prompt:"點下面的格子。塗色要跟上面對齊。",task:{type:"shade",parts:4,target:[0,1]},hint:"看上方塗色的右端，往正下方對齊。",bad:"比較兩條塗色的左端和右端，看看是否都對齊。",good:"同一段陰影，上面算 1 大格，下面算 2 小格，長度沒有變。",reveal:{kind:"bars",rows:[{parts:2,on:1},{parts:4,on:2}]}},
+{title:"塗出一樣長",prompt:"直接點下方的格子塗色，再點一次可取消。塗色要跟上面對齊。",task:{type:"shade",parts:4,target:[0,1]},hint:"看上方塗色的右端，往正下方對齊。",bad:"比較兩條塗色的左端和右端，看看是否都對齊。",good:"同一段陰影，上面算 1 大格，下面算 2 小格，長度沒有變。",reveal:{kind:"bars",rows:[{parts:2,on:1},{parts:4,on:2}]}},
 {title:"用四分之一當一份",prompt:"只看下面的紙帶。每格是四分之一，塗色是四分之幾？",scene:{kind:"bars",rows:[{parts:2,on:1},{parts:4,on:2}]},task:{type:"choice",options:["四分之一","二分之一","四分之二"],answer:2},hint:"題目問下面這條：全部幾格？塗色幾格？",wrong:["四分之一只塗了 1 小格。","二分之一和它一樣長；這題請用「各格是四分之一」的分法來寫。",""],good:"用下面的分法是四分之二，和上面的二分之一一樣長。"},
 {title:"這次要塗幾格？",prompt:"下面有 8 等份。要塗幾格才和上面一樣長？",scene:{kind:"bars",rows:[{parts:4,on:3},{parts:8,on:0}]},task:{type:"fields",labels:["八格裡要塗幾格"],answer:[6]},hint:"一個上方的大格，等於下方幾個小格？上方有三個大格塗色。",bad:"把上方每個塗色格對齊下方，數數一個大格能蓋住幾個小格。",good:"三個大格各對應兩個小格，要塗 6 格。四分之三和八分之六一樣長。",reveal:{kind:"bars",rows:[{parts:4,on:3},{parts:8,on:6}]}}
 ]}];
@@ -57,16 +58,16 @@ steps:[
 const trays=(left,right,extra={})=>({kind:"trays",left,right,...extra});
 const boxes=(total,capacity,filled=0,extra={})=>({kind:"boxes",total,capacity,filled,...extra});
 const axis=(factor,steps,top=0,lower=0)=>({kind:"axis",factor,steps,top,lower});
-const addDots=(scene,count,target,label="備用片")=>({type:"countMarks",scene,count,target,label});
+const addDots=(scene,count,target)=>({type:"countMarks",scene,count,target});
 const axisTask=(scene,target,track)=>({type:"endpoint",scene,target,track});
 const scaleCheck=axis(200,2,2,0);
 lessons.push(
 {id:"balance",code:"eq",term:"低年級",name:"等號島",wrap:"等號表示兩邊一樣多。互換兩邊，還是一樣多。",
 steps:[
-{title:"右盤要補幾枚？",prompt:"只比總枚數：圓片、方片都算 1 枚。\n點方片，讓兩盤一樣多。",task:addDots(trays([5,1],[4,0]),4,2),hint:"先讓右盤原有的 4 枚和左盤的 4 枚一一配對；還有幾枚沒有配到？",bad:"兩邊從第一枚開始配對，看看哪一盤有片沒有配到。再加或取消一枚試試。",good:"兩盤各有 6 枚。因為只比總枚數，圓片也可以和方片配成一對。",reveal:trays([5,1],[4,2],{matched:true,names:["5＋1","4＋2"]})},
+{title:"右盤要補幾枚？",prompt:"圓片、方片都算 1 枚。讓兩盤一樣多。",task:addDots(trays([5,1],[4,0]),4,2),hint:"先讓右盤原有的 4 枚和左盤的 4 枚一一配對；還有幾枚沒有配到？",bad:"兩邊從第一枚開始配對，看看哪一盤有片沒有配到。再加一枚或拿回一枚。",good:"兩盤各有 6 枚。因為只比總枚數，圓片也可以和方片配成一對。",reveal:trays([5,1],[4,2],{matched:true,names:["5＋1","4＋2"]})},
 {title:"只比圓片",prompt:"不數方片。兩盤的圓片一樣多嗎？",scene:trays([5,1],[4,2]),task:{type:"choice",options:["圓片一樣多","圓片不一樣多"],answer:1},hint:"這次只數圓片，方片先不算。",wrong:["總枚數一樣，但這一步只看圓片。再各數一次。",""],good:"左盤有 5 枚圓片，右盤只有 4 枚，所以圓片不一樣多。先看題目問的是總數，還是哪一種圖形。"},
 {title:"換邊，還一樣多嗎？",prompt:"按「交換兩整盤」，再比總枚數。圓片、方片都各算 1 枚。",task:{type:"swapChoice",scene:trays([5,1],[4,2],{names:["5＋1","4＋2"]}),options:["還一樣多","不一樣多"],answer:0},hint:"交換只改了位置，盤裡沒有拿走或加進任何一枚。",wrong:["","再各數一次：換位置有改變圓片或方片的數量嗎？"],good:"左邊 4＋2，右邊 5＋1。兩邊還是一樣多，寫成 4＋2＝5＋1。",reveal:trays([4,2],[5,1],{matched:true,names:["4＋2","5＋1"]})},
-{title:"右盤差幾枚？",prompt:"左盤 8 枚，右盤 5 枚。圓片、方片都各算 1 枚。點方片補到一樣多。",task:addDots(trays([8,0],[5,0]),8,3),hint:"先讓右盤已有的 5 枚與左盤配對，再數左盤沒有配到的。",bad:"不是把左盤整個數字搬過去，右盤已經有 5 枚了。",good:"補進 3 枚剛好。8＝5＋3，等號表示兩邊同樣是 8。",reveal:trays([8,0],[5,3],{matched:true,names:["8","5＋3"]})}
+{title:"右盤差幾枚？",prompt:"左盤 8 枚，右盤 5 枚。圓片、方片都各算 1 枚。補到兩盤一樣多。",task:addDots(trays([8,0],[5,0]),8,3),hint:"先讓右盤已有的 5 枚與左盤配對，再數左盤沒有配到的。",bad:"不是把左盤整個數字搬過去，右盤已經有 5 枚了。",good:"補進 3 枚剛好。8＝5＋3，等號表示兩邊同樣是 8。",reveal:trays([8,0],[5,3],{matched:true,names:["8","5＋3"]})}
 ]},
 {id:"dv",term:"中年級",name:"除法餘數島",wrap:"裝滿的組要完整計算。如果剩下的人也需要位置，就要再加一桌。",
 steps:[
@@ -122,12 +123,11 @@ const txt=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle">'+esc(t)+'</t
 const dot=(x,y,alt,empty=false)=>empty?'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#fff" stroke="#7896aa"/>':alt?'<rect x="'+(x-4.6)+'" y="'+(y-4.6)+'" width="9.2" height="9.2" rx="2" fill="#ffce70" stroke="#956429"/>':'<circle cx="'+x+'" cy="'+y+'" r="4.7" fill="#428f9a"/>';
 function trayViz(scene){
  const sides=[scene.left,scene.right], xs=[74,234], ys=i=>24+i*11;
- const tx=(x,i,c,two)=>dot(x,ys(two?i%7:i),c);
  let v=xs.map(x=>'<rect x="'+(x-27)+'" y="13" width="54" height="98" rx="13" fill="#fff" stroke="#7293ac"/>').join("");
  if(scene.matched){
    for(let i=0;i<Math.min(...sides.map(a=>a[0]+a[1]));i++)v+='<line x1="84" x2="224" y1="'+ys(i)+'" y2="'+ys(i)+'" stroke="#89afa5" stroke-width="1.4"/>';
  }
- sides.forEach(([plain,square],j)=>{for(let i=0;i<plain+square;i++)v+=tx(xs[j]+(plain+square>8?(i<7?-11:11):0),i,i>=plain,plain+square>8);
+ sides.forEach(([plain,square],j)=>{for(let i=0;i<plain+square;i++)v+=dot(xs[j]+(i>=8?17:0),ys(i%8),i>=plain);
  v+=txt(xs[j],130,scene.names?.[j]||(j?"右盤":"左盤"));});
  if(scene.matched)v+=txt(154,130,"＝");
  return [v,sides.map(([a,b],i)=>(i?"右盤":"左盤")+"：圓片 "+a+" 枚，方片 "+b+" 枚").join("；")+(scene.matched?"；兩盤一樣多":""),140];
@@ -177,7 +177,7 @@ function axisViz({factor,steps,top,lower,candidate}){
  return [v,"上排圖上 "+top+" 公分；下排已揭露 "+lower+" 格，合計 "+lower*factor+" 公分",118];
 }
 
-/** Data-only SVG shapes. Invalid coordinates/shapes are omitted, never interpolated raw. */
+/** Data-only SVG shapes. Draw hit areas, not array indices. Opt in to visible IDs only when the lesson refers to them. */
 const palette=Object.freeze({ink:"#203a57",muted:"#49617a",sky:"#dcefff",mint:"#bfead7",gold:"#ffc964",blue:"#3274a9",coral:"#efab9b",white:"#fff",grid:"#6686a3"});
 const paint=(value,fallback)=>typeof value!=="string"?fallback:Object.hasOwn(palette,value)?palette[value]:/^(#[a-fA-F0-9]{3,4}|#[a-fA-F0-9]{6}|#[a-fA-F0-9]{8}|[a-zA-Z]{1,25})$/.test(value)?value:fallback;
 const nval=n=>typeof n==="number"&&Number.isFinite(n)&&Math.abs(n)<=8192;
@@ -201,7 +201,7 @@ function diagramViz(scene){
    const live=scene.interactive===true, pad=scene.hitPadding||[0,0], [dx,dy]=pad;
    const hit=live&&(dx||dy)?'<rect class="visual-hit" x="'+(r.x-dx)+'" y="'+(r.y-dy)+'" width="'+(r.w+2*dx)+'" height="'+(r.h+2*dy)+'" fill="transparent" pointer-events="all" />':"";
    const attrs=live?' role="button" tabindex="0" aria-pressed="'+on+'" aria-label="'+esc(r.label)+'"':' aria-hidden="true"';
-   svg+='<g data-visual-target="'+i+'" data-selected="'+on+'"'+attrs+'>'+hit+'<rect class="visual-target-shape" pointer-events="'+(live?"all":"none")+'" x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" rx="3" fill="'+(on?"#ffd167":"none")+'" fill-opacity=".32" stroke="'+(on?"#8b4108":"#527591")+'" stroke-width="'+(on?3:1.5)+'" stroke-dasharray="'+(on?"none":"3 3")+'"/>'+(scene.markerNumbers===false?'':'<text x="'+(r.x+3)+'" y="'+(r.y+12)+'" paint-order="stroke" stroke="#fff" stroke-width="3" fill="#203a57">'+(i+1)+'</text>')+'</g>';
+   svg+='<g data-visual-target="'+i+'" data-selected="'+on+'"'+attrs+'>'+hit+'<rect class="visual-target-shape" pointer-events="'+(live?"all":"none")+'" x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" rx="3" fill="'+(on?"#ffd167":"none")+'" fill-opacity=".32" stroke="'+(on?"#8b4108":"#527591")+'" stroke-width="'+(on?3:1.5)+'" stroke-dasharray="'+(on?"none":"3 3")+'"/>'+(scene.markerNumbers!==true?'':'<text x="'+(r.x+3)+'" y="'+(r.y+12)+'" paint-order="stroke" stroke="#fff" stroke-width="3" fill="#203a57">'+(i+1)+'</text>')+'</g>';
  }
  return [svg,scene.label || "數學圖示",h,w];
 }
@@ -265,9 +265,12 @@ function plot(scene){
        visual+='<text x="10" y="'+(y+19)+'">'+(i?"下方":"上方")+'</text>';
        for(let j=0;j<r.parts;j++) {
          const on=Array.isArray(r.on)?r.on.includes(j):j<r.on;
-         visual+='<rect x="'+(x+j*cw)+'" y="'+y+'" width="'+cw+'" height="30" fill="'+(on?'url(#shade-pattern)':'#fff')+'" stroke="#497798"/>';
+         const live=scene.interactive&&i===1, cy=y+(live?-2:0), height=live?48:30;
+         const attrs=live?' class="visual-target-shape" data-visual-target="'+j+'" role="button" tabindex="0" aria-label="下方第 '+(j+1)+' 格" aria-pressed="'+on+'"':'';
+         visual+='<rect'+attrs+' x="'+(x+j*cw)+'" y="'+cy+'" width="'+cw+'" height="'+height+'" fill="'+(on?'url(#shade-pattern)':'#fff')+'" stroke="#497798"/>';
        }
      });
+     if(scene.interactive) height=116;
      label=scene.rows.map((r,i)=>(i?"下方":"上方")+'平均分成 '+r.parts+' 格，塗了 '+(Array.isArray(r.on)?r.on.length:r.on)+' 格').join("；");
   }
   const crop=Array.isArray(scene.crop)?scene.crop.join(" "):"0 0 "+width+" "+height;
@@ -295,10 +298,11 @@ function render(focus){
   }).join("")+'</div>';
   if(task.type==="diagramPick"){
     if (!s.passed || !row.reveal) scene={...scene,targets:task.targets,selected:s.marks,interactive:!s.passed};
-    if(!s.passed) ctrl='<details class="diagram-text-fallback"'+(s.textChoices?' open':'')+'><summary>文字輔助</summary><div class="picks" role="group" aria-label="選擇圖示標記">'+task.targets.map((r,i)=>'<button data-mark="'+i+'" aria-pressed="'+s.marks.includes(i)+'">'+(row.scene?.markerNumbers===false?'':(i+1)+' · ')+esc(r.label)+'</button>').join("")+'</div></details>';
+    if(!s.passed) ctrl='<details class="diagram-text-fallback"'+(s.textChoices?' open':'')+'><summary>文字輔助</summary><div class="picks" role="group" aria-label="選擇圖示標記">'+task.targets.map((r,i)=>'<button data-mark="'+i+'" aria-pressed="'+s.marks.includes(i)+'">'+(row.scene?.markerNumbers!==true?'':(i+1)+' · ')+esc(r.label)+'</button>').join("")+'</div></details>';
   }else if(task.type==="countMarks"&&!s.passed){
     scene={...task.scene,right:[task.scene.right[0],task.scene.right[1]+s.marks.length]};
-    ctrl='<div class="picks" role="group" aria-label="'+esc(task.label)+'">'+Array.from({length:task.count},(_,i)=>'<button data-mark="'+i+'" aria-pressed="'+s.marks.includes(i)+'" aria-label="'+esc(task.label)+' '+(i+1)+'">■ '+(i+1)+'</button>').join("")+'</div><p class="note" aria-live="polite">已補 '+s.marks.length+' 枚</p>';
+    const count=s.marks.length;
+    ctrl='<div class="picks" role="group" aria-label="右盤方片"><button data-act="add-piece" aria-disabled="'+(count>=task.count)+'">加 1 枚方片</button><button data-act="remove-piece" aria-disabled="'+(count===0)+'">拿回 1 枚</button></div><p class="note" aria-live="polite">已補 '+count+' 枚</p>';
   }else if(task.type==="swapChoice"&&!s.passed){
     scene=s.swapped?{...task.scene,left:task.scene.right,right:task.scene.left,names:[...task.scene.names].reverse()}:task.scene;
     ctrl='<button data-act="swap" aria-pressed="'+s.swapped+'">交換兩整盤</button>'+(s.swapped?options():"");
@@ -309,10 +313,9 @@ function render(focus){
     scene={...task.scene,candidate:s.picked==null?null:{track:task.track,index:s.picked}};
     ctrl='<div class="picks" role="group" aria-label="選終點">'+Array.from({length:task.scene.steps},(_,i)=>'<button data-choice="'+(i+1)+'" aria-pressed="'+(s.picked===i+1)+'">'+(i+1)+(task.track==="top"?' 公分':' 格')+'</button>').join("")+'</div>'+(task.labels?inputs():"");
   }else if(task.type==="bundle"&&!s.passed){
-    ctrl='<div class="sticks" role="group" aria-label="小棒">'+Array.from({length:task.count},(_,i)=>'<button data-mark="'+i+'" aria-label="小棒 '+(i+1)+'" aria-pressed="'+s.marks.includes(i)+'"><span aria-hidden="true">'+(i+1)+'</span></button>').join("")+'</div><p class="note" aria-live="polite">已選 '+s.marks.length+' 根</p>';
+    ctrl='<div class="sticks" role="group" aria-label="小棒">'+Array.from({length:task.count},(_,i)=>'<button data-mark="'+i+'" aria-label="小棒，第 '+(i+1)+' 根" aria-pressed="'+s.marks.includes(i)+'"></button>').join("")+'</div><p class="note" aria-live="polite">已選 '+s.marks.length+' 根</p>';
   }else if(task.type==="shade"&&!s.passed){
-    scene={kind:"bars",rows:[{parts:2,on:1},{parts:4,on:s.marks}]};
-    ctrl='<div class="picks" role="group" aria-label="下方的四格">'+Array.from({length:task.parts},(_,i)=>'<button data-mark="'+i+'" aria-pressed="'+s.marks.includes(i)+'">第 '+(i+1)+' 格</button>').join("")+'</div>';
+    scene={kind:"bars",rows:[{parts:2,on:1},{parts:task.parts,on:s.marks}],interactive:true};
   }else if(task.type==="choice"&&!s.passed){
     ctrl=options();
   }else if(task.type==="fields"&&!s.passed){
@@ -344,7 +347,8 @@ function score(row,s){
 document.addEventListener("input",e=>{if(e.target.dataset.field!=null)progress[active].fields[Number(e.target.dataset.field)]=e.target.value;});
 function toggleVisual(target){
   const l=lessons.find(x=>x.id===active),s=progress[active],row=l.steps[s.step],i=Number(target.dataset.visualTarget);
-  if(row.task.type!=="diagramPick"||s.passed||!Number.isInteger(i)||i<0||i>=row.task.targets.length)return false;
+  const size=row.task.type==="diagramPick"?row.task.targets.length:row.task.type==="shade"?row.task.parts:0;
+  if(s.passed||!Number.isInteger(i)||i<0||i>=size)return false;
   s.marks=s.marks.includes(i)?s.marks.filter(v=>v!==i):[...s.marks,i];
   s.msg="";render('[data-visual-target="'+i+'"][role="button"]');return true;
 }
@@ -372,6 +376,12 @@ document.addEventListener("click",e=>{
     if((s.packed+1)*q.capacity<=q.total){s.packed++;s.msg="";}
     else s.msg="外面的筆已經不夠裝滿一盒。";
     render('[data-act=pack]');return;
+  }
+  if(ds.act==="add-piece"||ds.act==="remove-piece"){
+    if(s.passed||row.task.type!=="countMarks"||b.getAttribute("aria-disabled")==="true")return;
+    if(ds.act==="add-piece")s.marks.push(s.marks.length);
+    else s.marks.pop();
+    s.msg="";render('[data-act="'+ds.act+'"]');return;
   }
   if(ds.act==="hint"){s.hint=!s.hint;render('[data-act=hint]');return;}
   if(ds.act==="restart"){progress[active]=fresh();render("#step-title");return;}

@@ -64,6 +64,10 @@ async def test(b,url,out,w,h):
     for x in seq:
      if k=="diagramPick":
       await p.locator(f'[data-visual-target="{x}"] .visual-target-shape').tap()
+     elif k=="countMarks":
+      await p.locator('[data-act="add-piece"]').tap()
+     elif k=="shade":
+      await p.locator(f'[data-visual-target="{x}"]').tap()
      else:
       await p.locator(f'[data-mark="{x}"]').tap()
    else: raise AssertionError((id,k))
