@@ -40,11 +40,57 @@ shim = r'''
     var sh = SpreadsheetApp.getActiveSpreadsheet().insertSheet(n); sh.data = saved[n];
   });
   var raw = window.MOCK_API;
+  function saveTrialBook() {
+    try { var o = {}; Object.keys(MOCK_BOOK).forEach(function (n) { o[n] = MOCK_BOOK[n].data; }); localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; }
+  }
   window.MOCK_API = function (a, p) {
     var r = raw(a, p);
-    try { var o = {}; Object.keys(MOCK_BOOK).forEach(function (n) { o[n] = MOCK_BOOK[n].data; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    saveTrialBook();
     return r;
   };
+
+  // 僅在明確開啟試玩測試連結時，建立這台瀏覽器的兩個假帳號。
+  function seedTestAccount(name) {
+    var credentials = { nickname: name, gender: name, password: '1234', parentPin: '1234' };
+    var result;
+    if (findUserByName_(name)) {
+      if (!raw('parentLogin', credentials).ok) return false;
+      result = raw('login', credentials);
+    } else {
+      // 模擬器重新載入後流水號會歸零；只有測試帳號的 ID 改用不重複的隨機值。
+      var uuid = Utilities.getUuid;
+      Utilities.getUuid = function () {
+        Utilities.getUuid = uuid;
+        var id;
+        do { id = crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, '0'); } while (findUserById_(id));
+        return id;
+      };
+      try { result = raw('register', credentials); } finally { Utilities.getUuid = uuid; }
+    }
+    if (!result.ok) return false;
+    var token = result.data.token;
+    try {
+      var u = auth_(token);
+      var unique = rows_('users').filter(function (row) { return row.id === u.id; }).length === 1;
+      if (!unique || u.nickname !== name || u.gender !== name) return false;
+      var s = stateOf_(u);
+      if (!s.previewFixtureV1) {
+        s.coins += 100000;
+        s.previewFixtureV1 = true;
+        saveState_(u, s);
+      }
+      return true;
+    } finally { raw('logout', { token: token }); }
+  }
+  if (new URLSearchParams(window.location.search).get('test-accounts') === '1') {
+    var testBoy = seedTestAccount('boy'), testGirl = seedTestAccount('girl');
+    var stored = saveTrialBook();
+    document.addEventListener('DOMContentLoaded', function () {
+      toast(!stored ? '這個瀏覽器無法儲存試玩帳號。' : testBoy && testGirl
+        ? 'boy 和 girl 已準備好。已登入的話，請先登出再切換。'
+        : '部分測試帳號無法建立。同名的原有帳號不會變更。', 4500);
+    });
+  }
   window.RESET_TRIAL = function () { try { localStorage.removeItem(KEY); localStorage.removeItem('mq_token'); } catch (e) {} location.reload(); };
 })();
 </script>''' % ('{' + ','.join('%d:["%s","%s"]' % (k, v[0], v[1]) for k, v in ISLANDS.items()) + '}')
