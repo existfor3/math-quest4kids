@@ -1,0 +1,25 @@
+name: Math Quest bridge preflight
+on:
+  push:
+    branches:
+      - audit/handoff-20261209
+    paths:
+      - '.github/workflows/bridge-preflight.yml'
+      - 'automation/preflight-trigger.txt'
+permissions:
+  contents: read
+concurrency:
+  group: math-quest-preflight
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.repository == 'existfor3/math-quest4kids' && github.ref == 'refs/heads/audit/handoff-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check runner only (no secrets or external APIs)
+        run: |
+          echo 'Math Quest isolated runner OK'
+          echo 'No API calls, no deployment, no GPU'
+          node --version
+          python3 --version
