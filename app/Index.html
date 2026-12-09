@@ -819,13 +819,16 @@ var AREA = {
   yard: { bg: 'island-home', doll: [53, 47, 13.5], pet: [64, 47, 8], zoom: false }
 };
 function areaOf(id) { var it = itemOf(id); return it && it.slot === 'yard' ? 'yard' : 'room'; }
-function clampSpot(area, x, y, w) {
+var YARD_PLACEMENT = { 'yard-balloon': 'air' }; // 未標記的物品留在草地。
+function clampSpot(area, x, y, w, id, heightPct) {
   if (area === 'room') {                       // 梯形地板：越後面越窄
     y = Math.max(72, Math.min(99, y));
     var k = (100 - y) / 32.5, lo = 14 * k + w / 2, hi = 100 - 14 * k - w / 2;
     return [Math.max(lo, Math.min(hi, x)), y];
   }
-  y = Math.max(55, Math.min(88, y));            // 前後兩排草地，底部兩角略收窄
+  // 位置記在圖的底部。飛行物也留出圖片本身的高度及上方 2% 空隙。
+  var top = YARD_PLACEMENT[id] === 'air' && heightPct > 0 ? Math.min(88, heightPct + 2) : 55;
+  y = Math.max(top, Math.min(88, y));
   var edge = 4 + Math.max(0, y - 81) * 0.45 + w / 2;
   return [Math.max(edge, Math.min(100 - edge, x)), y];
 }
@@ -913,7 +916,7 @@ function houseHTML(who, mine, area) {
   t += '</div>';
   if (area === 'yard') t += '<div class="yard-door"><button class="btn" data-area="room">進到屋子裡 →</button></div>';
   if (mine && area === 'yard') {
-    t += '<div class="yard-tools"><p class="muted" id="yard-instructions">在草地拖動物品，或用方向鍵移動。</p>' +
+    t += '<div class="yard-tools"><p class="muted" id="yard-instructions">在草地拖動物品；熱氣球也能移到天空。亦可用方向鍵移動。</p>' +
       (items.length >= 2 && !view.yardUndo ? '<button class="pill" data-act="tidyYard">整理庭院</button>' : '') +
       (view.yardUndo ? '<button class="pill" data-act="undoYard">復原整理</button>' : '') + '</div>';
   }
@@ -925,7 +928,7 @@ function bindYardDrag(stage) {
   stage.querySelectorAll('.fur,.dollslot').forEach(function (el) { depth(el, 100 - parseFloat(el.style.bottom)); });
 
   function target(c, x, y) {
-    return clampSpot('yard', c.x + (x - c.sx) / c.wpx * 100, c.y + (y - c.sy) / c.hpx * 100, c.w);
+    return clampSpot('yard', c.x + (x - c.sx) / c.wpx * 100, c.y + (y - c.sy) / c.hpx * 100, c.w, c.id, c.heightPct);
   }
   function sample(c, e) {
     var samples = e.getCoalescedEvents && e.getCoalescedEvents();
@@ -943,7 +946,8 @@ function bindYardDrag(stage) {
     e.preventDefault();
     el.setPointerCapture(e.pointerId);
     cur = { el: el, id: at.id, x: at.x, y: at.y, w: at.w, wpx: box.width, hpx: box.height,
-      px: stage.clientWidth, py: stage.clientHeight, sx: e.clientX, sy: e.clientY, pointer: e.pointerId, raf: null };
+      px: stage.clientWidth, py: stage.clientHeight, heightPct: 100 * el.offsetHeight / stage.clientHeight,
+      sx: e.clientX, sy: e.clientY, pointer: e.pointerId, raf: null };
   });
   stage.addEventListener('pointermove', function (e) {
     var c = cur; if (!c || c.pointer !== e.pointerId) return;
@@ -984,7 +988,7 @@ function bindYardDrag(stage) {
     var id = el.dataset.fid;
     var items = houseItems(S).map(function (it) {
       if (it.id !== id) return { id: it.id, x: it.x, y: it.y };
-      var at = clampSpot('yard', it.x + dir[0], it.y + dir[1], it.w);
+      var at = clampSpot('yard', it.x + dir[0], it.y + dir[1], it.w, id, 100 * el.offsetHeight / stage.clientHeight);
       return { id: it.id, x: Math.round(at[0] * 10) / 10, y: Math.round(at[1] * 10) / 10 };
     });
     var result = saveYardHouse(items);
