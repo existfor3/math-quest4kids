@@ -102,6 +102,13 @@ async def check(args):
                     await tiers.get_by_role("button",name=label).tap()
                     assert lesson.url.endswith("#"+i+"-"+tier)
                     await expect(lesson.locator(".track")).to_contain_text(label)
+                if i=="pr":
+                    await expect(lesson.locator("#step-title")).to_have_text("照 1：100 畫，圖上多長？")
+                    await expect(lesson.locator(".question-context strong")).to_have_text("1：100")
+                    await lesson.locator('[data-field="0"]').fill("12")
+                    await lesson.locator('[data-field="1"]').fill("4")
+                    await lesson.get_by_role("button",name="檢查答案").tap()
+                    await expect(lesson.locator(".result.ok")).to_contain_text("整段畫 12 公分")
             else:
                 await expect(lesson.locator("#equality-tiers")).to_be_hidden()
             await expect(lesson.get_by_role("link",name="返回遊戲地圖")).to_have_attribute("href","../")

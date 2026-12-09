@@ -527,8 +527,8 @@ var TPL = {
   md_bei: function () { var a = rnd(2, 6), k = rnd(2, 4); return { max: 99, stem: '哥哥有 ' + a + ' 顆糖。妹妹的糖是哥哥的 ' + k + ' 倍。妹妹有幾顆？', ans: a * k, wrong: [[a + k, 'D7'], [k, '']], hint: k + ' 倍就是 ' + k + ' 個 ' + a + '。' }; },
   md_rows: function () { var r = rnd(2, 5), n = rnd(3, 6); if (r === n) n++; return { max: 99, stem: '每排 ' + n + ' 張椅子，排了 ' + r + ' 排。一共幾張？', ans: r * n, wrong: [[r + n, 'D1'], [n * n, 'D3']], hint: r + ' 排，每排 ' + n + ' 張，就是 ' + r + ' 個 ' + n + '。' }; },
   md_share: function () { var p = rnd(2, 5), n = rnd(2, 5), tot = p * n; return { max: 999, stem: tot + ' 顆糖平分給 ' + p + ' 個人，每人幾顆？', ans: n, wrong: [[tot - p, 'D4'], [tot * p, 'D4']], hint: '一人一顆輪流發，發一輪用掉 ' + p + ' 顆。可以發幾輪？', scene: { share: { total: tot, people: p } } }; },
-  md_pack: function () { var n = rnd(3, 6), b = rnd(2, 5), tot = n * b; return { max: 999, stem: tot + ' 顆球，每 ' + n + ' 顆裝一袋。能裝滿幾袋？', ans: b, wrong: [[tot - n, 'D4'], [tot * n, 'D4']], hint: '一袋用掉 ' + n + ' 顆。數數看，可以裝幾次？' }; },
-  md_rem: function () { var d = rnd(3, 6), q = rnd(2, 5), r = rnd(1, d - 1), tot = d * q + r; return { stem: tot + ' 顆糖，每 ' + d + ' 顆裝一袋。\n能裝滿幾袋？剩幾顆？', hint: '剩下的糖，還夠再裝一袋嗎？',
+  md_pack: function () { var n = rnd(3, 6), b = rnd(2, 5), tot = n * b; return { max: 999, stem: tot + ' 顆球全裝進袋子，每袋正好放 ' + n + ' 顆。要裝幾袋？', ans: b, wrong: [[tot - n, 'D4'], [tot * n, 'D4']], hint: '一袋用掉 ' + n + ' 顆。數數看，可以裝幾次？' }; },
+  md_rem: function () { var d = rnd(3, 6), q = rnd(2, 5), r = rnd(1, d - 1), tot = d * q + r; return { stem: tot + ' 顆糖，每袋正好放 ' + d + ' 顆。能再裝滿一袋就繼續。\n裝滿幾袋？剩幾顆？', hint: '剩下的糖，還夠再裝一袋嗎？',
     opts: [{ t: q + ' 袋，剩 ' + r + ' 顆', ok: true, m: '' }, { t: (q - 1) + ' 袋，剩 ' + (r + d) + ' 顆', ok: false, m: 'D5' }, { t: (q + 1) + ' 袋', ok: false, m: 'D6' }] }; }
 };
 function variantOf(q) {
