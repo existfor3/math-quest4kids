@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星算群島｜圖形與形體</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#25344c;background:#eef6fc}*{box-sizing:border-box}body{margin:0}main{max-width:560px;margin:auto;padding:12px}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:22px}p{margin:6px 0}.nav,.flow{display:flex;gap:7px;flex-wrap:wrap}.nav a,button{min-height:44px;border:1px solid #597997;border-radius:9px;background:#fff;color:inherit;padding:5px 10px;font:inherit;cursor:pointer}.nav a{display:inline-flex;align-items:center;text-decoration:none}.nav a[aria-current=page],button[aria-pressed=true]{background:#245278;color:white}.nav a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1d5e96;outline-offset:2px}.panel{background:white;border:1px solid #a6bbd0;border-radius:12px;padding:12px;margin-top:12px}.status{color:#234d73;font-weight:650;min-height:1.55em}.progress,.hint{color:#3e556e;font-size:14px}.pic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.pic{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;font-weight:650;background:#f6fbff}.pic svg{display:block;width:min(100%,83px);height:auto}.pic[aria-pressed=true]{background:#e3eff9;color:#122e4c;border:2px solid #245278;padding:4px 9px}.check-label{min-height:1.25em;font-size:14px}.pic[aria-pressed=true] .check-label:before{content:'✓ '}.scene{text-align:center}.scene svg{display:block;width:min(100%,130px);height:auto;margin:auto}.scene.cube svg{width:min(100%,172px)}.top-view{border-top:1px solid #bccddd;margin:5px auto}.scene.cube .top-view svg{max-width:90px}.plain{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:8px 0}.plain button{text-align:left;min-width:44px}.steps{margin-top:9px}.steps button{margin-right:6px}.hint{padding:8px;background:#edf6ff;border-radius:8px}button[disabled]{opacity:.65;cursor:default}[hidden]{display:none!important}
+</style></head><body><main><header><h1>星算群島｜圖形和形體</h1><p>獨立教學試作，不記遊戲進度。</p></header><nav class="nav" aria-label="選擇難度"><a href="#advanced" data-tier="advanced">進階：轉一轉</a><a href="#challenge" data-tier="challenge">挑戰：造圖與反例</a></nav><section class="panel" aria-labelledby="step-heading" id="exercise"></section></main>
+<script id="source-json" type="application/json">[{"islandId":"sh","stage":"advanced","title":"轉過來，還是同一種形狀","goal":"從邊、角或面認形狀，不因方向改變而換類。","steps":[{"title":"尖朝下也是三角形嗎？","prompt":"選出所有三角形。","kind":"multiple","graphic":{"type":"shapeCards","cards":[{"id":"up","points":[[10,80],[52,12],[94,80]],"closed":true,"alt":"三條直邊圍起來，尖端朝上。"},{"id":"down","points":[[10,16],[94,16],[50,86]],"closed":true,"alt":"三條直邊圍起來，尖端朝下。"},{"id":"open","points":[[10,80],[52,12],[94,80]],"closed":false,"alt":"兩條直邊像屋頂，底部沒有接起來。"},{"id":"four","points":[[18,15],[82,15],[90,78],[10,78]],"closed":true,"alt":"四條直邊圍起來。"}],"legend":"等大卡片，作答前不把正解加底色。"},"answer":{"type":"set","options":[{"id":"up","label":"甲圖"},{"id":"down","label":"乙圖"},{"id":"open","label":"丙圖"},{"id":"four","label":"丁圖"}],"accepted":["up","down"]},"hint":"沿外框走一圈。是不是三條直直的邊圍起來？","feedback":{"correct":"甲和乙都是三角形；尖端朝哪裡都可以。","retry":"不要只看尖端的方向。還要看邊數和有沒有圍起來。"}},{"title":"只轉，不拉長","prompt":"這張正方形卡片只轉方向，沒有拉長、剪掉或加上任何部分。轉完還是正方形嗎？","kind":"single","graphic":{"type":"rotation","figure":"square","degrees":45,"beforePoints":[[23,23],[77,23],[77,77],[23,77]],"rotateAround":[50,50],"operation":"rotateOnly","alt":"正方形卡片從平放轉成一角朝上；四邊和四角仍是原來的樣子。"},"answer":{"type":"single","options":[{"id":"yes","label":"是，還是正方形"},{"id":"no","label":"不是，因為角朝上了"}],"accepted":["yes"]},"hint":"轉過來時，邊長和角有變嗎？","feedback":{"correct":"只換方向，四邊和四角都沒變。","retry":"不要把朝向當成形狀的一部分。"}},{"title":"面和整個盒子","prompt":"把圖中的正方體放在紙上，只沿碰到紙的那一面描一圈。紙上畫出什麼？","kind":"single","graphic":{"type":"faceTrace","solid":"cube","contactFace":"square","showTracingAfterAnswer":true,"alt":"正方體放在平紙上，只描平紙上接觸的底面外框。"},"answer":{"type":"single","options":[{"id":"square","label":"正方形"},{"id":"cube","label":"正方體"},{"id":"circle","label":"圓形"}],"accepted":["square"]},"hint":"紙上只有碰到紙的外框，不是整個盒子。","feedback":{"correct":"底面是正方形，所以紙上描出的是平面的正方形。","retry":"分清手上拿的是立體，紙上描的是一面。"}}],"check":{"prompt":"有一張三條直邊圍起來的卡片。把它轉成尖端朝左，它還是三角形嗎？","answer":{"type":"single","options":[{"id":"yes","label":"是"},{"id":"no","label":"不是"}],"accepted":["yes"]}}},{"islandId":"sh","stage":"challenge","title":"照條件造圖，也找反例","goal":"用合適的邊或角造出圖形，並推翻只看邊數的猜想。","steps":[{"title":"先找條件","prompt":"要用四根一樣長的棒子圍成正方形。除了四根都一樣長，還要做到什麼？","kind":"single","graphic":{"type":"cornerTemplate","reference":"書本的直角","drawTemplateOnly":true,"visualPurpose":"用書角輪廓當對齊範本，不標角度。"},"answer":{"type":"single","options":[{"id":"corners","label":"四個角都能和書角貼齊"},{"id":"screen","label":"一定要有一個角朝上"},{"id":"color","label":"四根棒子一定同色"}],"accepted":["corners"]},"hint":"把書角放在不同的角上比一比。","feedback":{"correct":"四個角都要像書角，而不是只要四邊一樣長。","retry":"顏色和朝向不重要。請檢查每一個角。"}},{"title":"哪些排法可以？","prompt":"選出所有能用四根一樣長的棒子圍出正方形的排法。","kind":"multiple","graphic":{"type":"stickPlans","equalLength":true,"cards":[{"id":"flat","vectorSteps":[[1,0],[0,1],[-1,0],[0,-1]],"closed":true,"alt":"四根等長棒，四角都能和書角貼齊，平放。"},{"id":"rotated","vectorSteps":[[1,1],[-1,1],[-1,-1],[1,-1]],"normalizePerCard":true,"closed":true,"alt":"四根等長棒，四角都能和書角貼齊，一角朝上。"},{"id":"slanted","vectorSteps":[[1,0],[0.6,0.8],[-1,0],[-0.6,-0.8]],"closed":true,"alt":"四根等長棒排成歪斜封閉圖；書角和這些角不貼齊。"}],"legend":"向量每張卡可等比放大，但不可只拉高或拉寬。"},"answer":{"type":"set","options":[{"id":"flat","label":"甲排法"},{"id":"rotated","label":"乙排法"},{"id":"slanted","label":"丙排法"}],"accepted":["flat","rotated"]},"hint":"一張平放、一張斜放，都可能四個角像書角。","feedback":{"correct":"甲乙都能造出正方形，乙只是轉了方向。","retry":"找出四個角都能貼齊書角的排法，不只數棒子。"}},{"title":"找一個反例","prompt":"有人說：「只要四根棒子一樣長，圍起來就一定是正方形。」哪張圖能證明不一定？","kind":"single","graphic":{"type":"shapeCards","cards":[{"id":"square","points":[[20,20],[80,20],[80,80],[20,80]],"closed":true,"relation":"four equal sides and four square corners","alt":"四根一樣長的棒圍起來，四個角都像書角。"},{"id":"rhombus","points":[[10,15],[60,15],[90,55],[40,55]],"closed":true,"relation":"four equal sides, not square corners","alt":"四根一樣長的棒圍起來，角不能和書角貼齊。"},{"id":"triangle","points":[[12,80],[50,14],[88,80]],"closed":true,"relation":"three sides","alt":"三根棒圍起來。"}],"legend":"可點書角範本試對齊；不要求拖曳。"},"answer":{"type":"single","options":[{"id":"square","label":"甲圖"},{"id":"rhombus","label":"乙圖"},{"id":"triangle","label":"丙圖"}],"accepted":["rhombus"]},"hint":"反例也要先符合「四根一樣長、圍起來」，再看它是不是正方形。","feedback":{"correct":"乙圖四根棒一樣長，也圍起來；角卻不像書角，所以不是正方形。","retry":"三角形不是用四根棒做的；正方形則不會推翻這個猜想。"}}],"check":{"prompt":"四根一樣長的棒圍成一個圖形。其中一個角和書角對不上。它一定是正方形嗎？選出能說明理由的答案。","answer":{"type":"single","options":[{"id":"no","label":"不是；四個角都要能和書角貼齊"},{"id":"same","label":"是；四根棒一樣長就夠了"},{"id":"notup","label":"不是；一定要有一個角朝上"}],"accepted":["no"]}}}]</script>
+<script>
+const data=JSON.parse(document.getElementById('source-json').textContent);
+const el=(tag,t,cls)=>{const e=document.createElement(tag);if(t!==null)e.textContent=t;if(cls)e.className=cls;return e};
+const section=document.getElementById('exercise');
+const links=[...document.querySelectorAll('[data-tier]')];
+const pString=ps=>ps.map(p=>p.map(x=>Number(x.toFixed(5))).join(',')).join(' ');
+const svg=(s,box='0 0 104 100')=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+box+'" aria-hidden="true" focusable="false">'+s+'</svg>';
+const mono='#345677';
+const outline=(ps,closed,extra='')=>'<'+(closed?'polygon':'polyline')+' points="'+pString(ps)+'" fill="'+(closed?'#e2f0fc':'none')+'" stroke="'+mono+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>';
+function sticks(vs){
+ const units=vs.map(([x,y])=>{const m=Math.hypot(x,y);return [x/m,y/m]});
+ let pts=[[0,0]];
+ for(const [x,y] of units){const [X,Y]=pts.at(-1);pts.push([X+x*45,Y+y*45]);}
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ const dx=52-(Math.max(...xs)+Math.min(...xs))/2,dy=50-(Math.max(...ys)+Math.min(...ys))/2;
+ return outline(pts.slice(0,-1).map(([x,y])=>[x+dx,y+dy]),true,'data-equal-sticks="true"');
+}
+function cube(trace=false){
+ const base=[[34,59],[72,59],[86,77],[48,77]];
+ const top=base.map(([x,y])=>[x,y-38]);
+ const lines=base.map(([x,y],i)=>'<line x1="'+x+'" y1="'+y+'" x2="'+top[i][0]+'" y2="'+top[i][1]+'" stroke="'+mono+'" stroke-width="2.5"/>').join('');
+ return svg('<polygon points="10,58 76,43 108,81 43,96" fill="#fff8e6" stroke="#936d46" stroke-width="2"/><polygon points="'+pString([top[0],top[1],base[1],base[0]])+'" fill="#c2dcef" stroke="'+mono+'" stroke-width="2.5"/><polygon points="'+pString([top[1],top[2],base[2],base[1]])+'" fill="#a3c6e2" stroke="'+mono+'" stroke-width="2.5"/>'+lines+'<polygon points="'+pString(top)+'" fill="#e5f3fd" stroke="'+mono+'" stroke-width="2.5"/>'+(trace?'<path data-face-trace="true" d="M34 59H72L86 77H48Z" fill="none" stroke="#9a4226" stroke-width="3" stroke-dasharray="4 2"/>':'') ,'0 0 112 98');
+}
+function current(){let hash=location.hash.slice(1);return data.find(x=>x.stage===hash)||data[0];}
+let active=current(),n=0,resetHint=false;
+function mount(){
+ for(const l of links){if(l.dataset.tier===active.stage)l.setAttribute('aria-current','page');else l.removeAttribute('aria-current')}
+ section.replaceChildren();
+ const transfer=n===active.steps.length;
+ const item=transfer?{...active.check,title:'換一題，看看你會不會',feedback:{correct:'答對了。你也能用在新題目。',retry:'再想想這題給的邊和角。'}}:active.steps[n];
+ const h=el('h2',item.title);h.id='step-heading';h.tabIndex=-1;
+ section.append(el('p',(active.stage==='advanced'?'進階':'挑戰')+'｜第 '+(n+1)+' 步，共 '+(active.steps.length+1)+' 步','progress'),h,el('p',item.prompt));
+ const g=item.graphic,scene=el('div',null,'scene'),grid=el('div',null,g?.cards?'pic-grid':'plain');grid.setAttribute('role','group');grid.setAttribute('aria-label','作答選項');
+ const feedback=el('p','','status');feedback.id='shape-feedback';feedback.setAttribute('role','status');
+ const next=el('button',transfer?'再練這一組':'下一步');next.type='button';next.id='shape-next';next.hidden=true;
+ next.onclick=()=>{n=transfer?0:n+1;mount();document.getElementById('step-heading').focus();};
+ let chosen=new Set(),rotated=false,canAnswer=true;
+ function assess(){
+  if(!canAnswer)return;
+  const accepted=item.answer.accepted,ok=chosen.size===accepted.length&&accepted.every(x=>chosen.has(x));
+  feedback.textContent=(ok?'✓ ':'再試一次。')+(ok?item.feedback.correct:item.feedback.retry);feedback.dataset.outcome=ok?'correct':'retry';
+  next.hidden=!ok;
+  if(g?.type==='faceTrace'){
+   scene.innerHTML=cube(ok)+(ok?'<div class="top-view"><p>從上面看紙上的圖</p>'+svg('<rect data-face-top="true" x="23" y="23" width="54" height="54" fill="#fff8e6" stroke="#9a4226" stroke-width="4"/>')+'</div>':'');
+   scene.setAttribute('aria-label',ok?'紙上描的是接觸面的外框。從上面看紙上的圖，是平面的正方形。':'一個正方體放在紙上，只描接觸到紙的底面。');
+  }
+ }
+ if(g?.type==='rotation'){
+  canAnswer=false;
+  const rotate=el('button','轉一轉');rotate.type='button';rotate.id='shape-rotate';rotate.setAttribute('aria-pressed','false');
+  scene.setAttribute('role','img');scene.setAttribute('aria-label','一張平放的四邊形卡片。');
+  function draw(){scene.innerHTML=svg(outline(g.beforePoints,true,rotated?'transform="rotate('+g.degrees+' 50 50)"':''));
+   scene.setAttribute('aria-label',rotated?'卡片現在一角朝上，四邊等長、四角像書角。':'卡片平放，四邊等長、四角像書角。');}
+  rotate.onclick=()=>{rotated=!rotated;rotate.setAttribute('aria-pressed',String(rotated));rotate.textContent=rotated?'轉回原來方向':'轉一轉';canAnswer=true;grid.hidden=false;draw();};
+  draw();grid.hidden=true;section.append(scene,rotate);
+ }
+ if(g?.type==='faceTrace'){scene.classList.add('cube');scene.setAttribute('role','img');scene.setAttribute('aria-label','一個正方體放在紙上，只描接觸到紙的底面。');scene.innerHTML=cube();section.append(scene);}
+ if(g?.type==='cornerTemplate'){
+  scene.setAttribute('role','img');scene.setAttribute('aria-label','書本的直角範本，兩條直線接成一個方方的角。');scene.innerHTML=svg('<path d="M23 22H82V72H23Z" fill="#ffecc8" stroke="#89643b" stroke-width="3"/><path d="M40 22H23V39" stroke="#2b5377" fill="none" stroke-width="5"/>');section.append(scene);
+ }
+ for(const option of item.answer.options){
+  const card=g?.cards?.find(x=>x.id===option.id),b=el('button',card?null:option.label,card?'pic':'');b.type='button';b.dataset.choice=option.id;b.setAttribute('aria-pressed','false');
+  if(card){
+   b.innerHTML=svg(card.vectorSteps?sticks(card.vectorSteps):outline(card.points,card.closed))+'<span class="check-label">'+option.label+'</span>';
+   b.setAttribute('aria-label',option.label+'：'+card.alt);
+  }
+  b.onclick=()=>{
+   if(!canAnswer)return;
+   if(item.answer.type==='set'){chosen.has(option.id)?chosen.delete(option.id):chosen.add(option.id);feedback.textContent='';feedback.removeAttribute('data-outcome');next.hidden=true;}
+   else{chosen=new Set([option.id]);}
+   for(const c of grid.children)c.setAttribute('aria-pressed',String(chosen.has(c.dataset.choice)));
+   if(item.answer.type!=='set')assess();
+  };grid.append(b);
+ }
+ section.append(grid);
+ if(item.answer.type==='set'){const submit=el('button','確認所選圖卡');submit.type='button';submit.id='shape-check';submit.onclick=assess;section.append(submit);}
+ if(item.hint){const hint=el('button','看提示');hint.type='button';hint.className='steps';hint.id='shape-hint';hint.setAttribute('aria-expanded','false');
+ const p=el('p',item.hint,'hint');p.id='shape-hint-text';p.hidden=true;hint.setAttribute('aria-controls',p.id);hint.onclick=()=>{p.hidden=!p.hidden;hint.setAttribute('aria-expanded',String(!p.hidden));};section.append(hint,p);}
+ section.append(feedback,next);
+}
+window.addEventListener('hashchange',()=>{active=current();n=0;mount();});
+mount();
+</script></body></html>

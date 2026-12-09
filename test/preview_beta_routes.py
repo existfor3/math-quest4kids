@@ -31,6 +31,22 @@ with sync_playwright() as p:
  assert set(practices.values())==set(samplelinks)
  assert page.locator('#practice-count').inner_text()=='12 道已審練習'
  assert len(set(lessonlinks))==39 and len(set(gamelinks))==23 and len(set(samplelinks))==12,(len(lessonlinks),len(gamelinks),len(samplelinks))
+ for island,filename,heading,nav_current in [
+     ('as','as.html','#step-title','true'),
+     ('sh','shapes.html','#step-heading','page'),
+ ]:
+  page.goto(base+'beta/#island-'+island,wait_until='domcontentloaded')
+  page.locator('#island-'+island).wait_for()
+  for label,fragment in [('進階','advanced'),('挑戰','challenge')]:
+   tier=page.locator('[data-island="'+island+'"] [data-tier="'+label+'"]')
+   assert tier.get_attribute('data-trial-lesson')=='true'
+   assert tier.locator('a[data-trial-link]').get_attribute('href')=='../bank-samples/'+filename+'#'+fragment
+   link=tier.locator('a[data-trial-link]').evaluate('a=>a.href')
+   temp=c.new_page()
+   temp.goto(link,wait_until='domcontentloaded')
+   assert temp.locator(heading).is_visible(),link
+   assert temp.locator('a[href="#'+fragment+'"]').get_attribute('aria-current')==nav_current,link
+   temp.close()
  page.goto(base+'beta/#island-vl',wait_until='domcontentloaded')
  page.locator('#island-vl').wait_for()
  assert page.locator('[data-zone=sky]').get_attribute('aria-pressed')=='true'

@@ -44,6 +44,8 @@ const stageLabels=['基礎','進階','挑戰'];
 const byId=x=>document.getElementById(x);
 const buttons=[...document.querySelectorAll('[data-zone]')];
 const sampleHref=/^\.\.\/bank-samples\/(?:altitude\.html|paper\.html|remainder\.html|sky\.html)?#[a-z][a-z0-9-]*$/;
+const trialLessonHref=/^\.\.\/bank-samples\/(?:as\.html|measurement\.html|shapes\.html)#(?:advanced|challenge)$/;
+const validTrialLesson=p=>p===undefined||(p&&typeof p.title==='string'&&p.title.trim()&&typeof p.href==='string'&&trialLessonHref.test(p.href));
 const validPractice=p=>p===undefined||(p&&typeof p.title==='string'&&p.title.trim()&&typeof p.href==='string'&&sampleHref.test(p.href));
 let islands=[];
 function node(tag,text,cls){const el=document.createElement(tag);if(text!==null)el.textContent=text;if(cls)el.className=cls;return el}
@@ -53,7 +55,7 @@ function validate(data){const map=new Map(Array.isArray(data)?data.map(x=>[x?.id
  if(map.size!==23||data.length!==23||expectedIds.some((id,i)=>{
   const a=map.get(id),expected=i<7?'earth':i<15?'sea':'sky';
   return !a||a.zone!==expected||typeof a.name!=='string'||!a.name.trim()||
-    !Array.isArray(a.stages)||a.stages.length!==3||a.stages.some((t,j)=>t.label!==stageLabels[j]||typeof t.goal!=='string'||!t.goal.trim()||!validPractice(t.practice));
+    !Array.isArray(a.stages)||a.stages.length!==3||a.stages.some((t,j)=>t.label!==stageLabels[j]||typeof t.goal!=='string'||!t.goal.trim()||!validPractice(t.practice)||!validTrialLesson(t.trialLesson));
  }))throw Error('island catalog mismatch');
  const sorted=expectedIds.map(x=>map.get(x));
  const practices=sorted.flatMap(a=>a.stages.flatMap(t=>t.practice?[t.practice.href]:[]));
@@ -74,13 +76,19 @@ function show(zone){
   for(let i=0;i<3;i++){
    const tier=a.stages[i],play=i===0||tierRoots.has(a.id);
    const box=node('div',null,'stage');box.dataset.tier=tier.label;box.dataset.playable=String(play);
-   const row=node('div',null,'stage-head');row.append(node('strong',tier.label),node('span',play?'已有教學':tier.practice?'單題可玩・整階待補':'整階待補',play||tier.practice?'state':'state pending'));
+   box.dataset.trialLesson=String(Boolean(tier.trialLesson));
+   const row=node('div',null,'stage-head');row.append(node('strong',tier.label),node('span',tier.trialLesson?'新課可試玩':play?'已有教學':tier.practice?'單題可玩・整階待補':'整階待補',play||tier.practice||tier.trialLesson?'state':'state pending'));
    const goal=node('p',tier.goal);box.append(row,goal);
    const actions=node('div',null,'stage-actions');
    if(play)actions.append(makeLink('開啟既有教學','../lessons/#'+encodeURIComponent(labelLesson(a.id,i)),'action light'));
    if(tier.practice){
     const link=makeLink('練習｜'+tier.practice.title,tier.practice.href,'action light practice-link');
     link.dataset.practice='';
+    actions.append(link);
+   }
+   if(tier.trialLesson){
+    const link=makeLink('試玩新課｜'+tier.trialLesson.title,tier.trialLesson.href,'action light practice-link');
+    link.dataset.trialLink='';
     actions.append(link);
    }
    if(actions.childElementCount)box.append(actions);
@@ -91,6 +99,14 @@ function show(zone){
  byId('zone-panel').hidden=false;
  byId('load-state').hidden=true;
 }
+function showHash(){
+ const target=/^#island-[a-z]+$/.test(location.hash)?islands.find(a=>'#island-'+a.id===location.hash):null;
+ if(!target)return false;
+ show(target.zone);
+ requestAnimationFrame(()=>byId('island-'+target.id)?.scrollIntoView({block:'start'}));
+ return true;
+}
+addEventListener('hashchange',showHash);
 for(const b of buttons)b.addEventListener('click',()=>show(b.dataset.zone));
 fetch('islands.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(data=>{
  islands=validate(data);
@@ -103,9 +119,7 @@ fetch('islands.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).
  count.textContent=list.childElementCount+' 道已審練習';
  count.hidden=index.hidden;
  const zone=new URLSearchParams(location.search).get('zone');
- const target=/^#island-[a-z]+$/.test(location.hash)?islands.find(a=>'#island-'+a.id===location.hash):null;
- show(target?.zone||(Object.hasOwn(zoneInfo,zone)?zone:'earth'));
- if(target)requestAnimationFrame(()=>byId('island-'+target.id)?.scrollIntoView({block:'start'}));
+ if(!showHash())show(Object.hasOwn(zoneInfo,zone)?zone:'earth');
 }).catch(()=>{
  const p=byId('load-state');p.textContent='島嶼大綱暫時無法載入。上方試玩地圖和教學仍可直接開啟。';p.className='panel-normal error';
 });

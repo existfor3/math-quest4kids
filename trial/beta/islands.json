@@ -29,11 +29,19 @@
       },
       {
         "label": "進階",
-        "goal": "不知道原來有多少，或不知道加了多少時，用加減找回來。"
+        "goal": "不知道原來有多少，或不知道加了多少時，用加減找回來。",
+        "trialLesson": {
+          "title": "起點和變化量不見了",
+          "href": "../bank-samples/as.html#advanced"
+        }
       },
       {
         "label": "挑戰",
-        "goal": "解兩步情境題，再用估算或反向計算檢查；不靠看到「多」就猜要加。"
+        "goal": "解兩步情境題，再用估算或反向計算檢查；不靠看到「多」就猜要加。",
+        "trialLesson": {
+          "title": "先借再還，逆推驗算",
+          "href": "../bank-samples/as.html#challenge"
+        }
       }
     ]
   },
@@ -105,11 +113,19 @@
       },
       {
         "label": "進階",
-        "goal": "轉方向或翻面後，仍認得同類圖形。"
+        "goal": "轉方向或翻面後，仍認得同類圖形。",
+        "trialLesson": {
+          "title": "翻轉與形狀",
+          "href": "../bank-samples/shapes.html#advanced"
+        }
       },
       {
         "label": "挑戰",
-        "goal": "用拼片造一個符合特徵的圖，再造一個不符合的例子。"
+        "goal": "用拼片造一個符合特徵的圖，再造一個不符合的例子。",
+        "trialLesson": {
+          "title": "造一個符合的圖和反例",
+          "href": "../bank-samples/shapes.html#challenge"
+        }
       }
     ]
   },

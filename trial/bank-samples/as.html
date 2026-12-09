@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eef5ff">
+<title>星算群島｜加減進階與挑戰</title>
+<style>
+:root{--bg:#edf5ff;--paper:#fff;--ink:#243553;--muted:#425571;--line:#c0d6ef;--navy:#224f83;--blue:#d7eaff;--gold:#fff1c7;--gold-line:#ad701c;--ok:#17603d;--error:#8c2e26;--ring:#1d5d94}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#fff 0%,var(--bg) 62%);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{margin:auto;max-width:570px;padding:16px 12px 28px}header{display:grid;gap:2px}h1,h2,p,figure,fieldset{margin:0}h1{font-size:25px;line-height:1.25}h2{font-size:22px;line-height:1.28}header p,footer{font-size:14px;color:var(--muted)}nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 12px}nav a,button{min-height:46px;min-width:0;border:2px solid var(--line);border-radius:13px;padding:8px 12px;font:700 16px/1.25 system-ui,sans-serif;background:white;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;touch-action:manipulation}nav a[aria-current=true],button.primary{background:var(--navy);border-color:var(--navy);color:white}button.secondary{border-color:#8faecd;color:#23445f}button:disabled{opacity:.62;cursor:default}:focus-visible{outline:3px solid var(--ring);outline-offset:3px}[hidden]{display:none!important}
+.lesson{padding:14px;border:2px solid var(--line);border-radius:22px;background:var(--paper);box-shadow:0 4px 0 #d9e6f8;display:grid;gap:12px}.heading{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.step-position{color:#314b6e;background:#e9f2ff;font-size:13px;border-radius:999px;padding:3px 8px;white-space:nowrap;flex:none;margin-top:1px}.step-type{font-size:13px;font-weight:800;color:#46668d}.prompt{font-weight:650}.diagram{background:#f4f8ff;border:1px solid #d4e4f7;border-radius:14px;padding:9px}.diagram svg{display:block;width:100%;height:auto;max-height:206px}.diagram text{font-family:system-ui,sans-serif;font-weight:750;fill:var(--ink)}.diagram .light{fill:#4d6180}.diagram .outline{fill:none;stroke:#354e72;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.diagram .whole{fill:#d7eaff;stroke:#306394;stroke-width:2}.diagram .piece{fill:#ffeab6;stroke:#8f5d20;stroke-width:2}.diagram .unknown{fill:#fff;stroke:#617999;stroke-width:2;stroke-dasharray:5 4}.diagram .blank{fill:#fff;stroke:#98a9bc;stroke-width:2}.diagram .grid-label{font-size:15px}
+.choice-row{display:flex;gap:10px;min-height:48px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px 10px;cursor:pointer;background:#fff;line-height:1.42;font-weight:650;touch-action:manipulation}.choice-row:has(input:checked){border-color:#1f568d;background:#e6f1ff}.choice-row:not(:last-child){margin-bottom:7px}.letter{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#dbeaff;font-weight:850;font-size:14px}.choice-row input{width:20px;height:20px;accent-color:var(--navy);flex:none;margin:0}.choice-word{overflow-wrap:anywhere}
+fieldset{padding:0;border:0;min-width:0}legend{font-size:14px;color:var(--muted);margin-bottom:5px}.number-entry{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-weight:750}.number-entry input{width:min(150px,82%);min-height:49px;padding:6px 11px;border:2px solid #8ba9cd;border-radius:10px;font:700 20px/1.25 system-ui,sans-serif;color:var(--ink);background:#fff}.num-label{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.actions button{flex:1}.hint,.status{overflow-wrap:anywhere;font-size:15px}.hint{background:#fff4d3;border-left:3px solid #b67c27;padding:8px 10px;border-radius:7px;margin-top:9px}.status:not(:empty){padding:8px 10px;border-radius:8px;margin-top:9px;background:#fff1ef;color:var(--error)}.status.pass:not(:empty){background:#e6f6ed;color:var(--ok)}.lesson-footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.lesson-footer button{flex:1}.legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:2px;font-size:14px}.legend b{color:var(--navy)}.legend b + b{color:#754d17}.summary{background:#e7f5ed;border-radius:12px;padding:10px}footer{margin-top:14px}[tabindex="-1"]:focus:not(:focus-visible){outline:none}
+@media(max-width:350px){main{padding-inline:9px}.lesson{padding:11px;gap:10px}h1{font-size:23px}h2{font-size:20px}.diagram{padding:6px}.step-position{padding-inline:6px}}
+</style>
+</head>
+<body><main>
+<header>
+<p>星算群島 · 地區學習樣本</p>
+<h1>加減的意思</h1>
+<p>獨立試作，不記遊戲進度。</p>
+</header>
+<nav aria-label="選擇階段"><a href="#advanced" data-tier="advanced">進階</a><a href="#challenge" data-tier="challenge">挑戰</a></nav>
+<section class="lesson" id="lesson" aria-labelledby="step-title"></section>
+<footer>可點選或鍵盤作答。只記得目前分頁的練習狀態。</footer>
+</main>
+<script type="application/json" id="lesson-data">[{"islandId":"as","stage":"advanced","title":"空格換位置","goal":"看圖找起點或變化量，再用相反的動作檢查。","steps":[{"title":"原來有多少？","prompt":"盒裡有一些珠子。放進 4 顆後，一共有 11 顆。原來有幾顆？","kind":"number","graphic":{"type":"partWhole","total":11,"parts":[{"label":"原來","value":null},{"label":"放進","value":4}],"orientation":"horizontal","legend":"整條是放進後的 11 顆。"},"answer":{"type":"integer","unit":"顆","accepted":[7]},"hint":"從最後的 11 顆拿掉新放進的 4 顆。","feedback":{"correct":"11 拿掉 4，剩 7。原來有 7 顆。","retry":"4 顆是後來加進去的，不是原來的數量。"}},{"title":"拿走多少？","prompt":"原來有 12 張貼紙。送出一些後，還有 8 張。送出了幾張？","kind":"number","graphic":{"type":"partWhole","total":12,"parts":[{"label":"還有","value":8},{"label":"送出","value":null}],"orientation":"vertical","legend":"上方整條是原來的 12 張。"},"answer":{"type":"integer","unit":"張","accepted":[4]},"hint":"把 12 張分成「還有」和「送出」。","feedback":{"correct":"8 張加上送出的 4 張，正好回到 12 張。","retry":"8 張是留下的。送出去的是 12 張裡的另一部分。"}},{"title":"聽到「多」就加嗎？","prompt":"小華有 13 顆珠子，比小明多 5 顆。怎樣找小明有幾顆？","kind":"single","graphic":{"type":"comparisonBars","rows":[{"label":"小華","value":13},{"label":"小明","value":null}],"difference":5,"greater":"小華","legend":"多出的 5 顆在小華那邊。"},"answer":{"type":"single","options":[{"id":"minus","label":"13 − 5"},{"id":"plus","label":"13 ＋ 5"},{"id":"only","label":"5"}],"accepted":["minus"]},"hint":"先指誰比較多。小明的數量比 13 大還是小？","feedback":{"correct":"小華比較多，13 減 5 才是小明的 8 顆。","retry":"「多 5 顆」說的是小華，不是小明。"}}],"check":{"prompt":"小傑把 6 顆積木放進盒裡後，共有 14 顆。原來有幾顆？","answer":{"type":"integer","unit":"顆","accepted":[8]}}},{"islandId":"as","stage":"challenge","title":"兩次改變怎麼查？","goal":"選對兩步運算，再用反向操作驗證。","steps":[{"title":"先排事情順序","prompt":"架上有 14 本書。先借走 6 本，後來還回 3 本。哪個做法照故事順序？","kind":"single","graphic":{"type":"eventStrip","items":[{"label":"原來","value":14,"unit":"本"},{"label":"先借走","value":6,"action":"out"},{"label":"後來還回","value":3,"action":"in"}],"numberUnit":"本"},"answer":{"type":"single","options":[{"id":"minusplus","label":"先減 6，再加 3"},{"id":"bothminus","label":"先減 6，再減 3"},{"id":"plusminus","label":"先加 6，再減 3"}],"accepted":["minusplus"]},"hint":"借走會變少，還回會變多。","feedback":{"correct":"先減 6，再加 3。兩個動作方向不一樣。","retry":"照箭頭一件一件看：哪個動作是拿走，哪個是放回？"}},{"title":"現在還有幾本？","prompt":"借走後有 8 本。還回 3 本，現在架上有幾本？","kind":"number","graphic":{"type":"countTray","initial":8,"added":3,"maxPerRow":5,"legend":"一種標記是原有，另一種標記是還回；不只靠顏色。"},"answer":{"type":"integer","unit":"本","accepted":[11]},"hint":"在 8 後面再數 3 下。","feedback":{"correct":"8 ＋ 3 是 11 本。","retry":"現在是還回後的數量，要加上這 3 本。"}},{"title":"倒回去看","prompt":"照故事相反的順序，怎麼一步一步從 11 本倒回原來的 14 本？","kind":"single","graphic":{"type":"eventStrip","items":[{"label":"原來","value":14,"unit":"本"},{"label":"中途","value":null,"unit":"本"},{"label":"現在","value":11,"unit":"本"}],"showDirection":false,"legend":"作答前只顯示三個時刻，不標回程動作。"},"answer":{"type":"single","options":[{"id":"inverse","label":"先拿掉 3 本，再放回 6 本"},{"id":"forwardagain","label":"先拿掉 6 本，再放回 3 本"},{"id":"allplus","label":"先放回 3 本，再放回 6 本"}],"accepted":["inverse"]},"hint":"倒回去先拿掉還回的 3 本，再放回先前借走的 6 本。","feedback":{"correct":"要還原每個中間時刻，就先反過來做最後一件事，再反過來做最早的一件。11 本先拿掉 3 本回到 8 本，再放回 6 本回到 14 本。","retry":"題目不是只問能不能得到 14；還要先回到兩次改變中間的那個時刻。"}}],"check":{"prompt":"原來 15 顆。先拿出 4 顆，再放進 2 顆，現在有 13 顆。照相反順序檢查，要怎麼做？","answer":{"type":"single","options":[{"id":"inverse","label":"先從 13 拿出 2 顆，再放回 4 顆"},{"id":"reordered","label":"先放回 4 顆，再拿出 2 顆"},{"id":"forward","label":"先從 13 拿出 4 顆，再放進 2 顆"}],"accepted":["inverse"]}}}]</script>
+<script>
+'use strict';
+const DATA=Object.fromEntries(JSON.parse(document.querySelector('#lesson-data').textContent).map(item=>[item.stage,item]));
+const nav=[...document.querySelectorAll('[data-tier]')];
+const panel=document.querySelector('#lesson');
+const states=Object.fromEntries(Object.keys(DATA).map(k=>[k,{index:0,values:{},passed:{},hints:{},done:false}]));
+const labels=['看懂關係','換一個畫法','換個情境','自己驗證'];
+const challengeLabels=['先看順序','動手算一遍','倒回去檢查','自己驗證'];
+const e=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const whole=(img,alt)=>{
+  if(!img)return '';
+  return '<figure class="diagram">'+img.replace('<svg','<svg role="img" aria-label="'+e(alt)+'"')+'</figure>';
+};
+function renderGraphic(t,i) {
+  const bracket='<path class="outline" d="M12 53V46H308V53"/>';
+  if(t==='advanced'&&i===0){
+    return whole('<svg viewBox="0 0 320 142">'+bracket+
+      '<text x="160" y="31" text-anchor="middle" font-size="21">一共 11 顆</text>'+
+      '<rect class="unknown" x="12" y="64" width="188" height="59" rx="8"/><rect class="piece" x="200" y="64" width="108" height="59" rx="8"/>'+
+      '<text x="106" y="88" text-anchor="middle" font-size="15">原來</text><text x="106" y="111" text-anchor="middle" font-size="22">？顆</text>'+
+      '<text x="254" y="88" text-anchor="middle" font-size="15">放進</text><text x="254" y="111" text-anchor="middle" font-size="22">4 顆</text></svg>',
+      '整條括線標示放進後一共 11 顆。左段原來的數量未知，右段放進 4 顆。');
+  }
+  if(t==='advanced'&&i===1) {
+    return whole('<svg viewBox="0 0 320 150">'+
+      '<path class="outline" d="M102 14H94V137H102"/><text x="51" y="70" text-anchor="middle" font-size="15">原來</text><text x="51" y="96" text-anchor="middle" font-size="21">12 張</text>'+
+      '<rect class="whole" x="114" y="14" width="188" height="82" rx="8"/><rect class="unknown" x="114" y="96" width="188" height="41" rx="8"/>'+
+      '<text x="208" y="61" text-anchor="middle" font-size="20">還有 8 張</text><text x="208" y="123" text-anchor="middle" font-size="20">送出 ？張</text></svg>',
+      '直立的整條是原來的 12 張。上段留下 8 張，下段送出的數量未知。');
+  }
+  if(t==='advanced'&&i===2) {
+    return whole('<svg viewBox="0 0 320 141">'+
+      '<path class="outline" d="M208 26V19H304V26"/><text x="256" y="15" text-anchor="middle" font-size="15">多 5 顆</text>'+
+      '<path d="M208 33V128" stroke="#5a7394" stroke-width="2" stroke-dasharray="4 4"/>'+
+      '<text x="7" y="57" font-size="17">小華</text><text x="7" y="109" font-size="17">小明</text>'+
+      '<rect class="whole" x="54" y="35" width="250" height="36" rx="7"/><rect class="piece" x="208" y="35" width="96" height="36" rx="7"/>'+
+      '<rect class="unknown" x="54" y="87" width="154" height="36" rx="7"/><text x="7" y="15" font-size="15">小華共 13 顆</text><text x="131" y="111" text-anchor="middle" font-size="18">？顆</text></svg>',
+      '小華和小明的長條共用左端。小華整條是 13 顆，比小明多的 5 顆在小華那一端，小明的數量未知。');
+  }
+  if(t==='challenge'&&(i===0||i===2)) {
+    const reverse=i===2;
+    return whole('<svg viewBox="0 0 320 92">'+
+      [0,1,2].map(j=>{
+        const x=7+j*107;
+        const title=(reverse?['原來','中途','現在']:['原來','借走','還回'])[j];
+        const value=(reverse?['14 本','？本','11 本']:['14 本','6 本','3 本'])[j];
+        const cls=(reverse?['whole','unknown','whole']:['whole','piece','whole'])[j];
+        return '<rect class="'+cls+'" x="'+x+'" y="14" width="92" height="68" rx="10"/><text x="'+(x+46)+'" y="40" text-anchor="middle" font-size="17">'+title+'</text><text x="'+(x+46)+'" y="66" text-anchor="middle" font-size="21">'+value+'</text>';
+      }).join('')+'</svg>',reverse?'原來 14 本，中途未知，現在 11 本。不提示回程動作。':'原來 14 本，先借走 6 本，後來還回 3 本。');
+  }
+  if(t==='challenge'&&i===1) {
+    const dots=Array.from({length:11},(_,k)=>{
+      const layout=k<8?{x:21+(k%4)*36,y:15+Math.floor(k/4)*36}:{x:203+((k-8)%3)*34,y:33};
+      return '<rect class="'+(k<8?'whole':'piece')+'" x="'+layout.x+'" y="'+layout.y+'" width="19" height="24" rx="3"/><path d="M'+(layout.x+4)+' '+(layout.y+4)+'v15" stroke="#526986" stroke-width="1.3"/>';
+    }).join('');
+    return whole('<svg viewBox="0 0 320 108"><path class="outline" d="M167 15v61" stroke-dasharray="5 5"/>'+dots+
+      '<text x="84" y="97" text-anchor="middle" font-size="16">原有 8 本</text><text x="245" y="97" text-anchor="middle" font-size="16">還回 3 本</text></svg>',
+      '左側八本書，右側三本書；分隔線區分原有的八本和還回的三本。');
+  }
+  return '';
+}
+function tierFromHash() {
+  return location.hash==='#challenge'?'challenge':'advanced';
+}
+function current() {
+  const t=tierFromHash(), d=DATA[t], st=states[t];
+  return {t,d,st,i:st.index,j:st.index<d.steps.length?d.steps[st.index]:{...d.check,title:'自己驗證',kind:d.check.answer.type==='integer'?'number':'single',hint:t==='advanced'?'最後的數量包含新放進的 6 顆。原本那部分在哪裡？':'先反過來做最後的一件事，再回到原來。',feedback:t==='advanced'?{correct:'14 顆拿掉後放進的 6 顆，會回到 8 顆。',retry:'14 是放進後的總數，6 顆是新放進去的。'}:{correct:'13 先拿出 2 顆是 11，再放回 4 顆就回到原來的 15。',retry:'依題目順序倒回去，要先取消最後放入的 2 顆，再取消先拿出的 4 顆。'}}};
+}
+function render(moveFocus=false) {
+  const {t,d,st,i,j}=current();
+  nav.forEach(a=>a.setAttribute('aria-current',String(a.dataset.tier===t)));
+  if(st.done) {
+    panel.innerHTML='<h2 tabindex="-1" id="step-title">完成'+(t==='advanced'?'進階':'挑戰')+'！</h2><p class="summary">'+e(d.goal)+'</p><p>想再練一次，可以重新開始；另一階的作答不會清掉。</p><div class="lesson-footer"><button type="button" class="secondary" id="reset">重新開始這一階</button></div>';
+    panel.querySelector('#reset').onclick=()=>{states[t]={index:0,values:{},passed:{},hints:{},done:false};render(true)};
+    if(moveFocus)panel.querySelector('#step-title').focus();
+    return;
+  }
+  const val=st.values[i]??'', solved=!!st.passed[i], hint=!!st.hints[i];
+  const entry=j.kind==='number'
+    ? '<label for="answer" class="number-entry"><span class="num-label">答案</span><input id="answer" name="answer" type="text" inputmode="numeric" autocomplete="off" value="'+e(val)+'"'+(solved?' readonly':'')+'><span>'+e(j.answer.unit)+'</span></label>'
+    : '<fieldset><legend>選一個答案</legend>'+j.answer.options.map((o,k)=>'<label class="choice-row"><input type="radio" name="answer" value="'+e(o.id)+'"'+(val===o.id?' checked':'')+(solved?' disabled':'')+'><span class="letter" aria-hidden="true">'+String.fromCharCode(65+k)+'</span><span class="choice-word">'+e(o.label)+'</span></label>').join('')+'</fieldset>';
+  panel.innerHTML='<div class="heading"><div><p class="step-type">'+e((t==='challenge'?challengeLabels:labels)[i])+'</p><h2 id="step-title" tabindex="-1">'+e(j.title)+'</h2></div><span class="step-position" aria-label="第 '+(i+1)+' 步，共 4 步">'+(i+1)+'／4</span></div>'+
+    '<p class="prompt" id="question">'+e(j.prompt)+'</p>'+renderGraphic(t,i)+
+    '<form novalidate aria-labelledby="question">'+entry+
+    (solved?'':'<div class="actions"><button type="submit" class="primary">確認答案</button><button type="button" class="secondary" id="hint" aria-expanded="'+hint+'" aria-controls="hint-text">'+(hint?'收起提示':'想一下')+'</button></div>')+
+    '<p class="hint" id="hint-text"'+(hint?'':' hidden')+'>'+e(j.hint)+'</p><p class="status'+(solved?' pass':'')+'" id="feedback" role="status">'+(solved?e(j.feedback.correct):'')+'</p></form>'+
+    '<div class="lesson-footer">'+(i>0?'<button type="button" class="secondary" id="back">回上一步</button>':'')+
+    (solved?'<button type="button" class="primary" id="next">'+(i===3?'完成這一階':'下一步')+'</button>':'')+'</div>';
+  panel.querySelector('form').addEventListener('input',ev=>{if(ev.target.name==='answer') st.values[i]=ev.target.value});
+  panel.querySelector('form').addEventListener('submit',ev=>{
+    ev.preventDefault();
+    if(solved)return;
+    const raw=new FormData(ev.currentTarget).get('answer')??'';
+    st.values[i]=raw;
+    let pass,empty;
+    if(j.kind==='number'){
+      const v=raw.normalize('NFKC').trim();empty=!v;
+      const match=v.match(/^([0-9]+)\s*(本|顆|張)?$/);
+      pass=!!match&&(!match[2]||match[2]===j.answer.unit)&&j.answer.accepted.includes(Number(match[1]));
+    } else {empty=!raw;pass=j.answer.accepted.includes(raw)}
+    if(pass){st.passed[i]=true; render();panel.querySelector('#next').focus();}
+    else panel.querySelector('#feedback').textContent=empty?(j.kind==='number'?'先填一個數，再確認。':'先選一個答案，再確認。'):j.feedback.retry;
+  });
+  const h=panel.querySelector('#hint');if(h)h.onclick=()=>{
+    st.hints[i]=!st.hints[i];h.setAttribute('aria-expanded',String(st.hints[i]));h.textContent=st.hints[i]?'收起提示':'想一下';panel.querySelector('#hint-text').hidden=!st.hints[i];
+  };
+  const back=panel.querySelector('#back');if(back)back.onclick=()=>{st.index--;render(true)};
+  const next=panel.querySelector('#next');if(next)next.onclick=()=>{if(i===3)st.done=true;else st.index++;render(true);};
+  if(moveFocus)panel.querySelector('#step-title').focus();
+}
+window.addEventListener('hashchange',()=>render(true));
+render();
+</script></body></html>
