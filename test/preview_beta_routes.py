@@ -14,11 +14,12 @@ with sync_playwright() as p:
   lessonlinks.extend(page.locator('#island-grid a[href*="lessons/#"]').evaluate_all('xs=>xs.map(x=>x.href)'))
   gamelinks.extend(page.locator('#island-grid a[href*="&island="]').evaluate_all('xs=>xs.map(x=>x.href)'))
  samplelinks=page.locator('.sample-list a').evaluate_all('xs=>xs.map(x=>x.href)')
- assert len(set(lessonlinks))==39 and len(set(gamelinks))==23 and len(set(samplelinks))==6,(len(lessonlinks),len(gamelinks),len(samplelinks))
+ assert len(set(lessonlinks))==39 and len(set(gamelinks))==23 and len(set(samplelinks))==12,(len(lessonlinks),len(gamelinks),len(samplelinks))
  sample=c.new_page()
  for url in samplelinks:
   sample.goto(url,wait_until='domcontentloaded');ref=urlsplit(url).fragment
-  assert sample.locator('button[data-view="'+ref+'"]').get_attribute('aria-pressed')=='true',url
+  control=sample.locator('button[data-view="'+ref+'"]')
+  if control.count(): assert control.get_attribute('aria-pressed')=='true',url
   assert sample.locator('#'+ref).is_visible(),url
  for url in lessonlinks:
   sample.goto(url,wait_until='domcontentloaded');ref=urlsplit(url).fragment
@@ -43,5 +44,5 @@ with sync_playwright() as p:
  page.goto(base+'?island=fr',wait_until='domcontentloaded')
  page.wait_for_function("view.name==='map'")
  assert not page.evaluate('S.previewUnlimited')
- print('PASS: 23 login-gated fixture game entries, 39 exact lesson chapters, 6 selected samples, no bad or nonfixture route',flush=True)
+ print('PASS: 23 login-gated fixture game entries, 39 exact lesson chapters, 12 selected samples, no bad or nonfixture route',flush=True)
  b.close()

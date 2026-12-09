@@ -141,10 +141,10 @@ body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
     if (!musicViewOpen || musicMuted || document.hidden) return;
     if (musicAttempt && (!fromGesture || musicAttempt.fromGesture)) return;
     if (!loginMusic) {
-      loginMusic = new Audio('audio/island-overture.mp3');
+      loginMusic = new Audio('audio/island-overture.mp3?v=piano2');
       loginMusic.preload = 'none';
       loginMusic.loop = true;
-      loginMusic.volume = .40;
+      loginMusic.volume = .29;
     }
     if (!loginMusic.paused) return;
     var attempt = { fromGesture: fromGesture };
@@ -179,7 +179,7 @@ body:has(.trial-login) .toast{top:auto;bottom:12px;pointer-events:none}
     if (document.hidden) pauseLoginMusic(false);
   });
   window.addEventListener('pagehide', function () { pauseLoginMusic(false); });
-  var KEY = 'mq_trial_login_intro_v5';
+  var KEY = 'mq_trial_login_intro_v6';
   window.TRIAL_LOGIN_HERO = function () {
     return '<section class="trial-login-hero" aria-labelledby="trial-login-title">' +
       '<div class="trial-login-scene" aria-hidden="true">' +

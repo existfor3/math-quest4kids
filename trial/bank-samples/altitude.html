@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星算群島｜三角形的高進階與挑戰</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;color:#263651;background:#edf5fb}*{box-sizing:border-box}body{margin:0}main{max-width:560px;margin:auto;padding:12px}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:21px}p{margin:6px 0}.flow{display:flex;flex-wrap:wrap;gap:6px}.flow>label{flex:1 1 110px}button,input{font:inherit;min-height:44px}button{border:1px solid #64819d;background:white;border-radius:9px;color:inherit;padding:5px 10px;cursor:pointer}button[aria-pressed=true]{background:#224c73;color:white}button:focus-visible,input:focus-visible{outline:3px solid #245d91;outline-offset:2px}section{margin-top:12px;padding:12px;border:1px solid #a8bed1;background:white;border-radius:14px}svg{width:100%;height:auto;display:block;overflow:visible}svg text{font:600 12px system-ui,sans-serif;fill:#263651}.scene{padding:3px;border:1px solid #c0d2e1;border-radius:9px;background:#f6faff}.hint{font-size:14px;color:#3c536b}.result{color:#214b72;font-weight:650;min-height:1.55em}.step{padding:6px 0;border-top:1px solid #d2e2ec}.step strong{display:block;margin-bottom:3px}legend{font-weight:650}fieldset{padding:0;border:none;margin:6px 0;min-inline-size:0}input{border:1px solid #8298ad;border-radius:6px;width:100%;display:block;padding:4px 7px}form>button{margin-top:6px}label{min-width:0}[hidden]{display:none!important}
+</style></head><body><main><h1>星算群島｜三角形的高</h1><p>獨立試作，不記遊戲進度。</p><nav class="flow" aria-label="選題"><button type="button" data-view="v2" aria-pressed="true">進階：移動頂點</button><button type="button" data-view="v3" aria-pressed="false">挑戰：轉圖再換底</button></nav>
+<section id="v2" aria-labelledby="i-title"><h2 id="i-title">高可以在三角形外</h2>
+<p>AB 長 6 公分，固定不動。只移動頂點 C，讓它沿平行導線滑動。</p>
+<div id="i-slide" class="flow" role="group" aria-label="頂點 C 的位置"></div><p id="i-position" class="hint" aria-live="polite"></p>
+<div class="scene"><svg id="i-svg" viewBox="0 0 300 161" role="img"></svg></div>
+<div id="i-side" class="step" hidden><strong>垂足在哪裡？</strong><div class="flow" id="i-side-buttons" role="group" aria-label="垂足位置"></div></div>
+<div id="i-foot" class="step" hidden><strong>從 C 點出和底邊所在直線成直角的點。</strong><div class="flow" id="i-foot-buttons" role="group" aria-label="候選垂足"></div></div>
+<p id="i-status" class="result" role="status"></p>
+<form id="i-area" class="step" hidden><fieldset><legend>不同位置的面積各是多少平方公分？</legend><div class="flow"><label>在底邊內<input id="area-inner" inputmode="numeric" autocomplete="off"></label><label>在端點上<input id="area-edge" inputmode="numeric" autocomplete="off"></label><label>在底邊外<input id="area-outer" inputmode="numeric" autocomplete="off"></label></div></fieldset><button type="submit">確認面積</button></form><p id="i-area-status" class="result" role="status"></p></section>
+<section id="v3" aria-labelledby="c-title" hidden><h2 id="c-title">旋轉和換底是兩件事</h2><p>同一塊三角形拼板轉動，但不變形。原來指定 AB 當底。</p><div class="flow" id="c-views" role="group" aria-label="三角形畫面"></div><div class="scene"><svg id="c-svg" viewBox="0 0 300 210" role="img"></svg></div>
+<div id="c-claim" class="step" hidden><strong>誰說得對？</strong><div class="flow" id="c-claim-buttons"></div></div>
+<form id="c-old" class="step" hidden><fieldset><legend>旋轉後仍以 AB 為底，哪條線段是高？</legend><label>填線段的兩個字母<input id="c-old-value" autocomplete="off"></label></fieldset><button type="submit">確認原本的高</button></form>
+<div class="step" id="c-change" hidden><button type="button" id="c-new-base">改用 BC 當底</button></div>
+<div class="step" id="c-from" hidden><strong>改用 BC 當底，新的高要從哪個頂點出發？</strong><div id="c-from-buttons" class="flow"></div></div>
+<div class="step" id="c-foot" hidden><strong>點出新的垂足。</strong><div id="c-foot-buttons" class="flow"></div><p class="hint">P、Q、R 三個按鈕對應圖上的點。</p></div>
+<p class="result" id="c-status" role="status"></p>
+<form id="c-measures" class="step" hidden><p>原底 AB 長 8 公分，對應的高是 6 公分。新底 BC 長 10 公分。</p><fieldset><legend>換底後，面積和新高各是多少？</legend><div class="flow"><label>面積（平方公分）<input id="c-area" inputmode="decimal" autocomplete="off"></label><label>新高（公分）<input id="c-height" inputmode="decimal" autocomplete="off"></label></div></fieldset><button type="submit">確認面積和高</button></form><p class="result" id="c-measure-status" role="status"></p></section>
+</main>
+<script>
+const D2={"id": "ar-vl-alt-02", "difficulty": "intermediate", "grade": "五年級進階；先會辨認直角、底邊所在直線與延長線。", "viewBox": [0, 0, 300, 208], "scenario": "固定直線上的底邊 AB 為 6 公分；以 C 做頂點的三角形板，可以沿著與 AB 平行的導線滑動。每個位置到 AB 所在直線都相距 4 公分。", "prompt": "把 C 從底邊中間上方，移到 A 正上方，再移到 A 外側。最後一格從 C 作垂線：垂足在 AB 上、A 外側還是 B 外側？再選垂足，並比較三個三角形的面積。", "vertices": {"A": [100, 135], "B": [244, 135], "C": [52, 39]}, "base": ["A", "B"], "from": "C", "extension": {"L": [34, 135], "R": [272, 135]}, "candidates": {"P": [52, 135], "Q": [148, 135], "R": [260, 135]}, "answers": {"foot": ["P"], "areaEachCm2": [12, 12, 12], "extensionLocation": ["A 外側"]}, "foot": [52, 135], "hint": "先沿 AB 的直線往兩端想像延伸。從 C 向下的線只在 A 的左側碰到底邊所在直線。", "wrongByChoice": {"Q": "Q 在底邊上，但 CQ 是斜的，和水平底邊不垂直。", "R": "B 外側也是同一直線的一部分，但 CR 並不垂直。"}, "labels": {"heading": "高可以在三角形外", "base": "底邊 AB（實線）", "extension": "底邊延長線（虛線）", "P": "A 左側延長線上的 P", "Q": "底邊內的 Q", "R": "B 右側延長線上的 R", "check": "檢查這一步"}, "rightAngle": [[52, 135], [62, 135], [62, 125], [52, 125]], "accessible": "第一步用三顆原生按鈕：往 A 外側、不用延長、往 B 外側；第二步用 P/Q/R。延長線以虛線、答案以直角記號區分，不只靠顏色。提示可讀出 C 和 P 在同一直線上下對應。", "result": "C 滑到中間、端點正上方或外側時，高都是 4 公分。外側時往 A 外側延長，CP 是對應的高。延長線不是三角形的邊；底邊 AB 仍是 6 公分，所以三個面積各為 12 平方公分。", "edge": "端點 A 就在線段上，不需延長；外側的垂足位置只接受 A 外側及 P；把底邊直線畫成向兩側延伸本身不是錯。延長線不能算入 6 公分底長。面積只接受三個 12；接受 4×6÷2 或 6×4÷2。標示延長線用細虛線、作出的高用實線，答對才揭露直角。", "slide": [{"name": "底邊內", "C": [172, 39], "foot": [172, 135], "rightAngle": [[172, 135], [182, 135], [182, 125], [172, 125]]}, {"name": "底邊端點", "C": [100, 39], "foot": [100, 135], "label": "垂足與 A 重合", "rightAngle": [[100, 135], [110, 135], [110, 125], [100, 125]]}, {"name": "底邊外", "C": [52, 39], "foot": [52, 135], "rightAngle": [[52, 135], [62, 135], [62, 125], [52, 125]]}], "guide": {"parallel": [[40, 39], [252, 39]], "baseCm": 6, "heightCm": 4}, "acceptedExpressions": ["6×4÷2", "4×6÷2"]};
+const D3={"id": "ar-vl-alt-03", "difficulty": "challenge", "grade": "五年級熟練後至六年級複習；先會跟著頂點標籤做旋轉比較，與指定同一底邊時對應的高。", "viewBox": [0, 0, 300, 222], "scenario": "同一個直角三角形拼板順時針轉 90°。第一輪以 AB 當底，第二輪改以 BC 當底；沒有變形，改的是底邊。", "prompt": "同一塊板順時針旋轉。甲說：『圖形轉了，高就要換到另一條邊上找。』乙說：『如果底不換，高也只是跟著轉。』誰說得對？先指出原底所對應的高。接著把 BC 指定為新底，找出應從哪一點作高，再選垂足。最後用已給的舊底、舊高和新底長核對新高。", "originalVertices": {"A": [90, 144], "B": [210, 144], "C": [90, 54]}, "transform": "x′=290−y，y′=x−24", "vertices": {"A": [146, 66], "B": [146, 186], "C": [236, 66]}, "originalBase": ["A", "B"], "base": ["B", "C"], "from": "A", "candidates": {"P": [164, 162], "Q": [191, 126], "R": [203.6, 109.2]}, "answers": {"rotatedSameBase": ["AB", "BA"], "oppositeVertex": ["A"], "foot": ["R"], "areaCm2": 24, "newHeightCm": 4.8, "rotationClaim": ["乙"], "sameBaseHeight": ["AC", "CA"]}, "foot": [203.6, 109.2], "hint": "只轉動時，A、B 的名字沒有變。換 BC 當底時，從不在 BC 上的 A 出發，看哪條試線和斜邊成直角。", "wrongByChoice": {"P": "P 在 BC 上，但 AP 和 BC 不成直角。", "Q": "Q 是 BC 的中點，但高不一定落在底邊中點。"}, "labels": {"heading": "旋轉和換底是兩件事", "rotate": "順時針轉 90°", "original": "原底邊 AB", "current": "新底邊 BC", "P": "斜邊上靠 B 的 P", "Q": "斜邊中點 Q", "R": "斜邊上靠 C 的 R", "check": "檢查這一步"}, "rightAngle": [[203.6, 109.2], [209.6, 101.2], [201.6, 95.2], [195.6, 103.2]], "accessible": "不強制動畫：提供『原圖／順時針轉 90°／改選 BC』按鈕，切圖時在狀態區說明 A、B、C 的位置。各步可用按鈕回答，或切換『角度提示』聽候選線與底是否垂直。", "result": "旋轉保留原底邊 AB，AB 的高是 CA。改以 BC 為底時，高從 A 沿 AR 落下。拼板沒有變，但換底就得重找對應的高。 面積是 8×6÷2＝24 平方公分；底換成 10 公分，新高是 24×2÷10＝4.8 公分。", "edge": "原底允許 AB 或 BA；若後續題目請選新底，其等價名稱也包括 BC/CB。垂足只接受 R；A/AR 頂點與高的名稱不可互代。換底高度題適用已會整數除法得到一位小數的孩子，可只評量找高不評量計算。高度接受 4.8 或 4.80（含全形正規化）；不要求以畢氏、三角函數或 SVG 像素計算。 錯誤可重試；若記錄精熟度，須另外通過未使用提示的新題，不把本題引導完成等同精熟。", "givenMeasures": {"ABcm": 8, "AColdHeightCm": 6, "BCcm": 10}};
+</script><script>
+const e=x=>document.getElementById(x),text=(id,v)=>e(id).textContent=v,show=(id,v=true)=>e(id).hidden=!v;
+const views=[...document.querySelectorAll('[data-view]')];
+for(const b of views)b.onclick=()=>{for(const v of views){v.setAttribute('aria-pressed',String(v===b));show(v.dataset.view,v===b);}};
+function buttons(id,opts,fn){const group=e(id);for(const [value,label] of opts){const b=document.createElement('button');b.type='button';b.dataset.value=value;b.textContent=label;b.setAttribute('aria-pressed','false');b.onclick=()=>{mark(id,value);fn(value)};group.append(b);}}
+function mark(id,value){for(const b of e(id).children)b.setAttribute('aria-pressed',String(b.dataset.value===String(value)));}
+const path=(p)=>p.map(x=>x.join(',')).join(' ');
+const copy=v=>String(v).normalize('NFKC').trim();
+const seg=(a,b,kind)=>'<line data-line="'+kind+'" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+({base:'#263651',edge:'#5b7184',guide:'#9bacb9',extension:'#5b7184',right:'#157368',wrong:'#a13527'}[kind])+'" stroke-width="'+(kind==='base'||kind==='wrong'||kind==='right'?3:1.7)+'" '+(['guide','extension','wrong'].includes(kind)?'stroke-dasharray="'+(kind==='wrong'?'7 4':'5 4')+'"':'')+'/>';
+const label=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle">'+t+'</text>';
+const circle=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="3.3" fill="#263651"/>';
+const rightMark=a=>'<polyline data-marker="true" points="'+path([...a.slice(1),a[0]])+'" fill="none" stroke="#157368" stroke-width="2"/>';
+const Tri=(v)=>'<polygon points="'+path([v.A,v.B,v.C])+'" fill="#dceef5" stroke="#526e86" stroke-width="1.8"/>';
+function points(v){return Object.entries(v).map(([k,p])=>circle(...p)+label(p[0],p[1]+(k==='C'?-9:17),k)).join('')}
+function candidate(v,offsets){return Object.entries(v).map(([id,p])=>circle(...p)+label(p[0]+offsets[id][0],p[1]+offsets[id][1],id)).join('')}
+function isInt(v,n){return new RegExp('^0*'+n+'(?:\\.0+)?$').test(copy(v))}
+function isHeight(v){return /^0*4\.80*$/.test(copy(v));}
+let iStep=0,iSide=null,iPick=null,iSeen=new Set([0]);
+buttons('i-slide',D2.slide.map((x,i)=>[i,x.name]),i=>{
+ iStep=Number(i);iSeen.add(iStep);renderI();
+ text('i-status',iStep===2?(iSide===null?'先猜垂足在哪裡，再選點。':''):'');
+});mark('i-slide',0);
+buttons('i-side-buttons',[['within','AB 上'],['left','A 外側'],['right','B 外側']],v=>{
+ if(iSide==='left'&&v!=='left'){iPick=null;mark('i-foot-buttons','-');}
+ iSide=v;text('i-status',v==='left'?'這次延長到 A 外側。哪個點會形成直角？':'從 C 向下找。落點會在 A 的哪一側？');
+ renderI();
+});
+buttons('i-foot-buttons',Object.keys(D2.candidates).map(k=>[k,k+' 點']),v=>{
+ iPick=v;text('i-area-status','');text('i-status',v==='P'?'答對了。CP 和底邊所在的直線成直角。':D2.wrongByChoice[v]);renderI();
+});
+function renderI(){
+ const pos=D2.slide[iStep],v={...D2.vertices,C:pos.C},svg=e('i-svg');
+ let out=seg(...D2.guide.parallel,'guide')+Tri(v)+seg(v.A,v.B,'base');
+ const outerReady=iStep===2&&iSide==='left';
+ if(outerReady)out+=seg(D2.extension.L,v.A,'extension')+seg(v.B,D2.extension.R,'extension');
+ if(iStep<2)out+=seg(v.C,pos.foot,'right')+rightMark(pos.rightAngle)+label(pos.C[0]+13,83,'4 公分');
+ if(outerReady&&iPick)out+=seg(v.C,D2.candidates[iPick],iPick==='P'?'right':'wrong')+(iPick==='P'?rightMark(D2.rightAngle)+label(68,83,'4 公分'):'');
+ out+=points(v)+label(178,124,'AB ＝ 6 公分');
+ if(outerReady)out+=candidate(D2.candidates,{P:[0,17],Q:[0,17],R:[0,17]});
+ svg.innerHTML=out;svg.setAttribute('aria-label','底邊 AB 固定長 6 公分，C 現在在'+pos.name+'。'+(iStep<2?'圖上高為 4 公分。':outerReady?'延長線用虛線，P 在 A 外側，Q 在 AB 裡，R 在 B 外側。':''));
+ text('i-position',iStep===1?'C 在端點 A 的上方，垂足就是 A。':iStep===0?'C 在 AB 上方，垂足在底邊內。':'C 滑到 A 外側。');
+ show('i-side',iStep===2);show('i-foot',outerReady);show('i-area',iSeen.size===3&&iSide==='left'&&iPick==='P');
+}
+renderI();
+e('i-area').onsubmit=x=>{
+ x.preventDefault();
+ const vals=['area-inner','area-edge','area-outer'].map(id=>e(id).value);
+ text('i-area-status',vals.every(v=>isInt(v,12))?'答對了。AB 都是 6 公分，高都是 4 公分，所以三次的面積都是 12 平方公分。':'只移動 C，底不變。看三個位置的高有沒有變，再用底×高÷2。');
+};
+let cMode='original',cClaim=false,cOld=false,cFrom=null,cPick=null;
+buttons('c-views',[['original','看原圖'],['rotate','順時針轉 90°']],v=>{
+ cMode=v;renderC();text('c-status',v==='original'?'AB 是原來指定的底。':'三角形轉了，字母和邊也一起轉。');
+});mark('c-views','original');
+buttons('c-claim-buttons',[['a','甲：轉了就得換一條高'],['b','乙：不換底，高也跟著轉']],v=>{
+ cClaim=v==='b';text('c-status',cClaim?'答對了。不換底，對應的高也跟著轉。':'看 A、B 的名字。只轉動，原底邊有換嗎？');renderC();
+});
+e('c-old').onsubmit=x=>{
+ x.preventDefault();cOld=/^(AC|CA)$/i.test(copy(e('c-old-value').value).replace(/\s+/g,''));
+ text('c-status',cOld?'答對了。AC（CA）是 AB 對應的高。':'請找從 C 出發、和原底 AB 成直角的線段。');renderC();
+};
+e('c-new-base').onclick=()=>{cMode='new';mark('c-views','');text('c-status','現在以 BC 為底。原本的高不能直接沿用。');renderC();};
+buttons('c-from-buttons',['A','B','C'].map(k=>[k,'頂點 '+k]),v=>{
+ if(cFrom!==v){cPick=null;mark('c-foot-buttons','');}cFrom=v;
+ text('c-status',v==='A'?'從 A 出發。哪個點能形成直角？':'B、C 都在新底邊上。從哪個對面的頂點出發？');renderC();
+});
+buttons('c-foot-buttons',['P','Q','R'].map(k=>[k,k+' 點']),v=>{
+ cPick=v;text('c-measure-status','');text('c-status',v==='R'?'答對了。AR 和新底邊 BC 成直角。':D3.wrongByChoice[v]);renderC();
+});
+function renderC(){
+ const orig=cMode==='original',newBase=cMode==='new',v=orig?D3.originalVertices:D3.vertices,svg=e('c-svg');
+ let out=Tri(v)+seg(v[newBase?'B':'A'],v[newBase?'C':'B'],'base');
+ if(!newBase&&cOld)out+=seg(v.C,v.A,'right')+rightMark(orig?[[90,144],[100,144],[100,134],[90,134]]:[[146,66],[146,76],[156,76],[156,66]]);
+ if(newBase&&cFrom==='A'){
+  if(cPick)out+=seg(v.A,D3.candidates[cPick],cPick==='R'?'right':'wrong')+(cPick==='R'?rightMark(D3.rightAngle):'');
+  out+=candidate(D3.candidates,{P:[14,7],Q:[15,10],R:[12,-9]});
+  if(cPick==='R')out+=label(112,131,'8 公分')+label(191,48,'6 公分')+label(239,148,'10 公分');
+ }
+ out+=points(v);svg.innerHTML=out;
+ svg.setAttribute('aria-label',orig?'原圖，底邊 AB 水平。':newBase?'轉後三角形，指定斜邊 BC 為新底。':'已順時針轉 90 度，AB 仍是底邊，現在直立。');
+ show('c-claim',cMode==='rotate'&&!cOld);show('c-old',cMode==='rotate'&&cClaim&&!cOld);
+ show('c-change',cMode==='rotate'&&cOld);show('c-from',newBase);show('c-foot',newBase&&cFrom==='A');show('c-measures',newBase&&cFrom==='A'&&cPick==='R');
+}
+e('c-measures').onsubmit=x=>{
+ x.preventDefault();
+ text('c-measure-status',isInt(e('c-area').value,24)&&isHeight(e('c-height').value)?'答對了。面積是 24 平方公分。底換成 10 公分，因此新高是 4.8 公分。':'拼板不變，換底也不改面積。先用原底和原高找面積，再倒推新高。');
+};
+renderC();
+</script><script>
+(function () {
+ function applyAltitudeHash() {
+  var key=window.location.hash.slice(1);
+  if (key!=='v2' && key!=='v3') return;
+  var button=document.querySelector('button[data-view="' + key + '"]');
+  if(button && button.getAttribute('aria-pressed')!=='true')button.click();
+ }
+ applyAltitudeHash();
+ window.addEventListener('hashchange',applyAltitudeHash);
+})();
+</script></body></html>

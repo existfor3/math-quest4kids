@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>紙帶分數｜操作試作</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#293955;background:#f2f7ff;font:16px/1.55 system-ui,sans-serif}main{max-width:570px;margin:auto;padding:14px 12px 40px}h1,h2,p,figure,fieldset{margin:0}h1{font-size:1.52rem}h2{font-size:1.23rem}.sub{color:#4b6082}.badge{color:#505b87;font-size:.9rem;font-weight:700;margin-bottom:6px}.card{margin-top:14px;padding:14px;border:1px solid #cfdef0;background:#fff;border-radius:18px;box-shadow:0 4px #dce8f5}.card>p,.card>section,.card>figure,.card>form{margin-top:10px}button,summary,input{font:inherit;color:inherit}button,summary{min-height:44px;border-radius:10px}button{background:#fff;border:2px solid #627eaa;font-weight:700;cursor:pointer;padding:5px 10px}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #163d82;outline-offset:2px}.row{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}.row>button{flex:1;min-width:88px}.note{min-height:2em;color:#364d75}.paper-wrap{margin:10px 0}.ends{display:flex;justify-content:space-between;font-size:.9rem;color:#4b6082}.paper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid #566b8d;border-radius:8px;background:#f6f9ff}.paper>*{min-width:0;border:0;border-radius:0;border-inline-end:2px solid #566b8d}.paper>*:last-child{border-inline-end:0}.paper>button:focus-visible{position:relative;z-index:1;outline-offset:-4px}.paper span{display:block;min-height:44px;text-align:center;align-content:center}.painted,.paper [aria-pressed=true]{background:#a4e2df;color:#163847}.painted::before{content:"✓"}.painted[aria-hidden=true]{font-weight:700}.comp{margin-top:10px;border-block:1px dashed #6f80a0;padding:7px 0}.comp .paper{position:relative}.comp .unequal{grid-template-columns:2fr 2fr 2fr 4fr}.comp .paper{width:100%}.comps{position:relative;padding-inline:4px}.comps::before,.comps::after{content:"";position:absolute;top:0;bottom:0;border-left:1px dashed #65779a;pointer-events:none}.comps::before{left:0}.comps::after{right:0}.tag{margin-bottom:2px;color:#405478;font-size:.9rem}.ok{color:#205649;font-weight:650}.wrong{color:#844320;font-weight:650}.optional{margin-top:6px}.optional summary{cursor:pointer;align-content:center;color:#234f80;padding-left:5px}.optional p{margin-left:5px}.diagram{display:block;width:100%;max-width:280px;margin:0 auto}.diagram text{font:14px system-ui,sans-serif;fill:#273b61}.diagram .line{stroke:#566b8d;stroke-width:1.5;fill:none}.diagram .known{fill:#a4e2df}.diagram .more{fill:#f2e5b8}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fields label{display:block}.number{display:flex;align-items:center;gap:4px}.number input{min-width:0;width:100%;height:44px;border:2px solid #627eaa;border-radius:8px;padding:5px 6px}.number span{white-space:nowrap;font-size:.9rem}#solutions{margin-top:6px}.accent{margin-top:8px!important;font-size:.9rem;color:#415e85}nav{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}nav a{padding:7px 10px;color:#214f83;background:#e5effe;border-radius:9px} [hidden]{display:none!important}
+</style></head><body><main>
+<header><p class="badge">題庫試作 · 不記錄個人進度</p><h1>紙帶分數</h1><nav aria-label="試作題目"><a href="#basic">基礎：點紙帶</a><a href="#challenge">挑戰：找回全長</a></nav></header>
+<article class="card" id="basic" aria-labelledby="basic-title"><h2 id="basic-title">基礎｜點紙帶</h2>
+<p>紙帶分成同樣長的 4 段。點出它的 <strong>3/4</strong>。</p>
+<figure class="paper-wrap"><figcaption class="ends"><span>0</span><span>整條紙帶</span></figcaption>
+<div class="paper" role="group" aria-label="從左到右四段同樣長的紙帶">
+<button type="button" data-seg="1" aria-pressed="false" aria-label="第 1 段">1</button><button type="button" data-seg="2" aria-pressed="false" aria-label="第 2 段">2</button><button type="button" data-seg="3" aria-pressed="false" aria-label="第 3 段">3</button><button type="button" data-seg="4" aria-pressed="false" aria-label="第 4 段">4</button></div></figure>
+<p class="note sub" id="picked" aria-live="polite">已選 0 段</p><div class="row"><button id="check-parts" type="button">檢查</button></div><p id="feedback-parts" class="note" aria-live="polite"></p>
+<section id="contrast" aria-labelledby="contrast-title" hidden><h2 id="contrast-title" tabindex="-1">哪條塗了 3/4？</h2><p>兩條紙帶一樣長，都塗了左邊 3 段。</p>
+<figure class="comp"><figcaption class="ends"><span>0</span><span>整條紙帶</span></figcaption><div class="comps" aria-hidden="true">
+<div class="tag">甲</div><div class="paper"><span class="painted"></span><span class="painted"></span><span class="painted"></span><span></span></div>
+<div class="tag">乙</div><div class="paper unequal"><span class="painted"></span><span class="painted"></span><span class="painted"></span><span></span></div>
+</div></figure>
+<details class="optional"><summary>讀圖文字</summary><p>從左到右，甲的 4 段一樣長；乙的前 3 段一樣長，最右段比每一個前段長。兩條都是左邊 3 段塗色。</p></details>
+<div class="row" role="group" aria-label="選出塗了整條四分之三的紙帶"><button type="button" data-choice="a">甲</button><button type="button" data-choice="b">乙</button><button type="button" data-choice="both">兩條都對</button></div><p class="note" id="contrast-result" aria-live="polite"></p>
+</section></article>
+<article class="card" id="challenge" aria-labelledby="challenge-title"><h2 id="challenge-title">挑戰｜找回全長</h2>
+<p>甲取出整條的 <strong>1/2</strong>，乙取出整條的 <strong>1/4</strong>。取出的兩段都長 <strong>6 公分</strong>。</p>
+<figure aria-label="甲、乙各取出一段 6 公分的紙帶，兩段畫得一樣長"><svg class="diagram" id="challenge-diagram" viewBox="0 0 280 145" aria-hidden="true"></svg></figure>
+<p>甲、乙整條各長幾公分？</p>
+<form id="length-form"><div class="fields">
+<label>甲整條<span class="number"><input id="length-a" inputmode="decimal" autocomplete="off" aria-label="甲整條有幾公分"><span>公分</span></span></label>
+<label>乙整條<span class="number"><input id="length-b" inputmode="decimal" autocomplete="off" aria-label="乙整條有幾公分"><span>公分</span></span></label>
+</div><div class="row"><button type="submit">檢查長度</button></div></form>
+<details class="optional"><summary>想用圖想一想</summary><p>圖上目前只畫取出的一段。想像用一樣長的小段拼回整條：甲取的是一半、乙取的是四分之一。也可以用連加或乘法想。</p></details>
+<p class="note" id="length-result" aria-live="polite"></p><p id="solutions" class="ok" hidden>甲有兩段 6 公分，6＋6＝12。乙有四段 6 公分，6＋6＋6＋6＝24。</p>
+</article></main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const parts = [...document.querySelectorAll('[data-seg]')];
+const selected = () => parts.filter(button => button.getAttribute('aria-pressed') === 'true').length;
+const message = (node, text, tone) => {node.textContent=text;node.className='note '+tone;};
+parts.forEach(button=>button.addEventListener('click',()=>{
+  const was = button.getAttribute('aria-pressed') === 'true';
+  button.setAttribute('aria-pressed',String(!was));
+  button.textContent = (!was ? '✓ ' : '') + button.dataset.seg;
+  $('picked').textContent='已選 '+selected()+' 段';
+  $('feedback-parts').textContent='';
+}));
+$('check-parts').addEventListener('click',()=>{
+  if(selected()!==3) {message($('feedback-parts'),'數一數：四段一樣長，你點了幾段？','wrong');return;}
+  message($('feedback-parts'),'你點了 3 段。四段一樣長，所以是整條的 3/4。','ok');
+  const next=$('contrast');
+  if(next.hidden){next.hidden=false;$('contrast-title').focus();}
+});
+document.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>{
+  const result=$('contrast-result');
+  if(b.dataset.choice==='a'){message(result,'甲。甲紙帶的四段一樣長，所以塗三段是 3/4。乙也塗了三段，但塗色的右端在甲的 3/4 標線左邊。','ok');}
+  else message(result,'再比較兩條紙帶：每條都塗了三段，哪一條的四段一樣長？','wrong');
+}));
+const X=34, PIECE=54;
+function ribbon(y, name, pieces){
+  let data='<text x="9" y="'+(y+18)+'">'+name+'</text>';
+  for(let i=0;i<pieces;i++){
+    data+='<rect class="'+(i===0?'known':'more')+'" data-piece="'+name+'" x="'+(X+i*PIECE)+'" y="'+y+'" width="'+PIECE+'" height="24"/>';
+    if(i) data+='<path class="line" d="M'+(X+i*PIECE)+' '+y+'v24"/>';
+  }
+  data+='<rect class="line" x="'+X+'" y="'+y+'" width="'+(pieces*PIECE)+'" height="24"/>';
+  data+='<path class="line" d="M34 '+(y+29)+'v4h54v-4"/><text x="61" y="'+(y+47)+'" text-anchor="middle">6 公分</text>';
+  if(pieces>1) {
+    data+='<text x="'+X+'" y="'+(y-5)+'" text-anchor="middle">0</text>';
+    data+='<text x="'+(X+PIECE*pieces)+'" y="'+(y-5)+'" text-anchor="middle">'+(pieces*6)+' 公分</text>';
+  }
+  return data;
+}
+function draw(done) {
+  $('challenge-diagram').innerHTML=ribbon(22,'甲',done?2:1)+ribbon(86,'乙',done?4:1);
+  $('challenge-diagram').parentElement.setAttribute('aria-label',done?'甲整條 12 公分；乙整條 24 公分。一小段都長 6 公分。':'甲、乙各取出一段 6 公分的紙帶，兩段畫得一樣長');
+}
+function exactNumber(input){
+  const match=input.normalize('NFKC').trim().match(/^\+?(\d+)(?:\.(\d+))?$/u);
+  if(!match || /[1-9]/u.test(match[2]||'')) return '';
+  return match[1].replace(/^0+(?=\d)/u,'');
+}
+$('length-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const a=exactNumber($('length-a').value), b=exactNumber($('length-b').value);
+  const correct=a==='12' && b==='24';
+  draw(correct);$('solutions').hidden=!correct;
+  if(correct) message($('length-result'),'兩條全長都對。看看同樣長的小段怎麼拼。','ok');
+  else if(a==='12') message($('length-result'),'甲的全長對了。乙取出的 6 公分，是把整條平分成幾段後的一段？','wrong');
+  else if(b==='24') message($('length-result'),'乙的全長對了。想想甲的整條有幾個一半。','wrong');
+  else message($('length-result'),'再想想：同樣長的 6 公分，兩條紙帶各要拼幾段，才會成為整條？','wrong');
+});
+draw(false);
+</script></body></html>

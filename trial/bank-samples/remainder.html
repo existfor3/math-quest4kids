@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星算群島｜餘數進階與挑戰</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;color:#253451;background:#edf5fc}*{box-sizing:border-box}body{margin:0}main{max-width:570px;margin:auto;padding:12px}h1{font-size:25px;margin:0}h2{font-size:21px;margin:0}p{margin:6px 0}.nav,.flow{display:flex;flex-wrap:wrap;gap:8px}.flow>label{flex:1 1 90px}button,input{font:inherit;min-height:44px}button{border:1px solid #6c87a1;background:white;border-radius:9px;color:inherit;padding:5px 10px;cursor:pointer}button[aria-pressed=true]{background:#204e75;color:white}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #225d92;outline-offset:2px}section{margin-top:12px;background:white;border:1px solid #aabcce;border-radius:14px;padding:12px}input[type=text]{display:block;width:100%;border:1px solid #718ca4;border-radius:7px;padding:5px 8px}input[type=radio],input[type=checkbox]{min-height:0;width:17px;height:17px;flex:none}.scenario{padding:8px;border:1px solid #bacddd;border-radius:9px;margin:8px 0;background:#f6faff}.scenario h3{font-size:16px;margin:0}.result{color:#234d74;font-weight:650;min-height:1.55em}.boxes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}.table-remainder{border-top:1px dashed #9bb4c8;padding:5px 0;display:flex;gap:6px;align-items:center}.int-boxes{grid-template-columns:repeat(5,minmax(0,1fr))}.box{border:1px solid #735839;border-radius:7px;padding:3px;background:#fff1cf;min-height:45px;text-align:center;display:grid;align-content:center;gap:2px}.box small{font-size:11px;font-weight:650}.box .beads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;justify-items:center;align-items:center}.bead{display:block;width:6px;height:6px;border:1px solid #785528;background:#edb856;border-radius:50%}.lid{background:repeating-linear-gradient(135deg,#ead9ba,#ead9ba 4px,#fff1cf 4px,#fff1cf 8px);box-shadow:inset 0 2px rgba(107,82,46,.22)}.lid strong{font-size:20px;line-height:1}.hint{font-size:14px;color:#364f66}.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.opts label,.reasons label{display:flex;align-items:center;gap:7px;border:1px solid #859db2;border-radius:8px;padding:4px 6px;min-height:44px}.opts label:has(input:checked),.reasons label:has(input:checked){background:#e8f2fa}.opts label:focus-within,.reasons label:focus-within{outline:3px solid #225d92;outline-offset:2px}.reasons{display:grid;gap:6px}form>button{margin:8px 0 0}summary{min-height:44px;padding:9px 0;cursor:pointer}fieldset{min-width:0;border:none;padding:0;margin:8px 0}legend{font-weight:650}[hidden]{display:none!important}
+</style></head><body><main><h1>星算群島｜餘數兩道試題</h1><p>獨立試作，不記遊戲進度。</p><nav class="nav" aria-label="選題"><button type="button" aria-pressed="true" data-panel="int" data-view="int">進階：到底要裝幾盒？</button><button type="button" aria-pressed="false" data-panel="chal" data-view="chal">挑戰：總數可能是多少？</button></nav>
+<section id="int" aria-labelledby="int-title"><h2 id="int-title">到底要裝幾盒？</h2><p><strong>兩問各有 23 顆珠子，每個盒子最多放 5 顆。</strong></p>
+<form id="int-form">
+<div class="scenario"><h3>甲｜只送滿盒</h3><p>能裝滿就再裝一盒。可送幾個滿盒？剩幾顆？</p><div class="flow"><label>甲送出（盒）<input type="text" id="i-box" inputmode="numeric" autocomplete="off"></label><label>甲留下（顆）<input type="text" id="i-left" inputmode="numeric" autocomplete="off"></label></div></div>
+<div class="scenario"><h3>乙｜全部帶走</h3><p>23 顆全要帶走，沒裝滿的盒子也能帶走。最少用幾盒？</p><div class="flow"><label>乙最少（盒）<input type="text" id="i-all" inputmode="numeric" autocomplete="off"></label></div></div>
+<button type="submit">確認答案</button></form>
+<p class="result" id="int-status" role="status"></p>
+<div id="int-visual" hidden><h3>比一比兩種任務</h3><p>甲送四個滿盒，桌上留下 3 顆。</p><div id="int-visual-a" class="boxes" aria-hidden="true"></div><div id="int-leftovers" class="table-remainder" aria-hidden="true"></div>
+<p id="int-b-split" role="status"></p><div id="int-visual-b" class="boxes int-boxes" aria-hidden="true"></div><button type="button" id="int-switch">看另一種裝法</button>
+<p class="hint">4 盒最多放 20 顆，所以最少要 5 盒。乙不必先把每個盒子都裝滿，兩種裝法都可以。若剛好 20 顆，4 盒就夠。</p></div>
+</section>
+<section id="chal" aria-labelledby="chal-title" hidden><h2 id="chal-title">總數可能是多少？</h2><p>每盒最多放 6 顆，一共裝了 4 盒。</p><p><strong>3 盒裝滿；第 4 盒至少 2 顆、最多 4 顆。</strong>珠子都是整顆，桌上沒有剩。</p>
+<div id="chal-boxes" class="boxes" role="img" aria-label="三盒裝滿，每盒六顆。第四盒蓋著，裡面有二到四顆。"></div>
+<p id="chal-preview" class="hint" role="status"></p><details><summary>用圖試一試第 4 盒</summary><div class="flow" role="group" aria-label="試算第 4 盒顆數"><button type="button" data-assume="2" aria-pressed="false">試 2 顆</button><button type="button" data-assume="3" aria-pressed="false">試 3 顆</button><button type="button" data-assume="4" aria-pressed="false">試 4 顆</button><button type="button" data-assume="" aria-pressed="true">蓋回盒蓋</button></div></details>
+<form id="chal-form"><fieldset><legend>哪些總數有可能？選出所有可能。</legend><div id="chal-choices" class="opts"></div></fieldset><button type="submit">確認可能的總數</button></form><p class="result" id="chal-status" role="status"></p>
+<form id="why-form" hidden><fieldset><legend>為什麼 23 顆不可能？選一個說得通的理由。</legend><div class="reasons">
+<label><input name="why" type="radio" value="overflow">前三盒放了 18 顆。要有 23 顆，第 4 盒得放 5 顆，超過題目給的最多 4 顆。</label>
+<label><input name="why" type="radio" value="capacity">四個空盒最多只能放 22 顆。</label>
+<label><input name="why" type="radio" value="bound">第 4 盒最多 4 顆，加上前三盒的 18 顆，總數最多 22 顆。</label>
+<label><input name="why" type="radio" value="divide">23 不能被 6 整除，所以不能裝。</label></div></fieldset><button type="submit">確認理由</button></form><p class="result" id="why-status" role="status"></p>
+</section>
+</main><script>
+const el=x=>document.getElementById(x),normal=x=>x.normalize('NFKC').trim(),matches=(v,n,u='盒')=>new RegExp('^0*'+n+'(?: *'+u+')?$').test(normal(v));
+const tabs=[...document.querySelectorAll('[data-panel]')];
+for(const b of tabs)b.addEventListener('click',()=>{for(const t of tabs){t.setAttribute('aria-pressed',String(t===b));el(t.dataset.panel).hidden=t!==b;}});
+const beads=n=>Array(n).fill('<span class="bead"></span>').join('');
+function box(n,status){return '<div class="box"><small>'+status+'</small><div class="beads">'+beads(n)+'</div></div>'}
+let split=0;
+function renderSplit(){
+ const d=split?[5,5,5,4,4]:[5,5,5,5,3];
+ el('int-b-split').textContent='乙裝法 '+(split+1)+'：'+d.join('＋')+'＝23 顆，全部帶走。';
+ el('int-visual-b').innerHTML=d.map(n=>box(n,n+' 顆')).join('');
+}
+el('int-switch').onclick=()=>{split=1-split;renderSplit()};
+el('int-form').onsubmit=e=>{
+ e.preventDefault();const b=el('i-box').value,l=el('i-left').value,a=el('i-all').value;
+ let msg;
+ if(!matches(b,4)||!matches(l,3,'顆'))msg=matches(b,5)?'甲只送滿盒。不足 5 顆的盒子不能算滿盒。':'甲只送滿盒。把滿盒和桌上剩下的珠子分開想。';
+ else if(matches(a,4))msg='4 盒最多放 20 顆，還有 3 顆沒地方放。';
+ else if(matches(a,6))msg='6 盒裝得下。再想想：少用一盒還能不能裝下？';
+ else if(!matches(a,5))msg='乙要把 23 顆全部帶走。想想幾盒才裝得下，又不多用盒子。';
+ const ok=!msg;el('int-visual').hidden=!ok;el('int-status').textContent=ok?'答對了。甲送 4 個滿盒、剩 3 顆；乙最少要 5 盒。':msg;
+ if(ok){el('int-visual-a').innerHTML=Array(4).fill(box(5,'滿盒')).join('');el('int-leftovers').innerHTML='<span>桌上：</span>'+beads(3);renderSplit();}
+};
+const assumptions=[...document.querySelectorAll('[data-assume]')];
+function drawChal(value){
+ const base=Array(3).fill(box(6,'6 顆')).join('');
+ el('chal-boxes').innerHTML=base+(value?box(Number(value),'試 '+value+' 顆'):'<div class="box lid"><strong>？</strong><small>有 2 至 4 顆</small></div>');
+ el('chal-boxes').setAttribute('aria-label','前三盒各六顆。'+(value?'假設第四盒有 '+value+' 顆。':'第四盒蓋著，有二到四顆。'));
+ el('chal-preview').textContent=value?'這是假設，不是已知資料。':'';
+ for(const b of assumptions)b.setAttribute('aria-pressed',String(b.dataset.assume===value));
+}
+for(const b of assumptions)b.addEventListener('click',()=>drawChal(b.dataset.assume));drawChal('');
+for(let n=18;n<=24;n++)el('chal-choices').insertAdjacentHTML('beforeend','<label><input type="checkbox" value="'+n+'"> '+n+' 顆</label>');
+function chalSelection(){return [...el('chal-choices').querySelectorAll('input:checked')].map(x=>Number(x.value));}
+function validSet(a){return a.length===3&&a.every((n,i)=>n===[20,21,22][i]);}
+const revert=()=>{el('why-form').hidden=true;el('why-status').textContent='';el('why-form').reset();};
+el('chal-choices').onchange=()=>{revert();el('chal-status').textContent='';};
+el('chal-form').onsubmit=e=>{
+ e.preventDefault(); const a=chalSelection(),ok=validSet(a);
+ if(!ok){revert();el('chal-status').textContent=a.includes(23)||a.includes(24)?'先看第 4 盒最多能放幾顆。':'再看第 4 盒的最少和最多，兩個界線之間也要想一想。';return;}
+ el('why-form').hidden=false;el('chal-status').textContent='可能的總數都選到了。再看看理由。';
+};
+el('why-form').onsubmit=e=>{
+ e.preventDefault();const val=new FormData(el('why-form')).get('why');if(!validSet(chalSelection()))return;
+ el('why-status').textContent=val==='overflow'||val==='bound'?'完成！可能是 20、21 或 22 顆，題目沒有告訴我們哪一個才是真的。':val==='capacity'?'每個空盒的容量還是 6 顆；最多 4 顆只是在說這題的第 4 盒。':val==='divide'?'第 4 盒不必放滿，所以總數不必被 6 整除。':'請選一個成立的理由。';
+};
+</script><script>
+(function () {
+ function applyRemainderHash() {
+  var key=window.location.hash.slice(1);
+  if (key!=='int' && key!=='chal') return;
+  var button=document.querySelector('button[data-panel="' + key + '"]');
+  if(button && button.getAttribute('aria-pressed')!=='true')button.click();
+ }
+ applyRemainderHash();
+ window.addEventListener('hashchange',applyRemainderHash);
+})();
+</script></body></html>
