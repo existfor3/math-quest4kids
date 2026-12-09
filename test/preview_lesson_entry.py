@@ -49,7 +49,25 @@ async def check(args):
             await expect(lesson.locator("#step-title")).to_be_visible()
             assert lesson.url.endswith("#"+alias[i])
             await expect(lesson.locator(".track")).to_contain_text(heading)
-            assert await lesson.evaluate("lessons.length") == 23
+            assert await lesson.evaluate("lessons.filter(l=>!equalityIds.has(l.id)||l.id==='balance').length") == 23
+            assert await lesson.evaluate("lessons.length") == 25
+            if i=="eq":
+                tiers=lesson.locator("#equality-tiers")
+                await expect(tiers.locator("button")).to_have_text(["基礎","進階","挑戰"])
+                await tiers.get_by_role("button",name="進階").tap()
+                assert lesson.url.endswith("#balance-advanced")
+                await expect(lesson.locator("#step-title")).to_contain_text("空格怎麼填")
+                await tiers.get_by_role("button",name="挑戰").tap()
+                assert lesson.url.endswith("#balance-challenge")
+                await expect(lesson.locator("#step-title")).to_contain_text("先預測")
+                await lesson.get_by_role("button",name="差 1 枚",exact=True).tap()
+                await lesson.get_by_role("button",name="檢查答案").tap()
+                await expect(lesson.locator(".result.err")).to_contain_text("同時看")
+                await lesson.get_by_role("button",name="差 2 枚",exact=True).tap()
+                await lesson.get_by_role("button",name="檢查答案").tap()
+                await expect(lesson.locator(".result.ok")).to_contain_text("差 2")
+            else:
+                await expect(lesson.locator("#equality-tiers")).to_be_hidden()
             await expect(lesson.get_by_role("link",name="返回遊戲地圖")).to_have_attribute("href","../")
             await lesson.close()
             assert await page.evaluate("view.name==='levels' && S.coins===0")
