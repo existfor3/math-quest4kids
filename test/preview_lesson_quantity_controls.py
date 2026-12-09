@@ -71,6 +71,19 @@ async def check(browser, url, width):
     await advance.tap()
     await expect(page.locator('.result.ok')).to_contain_text('長度沒有變')
     assert await page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    paper = base.replace('/lessons/', '/bank-samples/paper.html')
+    for omitted in range(4):
+        await page.goto(paper)
+        await page.reload()
+        segments = page.locator('[data-seg]')
+        await expect(segments).to_have_count(4)
+        assert not ''.join(await segments.all_text_contents()).strip()
+        for i in range(4):
+            if i != omitted:
+                await segments.nth(i).tap()
+        await expect(page.locator('#picked')).to_have_text('已選 3 段')
+        await page.locator('#check-parts').tap()
+        await expect(page.locator('#feedback-parts')).to_have_class('note ok')
     assert not errors, errors
     print(f'{width}px: quantities / stock / undo, unnumbered sticks, direct shade and wrong answers OK')
     await page.close()

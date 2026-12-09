@@ -5,10 +5,10 @@
 </style></head><body><main>
 <header><p class="badge">題庫試作 · 不記錄個人進度</p><h1>紙帶分數</h1><nav aria-label="試作題目"><a href="#basic">基礎：點紙帶</a><a href="#challenge">挑戰：找回全長</a></nav></header>
 <article class="card" id="basic" aria-labelledby="basic-title"><h2 id="basic-title">基礎｜點紙帶</h2>
-<p>紙帶分成同樣長的 4 段。點出它的 <strong>3/4</strong>。</p>
+<p>紙帶分成同樣長的 4 段。直接點紙帶塗色，塗出整條的 <strong>3/4</strong>。</p>
 <figure class="paper-wrap"><figcaption class="ends"><span>0</span><span>整條紙帶</span></figcaption>
 <div class="paper" role="group" aria-label="從左到右四段同樣長的紙帶">
-<button type="button" data-seg="1" aria-pressed="false" aria-label="第 1 段">1</button><button type="button" data-seg="2" aria-pressed="false" aria-label="第 2 段">2</button><button type="button" data-seg="3" aria-pressed="false" aria-label="第 3 段">3</button><button type="button" data-seg="4" aria-pressed="false" aria-label="第 4 段">4</button></div></figure>
+<button type="button" data-seg="1" aria-pressed="false" aria-label="從左數第 1 段"></button><button type="button" data-seg="2" aria-pressed="false" aria-label="從左數第 2 段"></button><button type="button" data-seg="3" aria-pressed="false" aria-label="從左數第 3 段"></button><button type="button" data-seg="4" aria-pressed="false" aria-label="從左數第 4 段"></button></div></figure>
 <p class="note sub" id="picked" aria-live="polite">已選 0 段</p><div class="row"><button id="check-parts" type="button">檢查</button></div><p id="feedback-parts" class="note" aria-live="polite"></p>
 <section id="contrast" aria-labelledby="contrast-title" hidden><h2 id="contrast-title" tabindex="-1">哪條塗了 3/4？</h2><p>兩條紙帶一樣長，都塗了左邊 3 段。</p>
 <figure class="comp"><figcaption class="ends"><span>0</span><span>整條紙帶</span></figcaption><div class="comps" aria-hidden="true">
@@ -38,7 +38,7 @@ const message = (node, text, tone) => {node.textContent=text;node.className='not
 parts.forEach(button=>button.addEventListener('click',()=>{
   const was = button.getAttribute('aria-pressed') === 'true';
   button.setAttribute('aria-pressed',String(!was));
-  button.textContent = (!was ? '✓ ' : '') + button.dataset.seg;
+  button.textContent = was ? '' : '✓';
   $('picked').textContent='已選 '+selected()+' 段';
   $('feedback-parts').textContent='';
 }));
