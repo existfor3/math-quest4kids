@@ -3,7 +3,7 @@
 :root{font:16px/1.55 system-ui,sans-serif;color:#253451;background:#eef6fc}*{box-sizing:border-box}body{margin:0}main{max-width:560px;margin:auto;padding:12px}h1{font-size:23px;margin:0}h2{font-size:20px;margin:0}p{margin:7px 0}section{background:white;border:1px solid #a4bbd0;border-radius:14px;margin:12px 0;padding:12px}button,select,input{font:inherit;min-height:44px;border:1px solid #54708d;background:white;color:inherit;border-radius:8px;padding:5px 10px}button{cursor:pointer}button[aria-pressed=true]{background:#1e4e74;color:white}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #14588e;outline-offset:2px}input{max-width:100%;width:100%}.flow{display:flex;flex-wrap:wrap;align-items:end;gap:6px}.flow>label{flex:1 1 100px}.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.options button{min-width:0}form>button,section>div>button{margin-top:7px}.result{font-weight:650;color:#1e4e74;min-height:1.55em}.array,.overflow{display:grid;gap:2px;margin:5px 0;overflow:auto}.array{border:1px solid #859ab0;padding:4px;border-radius:6px}.overflow{display:flex;flex-wrap:wrap}.block{display:block;width:10px;height:10px;background:#e8b355;border:1px solid #775732;border-radius:1px}svg{width:100%;height:auto;display:block}svg text{font:600 14px system-ui,sans-serif;fill:#253451}.compact{margin:5px 0}.hint{font-size:14px}.watch{margin:4px 0}.tray{display:grid;grid-template-columns:repeat(10,1fr);gap:1px;max-width:120px}.unit{aspect-ratio:1;background:#f0f4f9;border:1px solid #d1d9e2}.unit.mark{background:#8ebdd5;border-color:#4d7890}.count-row{display:flex;align-items:start;gap:8px}.count-row>div{min-width:0;flex:1}.answer-stack{display:grid;gap:7px}.sr{width:1px;height:1px;position:absolute;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
 #factor .factor-stage{border:1px solid #859ab0;padding:5px 8px;border-radius:10px;margin:5px 0 8px;background:#f6fafd}#factor .stage-label{font-size:14px;font-weight:650;margin:0 0 3px}#factor .factor-array{--cube:clamp(6px,3.4vw,10px);--cube-gap:clamp(1px,.76vw,3px);display:grid;gap:2px;min-height:42px;align-content:start;padding:2px}#factor .factor-row{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--cube-gap,3px);min-height:var(--cube,10px);width:max-content}#factor .factor-array .block,#factor .factor-left .block{flex:none;width:var(--cube,10px);height:var(--cube,10px)}#factor .factor-left{display:flex;align-items:center;gap:4px;min-height:21px;padding:2px 0;flex-wrap:wrap}#factor .factor-left-label{font-size:13px}#factor .factor-list{min-height:1.55em}#factor .options button{line-height:1.15;padding:5px 3px;font-weight:650}#factor .options button small{display:block;font-size:10px;line-height:1;color:inherit}#factor .factor-decide{margin:8px 0 3px;border:1px solid #a4bbd0;border-radius:10px;padding:5px 8px;background:#f4f9fc}#factor .factor-decide p{margin:0 0 4px;font-weight:650}#factor .factor-decide .flow{align-items:stretch}#factor .factor-decide button{flex:1 1 90px;font-weight:700}#factor .options [data-decision="cut"] .factor-number{text-decoration:line-through;text-decoration-thickness:2px}#factor .options [data-decision="cut"]:not([aria-pressed=true]){background:#f5f1ee;border-style:dashed}#factor .options [data-decision="keep"]:not([aria-pressed=true]){border:2px solid #38684c}</style>
 <main><header><h1>星算群島｜天區操作試題</h1><p>獨立試作，不記遊戲進度。</p></header>
-<nav class="flow" aria-label="選題"><button type="button" aria-pressed="true" data-view="factor">因數</button><button type="button" aria-pressed="false" data-view="fraction">異分母</button><button type="button" aria-pressed="false" data-view="ratio">比與百分率</button></nav>
+<nav class="flow" aria-label="選題"><button type="button" aria-pressed="true" data-view="factor">因數</button><button type="button" aria-pressed="false" data-view="fraction">異分母</button><button type="button" aria-pressed="false" data-view="ratio">折扣入門</button></nav>
 <div id="canvas"></div>
 </main><script>
 const $=(id)=>document.getElementById(id), norm=x=>x.normalize('NFKC').trim(),canvas=$('canvas');
@@ -87,27 +87,27 @@ drawCups();
 $('fraction-form').onsubmit=e=>{e.preventDefault();const v=norm($('fraction-answer').value);const q=v.match(/^(\d{1,18})\s*\/\s*(\d{1,18})$/);fOK=!!q&&cmp(quotient(v),5,6);if(fOK){parts=6;for(const b of unitButtons.children)b.setAttribute('aria-pressed',String(b.id==='unit-6'));result('unit-status','用同樣大的六分之一杯來數。');}drawCups();result('fraction-status',fOK?'答對了。兩次共倒了六分之五杯。':q&&q[2].match(/^0+$/)?'分母不能是 0。':/^(2\s*\/\s*5|2\s*\/\s*6|1\s*\/\s*6)$/.test(v)?'先把整杯分成相同大小的小格，再把兩次倒的加起來。':'請用分數填寫。兩次倒入的量都要算。');};
 mount('ratio',`<h2 id="ratio-title">要付的是哪一部分？</h2>
 <div id="ratio-learn">
-<p>原價都先用 <strong>100 元</strong>來看。每條一樣長，都代表同一個原價。原價換了，金額會變，比例不變。</p>
-<div class="ratio-example"><p><strong>打八折</strong>：要付原價的 80%。</p><div class="ratio-strip" aria-hidden="true"><span class="r-pay" style="flex:8"></span><span class="r-save" style="flex:2"></span></div><p>付 80 元，省 20 元。</p></div>
-<div class="ratio-example"><p><strong>降一成</strong>：少付原價的 10%。</p><div class="ratio-strip" aria-hidden="true"><span class="r-pay" style="flex:9"></span><span class="r-save" style="flex:1"></span></div><p>少付 10 元，要付 90 元。</p></div>
+<p>原價是 <strong>10 元</strong>。每一小格代表 1 元。</p>
+<div class="ratio-example"><p><strong>打八折</strong>：每 10 元要付 8 元。</p><div class="ratio-strip" aria-hidden="true"><span class="r-pay"></span><span class="r-pay"></span><span class="r-pay"></span><span class="r-pay"></span><span class="r-pay"></span><span class="r-pay"></span><span class="r-pay"></span><span class="r-pay"></span><span class="r-save"></span><span class="r-save"></span></div><p>付 8 元，省 2 元。</p></div>
+<div class="ratio-example"><p><strong>降一成</strong>：每 10 元少付 1 元。</p><div class="ratio-strip" aria-hidden="true"><span class="r-pay"></span><span class="r-pay"></span><span class="r-pay"></span><span class="r-pay"></span><span class="r-pay"></span><span class="r-pay"></span><span class="r-pay"></span><span class="r-pay"></span><span class="r-pay"></span><span class="r-save"></span></div><p>少付 1 元，要付 9 元。</p></div>
 <p class="ratio-key"><span><i class="r-pay" aria-hidden="true"></i>要付</span><span><i class="r-save" aria-hidden="true"></i>少付</span></p>
-<p class="hint">打幾折說「要付多少」；降幾成說「少付多少」。一成就是 10%。</p><button type="button" id="ratio-start">試一題</button></div>
+<p class="hint">把原價平分成 10 份。打幾折就付幾份；降幾成就少付幾份。</p><button type="button" id="ratio-start">試一題</button></div>
 <div id="ratio-question" hidden>
-<p id="ratio-question-text" tabindex="-1">兩家店賣同款筆記本，原價一樣。甲店打七折，乙店降價三成。<strong>兩家各要付原價的百分之幾？</strong></p>
-<form id="ratio-form"><div class="flow"><label>甲店要付（%）<input id="ratio-a" inputmode="decimal" autocomplete="off"></label><label>乙店要付（%）<input id="ratio-b" inputmode="decimal" autocomplete="off"></label></div><button type="submit">確認兩家實付</button></form><p id="ratio-status" class="result" role="status"></p>
+<p id="ratio-question-text" tabindex="-1">兩家店的同款筆記本，原價都是 10 元。甲店打七折，乙店降價三成。<strong>兩家各要付幾元？</strong></p>
+<form id="ratio-form"><div class="flow"><label>甲店要付（元）<input id="ratio-a" inputmode="numeric" autocomplete="off"></label><label>乙店要付（元）<input id="ratio-b" inputmode="numeric" autocomplete="off"></label></div><button type="submit">確認兩家實付</button></form><p id="ratio-status" class="result" role="status"></p>
 <div class="flow"><button type="button" id="ratio-review">回看名詞</button><button type="button" aria-controls="ratio-help" aria-expanded="false" id="ratio-toggle">用圖想一想</button></div>
-<div id="ratio-help" hidden><p class="hint">兩圖各代表原價的 100%。每格是原價的 1%，不是 1 元；每列是 10%。</p>
+<div id="ratio-help" hidden><p class="hint">每圖有 10 小格，原價 10 元。每小格代表 1 元。</p>
 <p class="hint">填色表示要付。甲從空白開始標；乙從全滿開始扣。</p><div class="count-row" id="ratio-panels"></div></div>
 </div>`);
 let revealed=false, ratioStarted=false;
 const ratioState={a:0,b:0};
 for(const [id,letter] of [['a','甲'],['b','乙']]){
  const el=document.createElement('div');
- const less=id==='a'?'少標一列':'放回一列';
- const more=id==='a'?'多標一列':'扣掉一列';
- el.innerHTML='<strong>'+letter+'：'+(id==='a'?'標出要付':'從原價扣掉')+'</strong><div class="tray" id="tray-'+id+'" aria-hidden="true"></div><p class="watch" id="ratio-count-'+id+'" aria-live="polite"></p><div class="flow" id="ratio-ops-'+id+'"><button type="button" id="less-'+id+'" aria-label="'+letter+less+'">'+less+'</button><button type="button" id="more-'+id+'" aria-label="'+letter+more+'">'+more+'</button></div>';
+ const less=id==='a'?'少標 1 元':'放回 1 元';
+ const more=id==='a'?'多標 1 元':'扣掉 1 元';
+ el.innerHTML='<strong>'+letter+'：'+(id==='a'?'標出要付':'從 10 元扣掉')+'</strong><div class="tray money-tray" id="tray-'+id+'" aria-hidden="true"></div><p class="watch" id="ratio-count-'+id+'" aria-live="polite"></p><div class="flow" id="ratio-ops-'+id+'"><button type="button" id="less-'+id+'" aria-label="'+letter+less+'">'+less+'</button><button type="button" id="more-'+id+'" aria-label="'+letter+more+'">'+more+'</button></div>';
  $('ratio-panels').append(el);
- for(const [prefix,delta] of [['less-',-10],['more-',10]]) $(prefix+id).onclick=()=>{ratioState[id]=Math.min(100,Math.max(0,ratioState[id]+delta));redrawRatio();};
+ for(const [prefix,delta] of [['less-',-1],['more-',1]]) $(prefix+id).onclick=()=>{ratioState[id]=Math.min(10,Math.max(0,ratioState[id]+delta));redrawRatio();};
 }
 function showRatioHelp(open){
  $('ratio-help').hidden=!open;$('ratio-toggle').setAttribute('aria-expanded',String(open));
@@ -123,27 +123,27 @@ $('ratio-review').onclick=()=>{
 };
 $('ratio-toggle').onclick=()=>showRatioHelp($('ratio-help').hidden);
 function redrawRatio(){for(const id of ['a','b']){
- const n=ratioState[id],pay=revealed?70:id==='a'?n:100-n;
- $('tray-'+id).innerHTML=Array.from({length:100},(_,i)=>'<i class="unit '+(i<pay?'pay':'')+'"></i>').join('');
- result('ratio-count-'+id,revealed?'要付 70%，少付 30%。':id==='a'?(n?'已標要付 '+n+'%；其他待標。':'尚未標記。'):'要付 '+pay+'%；已扣掉 '+n+'%。');
+ const n=ratioState[id],pay=revealed?7:id==='a'?n:10-n;
+ $('tray-'+id).innerHTML=Array.from({length:10},(_,i)=>'<i class="unit '+(i<pay?'pay':'')+'"></i>').join('');
+ result('ratio-count-'+id,revealed?'要付 7 元，少付 3 元。':id==='a'?(n?'已標要付 '+n+' 元。':'尚未標記。'):'要付 '+pay+' 元；已扣掉 '+n+' 元。');
  $('ratio-ops-'+id).hidden=revealed;
- $('less-'+id).disabled=n===0;$('more-'+id).disabled=n===100;
+ $('less-'+id).disabled=n===0;$('more-'+id).disabled=n===10;
 }}
 redrawRatio();
-function ratioNumber(x){return exactDecimal(norm(x).replace(/\s*%$/,''))}
+function ratioNumber(x){return exactDecimal(norm(x).replace(/^(?:NT)?\$\s*/i,'').replace(/\s*元$/,''))}
 $('ratio-form').onsubmit=e=>{e.preventDefault();
- const rawA=norm($('ratio-a').value),rawB=norm($('ratio-b').value);
+ const rawA=$('ratio-a').value,rawB=$('ratio-b').value;
  const a=ratioNumber(rawA),b=ratioNumber(rawB);
- revealed=cmp(a,70,1)&&cmp(b,70,1);if(revealed)showRatioHelp(true);redrawRatio();
- result('ratio-status',revealed?'答對了。甲、乙都付原價的 70%。'
-  :cmp(b,30,1)?'乙店降價三成。你填的是少付的比例，還是實際要付的比例？'
-  :(!rawA.includes('%')&&cmp(a,7,10))||(!rawB.includes('%')&&cmp(b,7,10))?'你寫的是小數。請改寫成百分率再填。'
-  :(!a||!b)?'兩欄都要填百分率。'
-  :'再想想：打折說的是要付的比例，降價說的是少付的比例。');
+ revealed=cmp(a,7,1)&&cmp(b,7,1);if(revealed)showRatioHelp(true);redrawRatio();
+ result('ratio-status',revealed?'答對了。甲、乙都要付 7 元。'
+  :cmp(b,3,1)?'乙店的 3 元是省下的，還是要付的？想想 10 元扣掉省下的，還剩多少。'
+  :norm(rawA+rawB).includes('%')?'這題要填幾元，不是比例。'
+  :(!a||!b)?'兩欄都要填「要付幾元」。'
+  :'再想想：打幾折說的是每 10 元要付多少，降幾成說的是每 10 元少付多少。');
 };
 </script><style>
 .ratio-example{border:1px solid #a8bdd1;border-radius:9px;padding:4px 8px;margin:6px 0}.ratio-example p{margin:3px 0}
-.ratio-strip{display:flex;height:15px;border:1px solid #56738b;border-radius:4px;overflow:hidden}
+.ratio-strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;height:22px}.ratio-strip span{border:1px solid #56738b;border-radius:3px}.money-tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;max-width:150px}.money-tray .unit{min-width:0;border-radius:3px}
 .ratio-key{display:flex;gap:13px;flex-wrap:wrap;font-size:14px}.ratio-key span{display:flex;align-items:center;gap:5px}.ratio-key i{display:inline-block;width:18px;height:13px;border:1px solid #56738b}
 .r-save,.tray .saved{background:repeating-linear-gradient(135deg,#526985 0 1px,#e9edf5 1px 3px);border-color:#526985}
 .r-pay,.tray .pay{background:#a7cee1;border-color:#587c91}
