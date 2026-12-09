@@ -33,6 +33,7 @@ with sync_playwright() as p:
  assert len(set(lessonlinks))==39 and len(set(gamelinks))==23 and len(set(samplelinks))==12,(len(lessonlinks),len(gamelinks),len(samplelinks))
  for island,filename,heading,nav_current in [
      ('as','as.html','#step-title','true'),
+     ('ms','measurement.html',None,'page'),
      ('sh','shapes.html','#step-heading','page'),
  ]:
   page.goto(base+'beta/#island-'+island,wait_until='domcontentloaded')
@@ -44,7 +45,7 @@ with sync_playwright() as p:
    link=tier.locator('a[data-trial-link]').evaluate('a=>a.href')
    temp=c.new_page()
    temp.goto(link,wait_until='domcontentloaded')
-   assert temp.locator(heading).is_visible(),link
+   assert temp.locator(heading or '#'+fragment).is_visible(),link
    assert temp.locator('a[href="#'+fragment+'"]').get_attribute('aria-current')==nav_current,link
    temp.close()
  page.goto(base+'beta/#island-vl',wait_until='domcontentloaded')

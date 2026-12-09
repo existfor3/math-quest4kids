@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>測量｜試作</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f7ff;color:#243653;font:16px/1.55 system-ui,sans-serif}main{max-width:560px;margin:auto;padding:12px 12px 48px}h1,h2,h3,p,figure{margin:0}h1{font-size:1.56rem}h2{font-size:1.3rem}h3{font-size:1.05rem}header>p{color:#4b6082;font-size:.9rem}.card{margin:12px 0;padding:13px;border:1px solid #ccdcef;border-radius:16px;background:#fff;box-shadow:0 4px #dce8f5}.card>p,.card>figure,.card>div,.card>form{margin-top:8px}button,input,a{color:inherit;font:inherit}button{-webkit-tap-highlight-color:transparent;min-height:44px;border:2px solid #617da9;border-radius:10px;background:#fff;padding:5px 8px;cursor:pointer;font-weight:650}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #123a76;outline-offset:2px}button[aria-pressed=true]{background:#b8e5df;border-color:#245f62}button[aria-pressed=true]::after{content:" ✓"}input{min-width:0;width:5rem;min-height:44px;border:2px solid #617da9;border-radius:8px;padding:4px 8px}.form-row{display:flex;gap:6px;align-items:end;flex-wrap:wrap}.form-row label{display:flex;flex-direction:column;font-size:.94rem}.form-row>span{padding-bottom:9px}.feedback{min-height:1.5em;color:#364c70}.feedback.ok{color:#185348;font-weight:650}.feedback.bad{color:#833a24;font-weight:650}.choices{display:grid;gap:8px}.choices button{text-align:left}.dual{grid-template-columns:repeat(2,minmax(0,1fr))}.diagram{display:block;width:100%;max-width:360px;margin:auto}.diagram text{font:12px system-ui,sans-serif;fill:#23395b}.guide{stroke:#38547c;stroke-width:1.6;stroke-dasharray:3 2}.ruler{fill:#fcf0c8;stroke:#435777;stroke-width:1.6}.tick{stroke:#435777;stroke-width:1.4}.coins{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.coin{display:inline-grid;place-items:center;height:38px;width:38px;white-space:nowrap;border-radius:50%;border:2px solid #9d7842;background:#ffe49c;font-size:.85rem;color:#513b21;font-weight:750}.coin.coins-five{background:#dcecff;border-color:#6986aa;color:#254369}.coin.coins-one{background:#f5d8cb;border-color:#9c6453;color:#61382d}.pay{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.pay .coin{width:32px;height:32px;font-size:.74rem}.tool{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:6px;text-align:left}.tool[aria-pressed=true]::after{grid-column:2}.icon{display:block;width:40px;height:34px}.clockboard{position:relative;margin:8px auto 0!important;width:min(100%,248px);aspect-ratio:1}.clockboard svg{width:100%;height:100%}.clockpin{position:absolute;width:44px;height:44px;padding:0;border:1px solid #57729a;border-radius:50%;background:#fff;transform:translate(-50%,-50%);line-height:1}.clockpin[aria-pressed=true]::after{content:""}.clocklegend{font-size:.88rem;color:#3d5276;text-align:center}.measure{display:grid;grid-template-columns:47px minmax(0,1fr);align-items:center;gap:4px;margin:4px 0}.measure>span:first-child{white-space:nowrap}.measure.correctmark{background:#f4f9fb}.bar{height:26px;text-align:right;padding-right:6px;border:1px solid #55759d;border-radius:4px;background:#badde9;font-size:.87rem;white-space:nowrap}.measure button{width:100%;padding:3px 4px;border:1px solid #7085a9;text-align:left}.measure button[aria-pressed=true]::after{content:""}nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}nav a{display:inline-flex;align-items:center;min-height:44px;padding:5px 10px;border-radius:9px;background:#e3edff}nav a[aria-current=page]{background:#c8e3ec;font-weight:700}[hidden]{display:none!important}
+</style>
+<body><main><header><p>天地海題庫試作 · 不記進度</p><h1>測量</h1><nav aria-label="測量分級"><a href="#advanced">進階</a><a href="#challenge">挑戰</a></nav></header>
+<section id="advanced" aria-labelledby="advanced-title"><h2 id="advanced-title">進階｜刻度、硬幣和整點</h2><div id="adv-content"></div></section>
+<section id="challenge" aria-labelledby="challenge-title" hidden><h2 id="challenge-title">挑戰｜哪條緞帶夠長？</h2><div id="chal-content"></div></section>
+</main><script>
+'use strict';
+const $=(s,root=document)=>root.querySelector(s);
+const tickX=n=>20+20*n;
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function card(id,title,prompt,inner){return '<article class="card" id="'+id+'" aria-labelledby="'+id+'-title"><h3 id="'+id+'-title">'+title+'</h3><p>'+prompt+'</p>'+inner+'<p class="feedback" role="status" aria-live="polite"></p></article>';}
+function rulerSVG(rows,max,alt) {
+ let upper=rows.length===1?46:91;
+ let labels='';
+ rows.forEach((item,i)=>{
+  const y=10+i*31, a=tickX(item.start), b=tickX(item.end);
+  labels+='<path class="guide" d="M'+a+' '+(y+11)+'V'+upper+'M'+b+' '+(y+11)+'V'+upper+'"/>';
+  if(item.object==='pencil') {
+   labels+='<path d="M'+a+' '+(y+8)+'L'+(a+15)+' '+y+'H'+b+'V'+(y+16)+'H'+(a+15)+'Z" fill="#ffd16c" stroke="#5f493d" stroke-width="2" stroke-linejoin="round"/><path d="M'+(a+12)+' '+(y+2)+'v12m'+(b-a-25)+' -14v16" stroke="#6a5144" stroke-width="1.5"/><path d="M'+a+' '+(y+8)+'l6 -3v6Z" fill="#465574"/>';
+  } else {
+   const color=i===0?'#b6dce7':'#efc7b5';
+   labels+='<rect x="'+a+'" y="'+y+'" width="'+(b-a)+'" height="15" rx="2" fill="'+color+'" stroke="#455a75" stroke-width="1.6"/>';
+   if(item.name) labels+='<text x="'+((a+b)/2)+'" y="'+(y+12)+'" text-anchor="middle">'+item.name+'</text>';
+  }
+ });
+ labels+='<rect class="ruler" x="10" y="'+upper+'" width="'+(max*20+20)+'" height="31" rx="3"/>';
+ for(let i=0;i<=max;i++) labels+='<path class="tick" d="M'+tickX(i)+' '+upper+'v9"/><text x="'+tickX(i)+'" y="'+(upper+24)+'" text-anchor="middle">'+i+'</text>';
+ return '<figure><svg class="diagram" viewBox="0 0 280 '+(upper+48)+'" role="img" aria-label="'+escape(alt)+'">'+labels+'<text x="266" y="'+(upper+45)+'" text-anchor="end">公分</text></svg></figure>';
+}
+const coin=value=>'<span class="coin '+(value===5?'coins-five':value===1?'coins-one':'')+'">'+value+'元</span>';
+function numberForm(id){return '<form class="form-row"><label>長度<input aria-label="長度，單位公分" id="'+id+'-number" inputmode="numeric" autocomplete="off"></label><span>公分</span><button type="submit">檢查</button></form>';}
+function choices(opts,multi=false,grid=false){
+ return '<div class="choices '+(grid?'dual':'')+'" role="group" aria-label="作答選項">'+opts.map(([id,label,art])=>'<button type="button" data-answer="'+id+'" aria-pressed="false"'+(art?' class="'+(art.includes('class="icon"')?'tool':'pay')+'"':'')+'>'+(art||'')+'<span>'+label+'</span></button>').join('')+'</div>'+(multi?'<div><button type="button" data-check>檢查所選</button></div>':'');
+}
+function clock(){
+ const cx=124, cy=124, rad=87, point=i=>[cx+Math.sin(i*Math.PI/6)*rad,cy-Math.cos(i*Math.PI/6)*rad];
+ let art='<circle cx="124" cy="124" r="113" fill="#f9f5e6" stroke="#435777" stroke-width="2.2"/>';
+ for(let i=1;i<=12;i++){
+  const [x,y]=point(i);
+  if(![5,7,12].includes(i)) art+='<text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" fill="#29405e" font-size="18">'+i+'</text>';
+ }
+ art+='<path d="M124 124v-63" stroke="#315d83" stroke-width="4" stroke-linecap="round"/><path d="M124 124l-24 41.569219" stroke="#7b4f3c" stroke-width="7" stroke-linecap="round"/><circle cx="124" cy="124" r="5" fill="#405474"/>';
+ return '<div class="clockboard" role="group" aria-label="點鐘面的答案。長針指 12，短針指 7。"><svg viewBox="0 0 248 248" aria-hidden="true">'+art+'</svg>'+[12,5,7].map(i=>{
+   const [x,y]=point(i);return '<button class="clockpin" type="button" style="left:'+(x/2.48)+'%;top:'+(y/2.48)+'%" data-answer="'+i+'" aria-pressed="false" aria-label="'+i+' 點整">'+i+'</button>';
+ }).join('')+'</div><p class="clocklegend">長針較細，短針較粗。</p>';
+}
+const icons={
+ ruler:'<svg class="icon" viewBox="0 0 42 34" aria-hidden="true"><rect x="2" y="10" width="38" height="14" rx="2" fill="#ffe8a7" stroke="#4d6184"/><path d="M8 11v8m6-8v5m6-5v8m6-8v5m6-5v8" stroke="#4d6184"/></svg>',
+ tape:'<svg class="icon" viewBox="0 0 42 34" aria-hidden="true"><rect x="1" y="15" width="25" height="8" fill="#fff4bf" stroke="#4d6184"/><path d="M5 15v4m5-4v3m5-3v4" stroke="#4d6184"/><rect x="17" y="6" width="23" height="22" rx="8" fill="#ade1dd" stroke="#4d6184"/><circle cx="28" cy="17" r="4" fill="#fff" stroke="#4d6184"/></svg>',
+ clock:'<svg class="icon" viewBox="0 0 42 34" aria-hidden="true"><circle cx="21" cy="17" r="13" fill="#fce8b5" stroke="#4d6184"/><path d="M21 8v9l6 3" stroke="#4d6184" fill="none"/></svg>',
+ scale:'<svg class="icon" viewBox="0 0 42 34" aria-hidden="true"><path d="M6 5h30M21 5v7" stroke="#4d6184" stroke-width="2"/><rect x="9" y="12" width="24" height="18" rx="4" fill="#efdbed" stroke="#4d6184"/><circle cx="21" cy="20" r="5" fill="#fff" stroke="#4d6184"/><path d="M21 20l3-2" stroke="#4d6184"/></svg>'
+};
+function sameScale(total, opts, required){
+ return '<div role="group" aria-label="同一長度比例，各條從同一位置開始">'+(required?bar('需要',required,null):'')+opts.map(([id,name,n])=>bar(name,n,id)).join('')+'</div>';
+ function bar(name,n,id){
+  const inner='<div class="bar" style="width:'+(n/total*100)+'%">'+n+' 公分</div>';
+  return '<div class="measure"><span>'+name+'</span>'+(id?'<button type="button" data-answer="'+id+'" aria-pressed="false" aria-label="'+name+' '+n+' 公分">'+inner+'</button>':'<div style="padding:3px 5px">'+inner+'</div>')+'</div>';
+ }
+}
+$('#adv-content').innerHTML=
+ card('ms-a1','尺上的筆','筆長幾公分？',rulerSVG([{start:2,end:8,object:'pencil'}],10,'筆左端在 2，右端在 8。尺的單位是公分。')+numberForm('ms-a1'))+
+ card('ms-a2','剛好付 10 元','貼紙 10 元，不找零。用下方的硬幣，選出所有剛好的付法。','<div class="coins" role="img" aria-label="手上：1 枚 10 元、2 枚 5 元、2 枚 1 元">'+[10,5,5,1,1].map(coin).join('')+'</div>'+choices([['one10','1 枚 10 元',coin(10)],['two5','2 枚 5 元',coin(5)+coin(5)],['one5two1','1 枚 5 元和 2 枚 1 元',coin(5)+coin(1)+coin(1)],['unavailable','1 枚 5 元和 5 枚 1 元',coin(5)+coin(1).repeat(5)]],true))+
+ card('ms-a3','看整點','點鐘面的答案：現在幾點整？',clock())+
+ card('ms-a4','自己量一次','橡皮擦長幾公分？',rulerSVG([{start:3,end:7,name:'橡皮擦'}],10,'橡皮擦左端在 3，右端在 7。尺的單位是公分。')+numberForm('ms-a4'));
+$('#chal-content').innerHTML=
+ card('ms-c1','先選工具','量約一個手掌長的緞帶。選出所有能直接量幾公分的工具。',choices([['ruler','有公分刻度的直尺',icons.ruler],['tape','有公分刻度的捲尺',icons.tape],['clock','時鐘',icons.clock],['scale','磅秤',icons.scale]],true,true))+
+ card('ms-c2','量兩條緞帶','用同一把公分尺量，哪組長度對？',rulerSVG([{start:1,end:8,name:'甲'},{start:2,end:11,name:'乙'}],12,'甲從 1 到 8。乙從 2 到 11。兩條使用同一把公分尺。')+choices([['7and9','甲 7 公分、乙 9 公分'],['8and11','甲 8 公分、乙 11 公分'],['9and7','甲 9 公分、乙 7 公分']]))+
+ card('ms-c3','挑一條夠長的','需要 8 公分。可剪短，不能接長。哪條夠用？',sameScale(10,[['a','甲',7],['b','乙',9]],8)+choices([['both','甲和乙都可以']]))+
+ card('ms-c4','自己選一次','需要 8 公分。可剪短，不能接長。選出所有夠用的緞帶。',sameScale(10,[['eight','甲',8],['ten','乙',10]],8)+'<div><button type="button" data-check>檢查所選</button></div>');
+const specs={
+ 'ms-a1':{n:'6',right:'兩端是 2 和 8，相差 6 公分。',wrong:'兩端的數字是位置。從左端到右端，數有幾個 1 公分的間隔。',specific:{8:'8 是筆的右端位置，不是長度。也要看左端。'}},
+ 'ms-a2':{set:['one10','two5'],right:'一枚 10 元或兩枚 5 元，都是剛好 10 元。',wrong:'每種付法分開看：拿得出這些硬幣，而且剛好 10 元嗎？',specific:{unavailable:'這種付法要 5 枚 1 元，手上只有 2 枚。',one5two1:'這種付法是 5＋1＋1＝7 元，沒有到 10 元。'}},
+ 'ms-a3':{one:'7',right:'短針指 7，長針指 12，所以是 7 點整。',wrong:'再看粗一點、短一點的那支針。',specific:{12:'長針指 12 代表整點。幾點看短針。'}},
+ 'ms-a4':{n:'4',right:'兩端是 3 和 7，相差 4 公分。',wrong:'從 3 到 7，數有幾個 1 公分的間隔。'},
+ 'ms-c1':{set:['ruler','tape'],right:'直尺與捲尺都有公分刻度，可以量長度。',wrong:'只選能直接讀出公分的工具。',specific:{clock:'時鐘量時間，不量長度。',scale:'磅秤量重量，不量長度。'}},
+ 'ms-c2':{one:'7and9',right:'甲從 1 到 8，長 7 公分；乙從 2 到 11，長 9 公分。',wrong:'兩條起點不同，各用右端位置減左端位置。'},
+ 'ms-c3':{one:'b',right:'乙有 9 公分，剪掉 1 公分就剛好。',wrong:'甲只有 7 公分，比需要的 8 公分短，也不能接長。'},
+ 'ms-c4':{set:['eight','ten'],right:'8 公分剛好；10 公分剪掉 2 公分也可以。',wrong:'剛好 8 公分和比 8 公分長的，都可以用。'}
+};
+function exact(s){let m=s.normalize('NFKC').trim().replace(/\s*公分$/u,'').trim().match(/^\+?(\d+)(?:\.(0+))?$/u);return m?m[1].replace(/^0+(?=\d)/u,''):null;}
+for(const [id,spec] of Object.entries(specs)){
+ const card=$('#'+id), feedback=$('.feedback',card);
+ const buttons=[...card.querySelectorAll('[data-answer]')];
+ const f=(ok,text)=>{feedback.className='feedback '+(ok?'ok':'bad');feedback.textContent=text;};
+ if(spec.n){
+  $('form',card).addEventListener('submit',e=>{
+   e.preventDefault();const n=exact($('input',card).value);
+   f(n===spec.n,n===spec.n?spec.right:n===null?'填長度數字，單位是公分。':spec.specific?.[n]||spec.wrong);
+  });
+ }
+ buttons.forEach(b=>b.addEventListener('click',()=>{
+  const id=b.dataset.answer;
+  if(spec.set){
+   b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
+   feedback.textContent='';
+  } else {
+   buttons.forEach(p=>p.setAttribute('aria-pressed',String(p===b)));
+   f(id===spec.one,id===spec.one?spec.right:spec.specific?.[id]||spec.wrong);
+  }
+ }));
+ if(spec.set) $('[data-check]',card).addEventListener('click',()=>{
+  const chosen=buttons.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.answer);
+  const good=chosen.length===spec.set.length && spec.set.every(id=>chosen.includes(id));
+  const wrongItem=chosen.find(id=>!spec.set.includes(id) && spec.specific?.[id]);
+  f(good,good?spec.right:wrongItem?spec.specific[wrongItem]:spec.wrong);
+ });
+}
+function showSection(){
+ const current=location.hash==='#challenge'?'challenge':'advanced';
+ ['challenge','advanced'].forEach(id=>{
+  $('#'+id).hidden=id!==current;
+  $('nav a[href="#'+id+'"]').setAttribute('aria-current',id===current?'page':'false');
+ });
+}
+addEventListener('hashchange',showSection);showSection();
+</script></body></html>

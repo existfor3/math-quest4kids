@@ -94,11 +94,19 @@
       },
       {
         "label": "進階",
-        "goal": "用尺看兩端刻度之差；也練習硬幣和讀時刻。"
+        "goal": "用尺看兩端刻度之差；也練習硬幣和讀時刻。",
+        "trialLesson": {
+          "title": "兩端刻度、硬幣和時間",
+          "href": "../bank-samples/measurement.html#advanced"
+        }
       },
       {
         "label": "挑戰",
-        "goal": "為不同任務選工具與單位，說清楚從哪裡量到哪裡。"
+        "goal": "為不同任務選工具與單位，說清楚從哪裡量到哪裡。",
+        "trialLesson": {
+          "title": "挑對工具、單位和長度",
+          "href": "../bank-samples/measurement.html#challenge"
+        }
       }
     ]
   },
