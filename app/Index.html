@@ -54,6 +54,9 @@ label{font-size:15px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .pin{position:absolute;right:6%;top:-4%;width:46px;height:46px;border-radius:50%;background:var(--gold);border:3px solid #fff;box-shadow:0 3px 0 #C9962E;display:flex;align-items:center;justify-content:center;font-size:20px}
 /* levels */
+.lesson-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ink);text-decoration:none}
+.lesson-preview small{font-size:13px;color:#526483}
+.lesson-preview:focus-visible{outline:3px solid #245799;outline-offset:2px}
 .lv{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;text-align:left;width:100%}
 .lv .n{width:44px;height:44px;border-radius:50%;background:#E8F2FC;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
 .stars{color:#F4B43A;font-size:20px;letter-spacing:2px}
@@ -598,6 +601,12 @@ var VIEWS = {
     var c = C.concepts.filter(function (x) { return x.id === view.concept; })[0];
     var lv = levelsOf(c.id);
     var t = topBar(c.name + '島', 'map') + quotaHTML() + '<div class="col">';
+    // These are exact public lesson routes, not arbitrary URL fragments.
+    if (window.LESSON_PREVIEW_ENABLED === true && /^(pv|as|eq|md|ms|sh|st|bn|dv|fr|dc|op|ag|ar|gr|fm|f2|mx|rt|vl|sp|al|pr)$/.test(c.id)) {
+      var lesson = c.id === 'eq' ? 'balance' : (c.id === 'f2' ? 'eq' : c.id);
+      t += '<a class="btn lesson-preview" data-lesson-preview href="lessons/#' + esc(lesson) +
+        '" target="_blank" rel="noopener noreferrer">觀念教學（試玩）<small>另開分頁 ↗</small></a>';
+    }
     lv.forEach(function (l, i) {
       var st = (S.progress[l.id] && S.progress[l.id].stars) || 0;
       var open = i === 0 || ((S.progress[lv[i - 1].id] || {}).stars > 0);

@@ -16,6 +16,7 @@ shim = r'''
 <script>
 /* 試玩版：沒有 Google 試算表，資料存在這台裝置的瀏覽器 */
 (function () {
+  window.LESSON_PREVIEW_ENABLED = true;
   var KEY = 'mq_trial_book_v1';
   var ISL = %s;
   function islandSVG(n) {
